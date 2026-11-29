@@ -209,3 +209,37 @@ class YahooProbeTests(unittest.TestCase):
         self.assertFalse(result["publish_allowed"])
         self.assertEqual(discovery_report(catalog,"test-client",config.replace("3790012","3790024"),
                          request,pause=lambda n:None)["status"],"WRONG_SITE")
+
+
+    def test_jan_discovery_different_store_and_quantity_guards(self):
+        from yahoo_pack_rice_probe import jan_discovery_report
+        base = "https://ck.jp.ap.valuecommerce.com/servlet/referral"
+        config = base+"?sid=3790012&pid=456&vc_url="
+        name = "日清 チキンラーメン 5食×6袋入×1ケース"
+        row = {"id":"shop:1","name":name,"price":3000,"shipping_status":"included",
+               "postage_included":True,"quantity":{"count":30},
+               "url":"https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp/shop/chicken/"})}
+        catalog = {"categories":{"bag-noodles":{"included":[row]}}}
+        jan = "4902105051108"
+        def hit(sku,**kwargs):
+            return dict({"code":"other_"+sku,"janCode":jan,"name":name,"price":2800,
+                         "condition":"new","inStock":True,"shipping":{"code":2,"name":"送料無料"},
+                         "priceLabel":{"taxable":True},"url":base+"?"+urlencode(
+                         {"sid":"3790012","pid":"456","vc_url":f"https://store.shopping.yahoo.co.jp/other/{sku}.html"})},**kwargs)
+        good = hit("good")
+        duplicate = hit("duplicate")
+        def request(seed,key,affiliate_prefix=None):
+            self.assertEqual(seed,jan)
+            return [good,duplicate,duplicate,hit("wrong-count",name=name.replace("6袋","12袋")),
+                    hit("wrong-jan",janCode="wrong"),hit("wrong-variant",name=name+" 減塩"),
+                    hit("shipping",description="沖縄は別途送料")]
+        result = jan_discovery_report(catalog,"test-client",config,request,pause=lambda n:None)
+        self.assertEqual(result["api_calls"],1)
+        found = result["seeds"][jan]
+        self.assertEqual(found["verified_ad_shipping_candidates"],1)
+        self.assertEqual(len(found["pairs"]),1)
+        self.assertEqual(found["pairs"][0]["yahoo_sku"],"other_good")
+        self.assertEqual(found["pairs"][0]["identity"],"candidate_requires_review")
+        self.assertFalse(result["publish_allowed"])
+        self.assertEqual(jan_discovery_report(catalog,"test-client",config.replace("3790012","3790024"),
+                        request,pause=lambda n:None)["status"],"WRONG_SITE")
