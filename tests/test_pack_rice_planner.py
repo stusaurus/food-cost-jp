@@ -1,3 +1,5 @@
+import json
+import re
 import sys
 import unittest
 from datetime import datetime
@@ -62,7 +64,7 @@ class PlannerTests(unittest.TestCase):
         ]
         page = render_planner(items, NOW)
         self.assertIn('id="pack-rice-planner"', page)
-        self.assertEqual(page.count("<option"), 2)
+        self.assertEqual(page.count("data-product-url="), 2)
         self.assertIn('data-price="3600" data-count="24"', page)
         self.assertIn('data-price="3840" data-count="24"', page)
         self.assertNotIn("not-rakuten", page)
@@ -118,7 +120,7 @@ class PlannerTests(unittest.TestCase):
         self.assertNotIn("¥1.0／100g", page)
         self.assertNotIn("¥240", page)
         self.assertNotIn("¥100", page)
-        self.assertEqual(page.count("<option"), 1)
+        self.assertEqual(page.count("data-product-url="), 1)
 
     def test_24_pack_guide_link_first_only_if_published(self):
         category = next(c for c in CATEGORIES if c["id"] == "pack-rice")
@@ -129,14 +131,36 @@ class PlannerTests(unittest.TestCase):
         self.assertIn(guide, guides)
         markup = category_guide_navigation(category, guides)
         first_link = markup.index('class="intent-card"')
-        self.assertIn('href="../../guides/pack-rice-24-servings-cost/"', markup[first_link:first_link+130])
+        self.assertIn('href="../../guides/pack-rice-24-servings-cost/#pack-rice-planner"', markup[first_link:first_link+130])
         without = category_guide_navigation(category, [s for s in guides if s != guide])
-        self.assertNotIn('href="../../guides/pack-rice-24-servings-cost/"', without)
+        self.assertNotIn('href="../../guides/pack-rice-24-servings-cost/#pack-rice-planner"', without)
         self.assertNotIn("24食セットの比較ページでは", without)
 
-    def test_empty_inventory_renders_no_planner(self):
+    def test_comparison_payload_accepts_only_confirmed_offers(self):
+        items = [
+            offer(1, price=3880),
+            offer(2, price=4440, count=40),
+            offer(3, grams=200, count=10),
+            {**offer(4, count=30), "shipping_status": "extra_or_unknown"},
+            {**offer(5, count=30), "postage_included": False},
+            {**offer(6), "quantity": {"count": 24}},
+            {**offer(7), "quantity": {"count": 24, "unit_weight_g": 180, "confidence": 0.5}},
+            offer(8, url="https://item.rakuten.co.jp.example.com/bad"),
+        ]
+        page = render_planner(items, NOW)
+        payload = re.search(r'data-rice-size-data>(.*?)</script>', page).group(1)
+        self.assertEqual(
+            [(x["count"], x["grams"], x["price"], x["url"]) for x in json.loads(payload)],
+            [(24, 180, 3880, items[0]["url"]), (40, 180, 4440, items[1]["url"]),
+             (10, 200, 3600, items[2]["url"])],
+        )
+
+    def test_other_box_size_stays_usable_when_there_are_no_24_packs(self):
+        page = render_planner([offer(1, count=40)], NOW)
+        self.assertIn('data-rice-size-results', page)
+        self.assertIn('"count": 40', page)
+        self.assertNotIn('data-rice-planner-product', page)
         self.assertEqual(render_planner([], NOW), "")
-        self.assertEqual(render_planner([offer(1, count=40)], NOW), "")
 
     def test_only_24_meal_guide_contains_planner_and_keeps_existing_seo(self):
         spec = next(x for x in AUTO_GUIDE_RULES if x["slug"] == "pack-rice-24-servings-cost")
@@ -182,7 +206,9 @@ class PlannerTests(unittest.TestCase):
         # Guide metadata must remain accurate even when offers are temporarily absent.
         without_offers = guide_page(spec, category, [], NOW)
         self.assertIn(f'<meta name="description" content="{spec["description"]}">', without_offers)
-        self.assertNotIn('id="pack-rice-planner"', without_offers)
+        self.assertIn('id="pack-rice-planner"', without_offers)
+        self.assertNotIn('data-rice-size-results', without_offers)
+        self.assertIn('比較可能な商品はありません', without_offers)
         self.assertIn('data-rice-quantity-only', without_offers)
         self.assertIn('<h1>パックご飯24食の1食・100g単価と必要箱数を比較</h1>', without_offers)
         self.assertIn('確認済み商品がある場合は購入総額も確認できます。', without_offers)

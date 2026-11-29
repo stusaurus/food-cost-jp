@@ -101,6 +101,8 @@ class GuideTests(unittest.TestCase):
             item('pack-rice', grams=200, count=40, price=1000),
             dict(item('pack-rice', grams=180, count=30, price=999), shipping_status='unknown'),
         ]
+        for product in products:
+            product["url"] = "https://item.rakuten.co.jp/example/rice/"
         page = render_pack_size_comparison(products, NOW)
         self.assertIn('180g・24食</th><td><strong>¥3,880</strong><br>24食 × 1箱', page)
         self.assertIn('180g・30食</th><td><strong>¥7,760</strong><br>24食 × 2箱', page)

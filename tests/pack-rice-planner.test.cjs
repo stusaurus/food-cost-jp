@@ -188,3 +188,28 @@ test('one-tap daily meal choices recalculate boxes, sync pressed state and respe
     e.info.stock_meals===undefined));
   dom.window.close();
 });
+
+test('box-size comparison uses stock, matches weights, and keeps one verified offer per size', () => {
+  const { compareSizes } = require(file);
+  const offers = [
+    { count: 24, grams: 180, price: 3880, id: 'exact' },
+    { count: 40, grams: 180, price: 4440, id: 'other' },
+    { count: 40, grams: 180, price: 5000, id: 'other-expensive' },
+    { count: 10, grams: 200, price: 1000, id: 'different-weight' }
+  ];
+  const metrics = plan => [plan.boxes, plan.purchaseTotal, plan.remainingMeals, plan.oneMealPrice, plan.id];
+  for (const [stock, exact, other] of [
+    [0, [2, 7760, 18, 3880 / 24, 'exact'], [1, 4440, 10, 111, 'other']],
+    [10, [1, 3880, 4, 3880 / 24, 'exact'], [1, 4440, 20, 111, 'other']],
+    [6, [1, 3880, 0, 3880 / 24, 'exact'], [1, 4440, 16, 111, 'other']],
+    [32, [0, 0, 2, 3880 / 24, 'exact'], [0, 0, 2, 111, 'other']]
+  ]) {
+    const result = compareSizes(offers, 180, 1, stock);
+    assert.deepEqual(metrics(result.exact), exact);
+    assert.deepEqual(result.alternatives.map(metrics), [other]);
+  }
+  assert.deepEqual(compareSizes(offers, 150, 1, 0), { exact: undefined, alternatives: [] });
+  const onlyOther = compareSizes(offers, 200, 1, 0);
+  assert.equal(onlyOther.exact, undefined);
+  assert.equal(onlyOther.alternatives[0].id, 'different-weight');
+});

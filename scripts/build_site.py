@@ -1781,7 +1781,7 @@ def guide_page(spec: dict, category: dict, items: list[dict], updated: datetime,
     if len(picked) < MIN_CATEGORY_ITEMS:
         head = head.replace('content="index,follow"', 'content="noindex,follow"')
     size_comparison = category['id'] == 'pack-rice' and spec.get('mode') == 'pack_count_24'
-    offer_planner = render_planner(picked, updated) if size_comparison and picked else ""
+    offer_planner = render_planner(items, updated) if size_comparison else ""
     quantity_fallback = render_quantity_only_planner() if size_comparison and not offer_planner else ""
     planner = offer_planner or quantity_fallback
     pack_size_comparison = render_pack_size_comparison(items, updated) if size_comparison else ''
@@ -1875,8 +1875,8 @@ output.innerHTML='<table style="width:100%;min-width:540px;text-align:left"><the
 {service_shortcuts_html()}
 <main class="wrap">
 <nav aria-label="パンくず"><a href="../../">マルシェ</a> / <a href="../../categories/{category['id']}/">{html.escape(category['name'])}</a> / {html.escape(spec['title'])}</nav>
-{pack_size_comparison}
 {planner}
+{pack_size_comparison}
 {pasta_servings}
 {pasta_purchase}
 {water_purchase}
@@ -2104,25 +2104,29 @@ def category_guide_navigation(category: dict, published_guides: list[dict] | Non
     ))
     planner_hint = (
         '<p class="fine">24食セットの比較ページでは、必要な食数から購入箱数・'
-        '支払総額・余る食数を確認できます。価格は掲載商品の確認時点の情報です。</p>'
+        '支払総額・余る食数を確認できます。1食の重さをそろえ、他の箱サイズとも比較できます。'
+        '価格は掲載商品の確認時点の情報です。</p>'
         if planner_available else ''
     )
     if pasta_planner_available:
         planner_hint += ('<p class="fine">パスタの比較ページでは、必要食数と1食の乾麺量から'
                          '購入セット数・支払総額・余る量を計算できます。価格確認から48時間を超えた'
                          '場合は総額を表示しません。</p>')
-    links = ''.join(
-        f'<a class="intent-card" href="../../guides/{html.escape(spec["slug"])}/">'
-        f'<span>{html.escape(spec["title"])}</span>'
-        f'<small>{html.escape(spec["intro"])}</small>'
-        f'<b>この条件で比較する →</b></a>'
-        for spec in guides
-    )
+    links = []
+    for spec in guides:
+        pack_planner_link = spec["slug"] == "pack-rice-24-servings-cost"
+        fragment = "#pack-rice-planner" if pack_planner_link else ""
+        label = "30日分の箱サイズを比較する" if pack_planner_link else "この条件で比較する"
+        links.append(
+            f'<a class="intent-card" href="../../guides/{html.escape(spec["slug"])}/{fragment}">'
+            f'<span>{html.escape(spec["title"])}</span>'
+            f'<small>{html.escape(spec["intro"])}</small><b>{label} →</b></a>'
+        )
     return f'''<section class="section intent-section" aria-label="容量や食数で絞り込む">
 <div class="section-kicker">SEARCH BY SIZE</div>
 <h2>{html.escape(category['name'])}を容量・セット数から探す</h2>
 <p class="fine">条件を確認できた商品が3件以上ある比較だけを案内します。別サイズの商品で穴埋めしません。</p>
-{planner_hint}<div class="intent-grid">{links}</div>
+{planner_hint}<div class="intent-grid">{''.join(links)}</div>
 </section>'''
 
 
