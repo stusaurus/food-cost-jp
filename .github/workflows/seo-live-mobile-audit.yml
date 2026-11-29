@@ -73,28 +73,73 @@ jobs:
                     }
                     if(p==='guides/pack-rice-24-servings-cost/'){
                       const tool=page.locator('[data-rice-planner]');
-                      if(await tool.count()!==1)issues.push('24-meal usage planner missing');
-                      else{
+                      const fallback=page.locator('[data-rice-quantity-only]');
+                      if(await tool.count()===1){
                         const input=tool.locator('#rice-meals-day');
-                        const selected=tool.locator('[data-rice-planner-product]');
-                        const buy=tool.locator('[data-rice-planner-buy]');
-                        if((await tool.locator('[data-rice-days]').innerText()).trim()!=='24日')issues.push('24-meal planner initial days incorrect');
-                        if((await tool.locator('[data-rice-boxes]').innerText()).trim()!=='2箱')issues.push('24-meal planner initial boxes incorrect');
-                        await input.fill('2');
-                        if((await tool.locator('[data-rice-days]').innerText()).trim()!=='12日')issues.push('24-meal planner 2/day incorrect');
-                        if((await tool.locator('[data-rice-boxes]').innerText()).trim()!=='3箱')issues.push('24-meal planner 30-day boxes incorrect');
-                        if(await selected.locator('option').count()>1){
-                          const before=await buy.getAttribute('href');
-                          await selected.selectOption('1');
-                          const after=await buy.getAttribute('href');
-                          if(before===after||!after.startsWith('https://')||!(new URL(after).hostname.endsWith('.rakuten.co.jp')))issues.push('24-meal planner product handoff inconsistent');
-                        }
+                        const stock=tool.locator('[data-rice-stock-input]');
+                        const weight=tool.locator('[data-rice-planner-weight]');
+                        const results=tool.locator('[data-rice-size-results]');
+                        const summary=tool.locator('[data-rice-size-summary]');
+                        const catalog=JSON.parse(await tool.locator('[data-rice-size-data]').textContent());
+                        const yen=n=>'¥'+n.toLocaleString('ja-JP',{maximumFractionDigits:1,minimumFractionDigits:Number.isInteger(n)?0:1});
+                        const checkRows=async(daily,stockMeals)=>{
+                          const grams=Number(await weight.inputValue());
+                          const best=new Map();
+                          for(const item of catalog){
+                            if(item.grams===grams&&(!best.has(item.count)||item.price<best.get(item.count).price))best.set(item.count,item);
+                          }
+                          if(await tool.locator('[data-rice-box-size]').count()!==best.size)issues.push('box size candidate count incorrect');
+                          for(const [count,item] of best){
+                            const card=tool.locator('[data-rice-box-size="'+count+'"]');
+                            if(await card.count()!==1){issues.push('box size card missing');continue;}
+                            const boxes=Math.ceil(Math.max(0,daily*30-stockMeals)/count);
+                            const fields={boxes:boxes+'箱',total:yen(boxes*item.price),left:(stockMeals+boxes*count-daily*30).toLocaleString('ja-JP')+'食',unit:yen(item.price/count)};
+                            for(const [field,value] of Object.entries(fields)){
+                              if((await card.locator('[data-rice-size-'+field+']').innerText()).trim()!==value)issues.push('box size '+field+' incorrect');
+                            }
+                            const link=card.locator('a');
+                            if(await link.getAttribute('href')!==item.url||await link.getAttribute('data-product-id')!==item.id||!(await link.getAttribute('rel')).includes('sponsored'))issues.push('box size purchase destination incorrect');
+                          }
+                        };
+                        await checkRows(1,0);
+                        await stock.fill('10');
+                        await checkRows(1,10);
+                        await tool.locator('[data-rice-meal-choice="2"]').click();
+                        await checkRows(2,10);
+                        const other=await weight.locator('option').evaluateAll((options,current)=>options.find(o=>o.value!==current)?.value,await weight.inputValue());
+                        if(other){await weight.selectOption(other);await checkRows(2,10);}
+                        await stock.fill('62');
+                        if(!(await summary.innerText()).includes('0箱・支払総額 ¥0・30日後の余り 2食')||await tool.locator('[data-rice-size-offers] a').count())issues.push('stock no-buy incorrect');
+                        await stock.fill('-1');
+                        if(!(await results.isHidden()))issues.push('invalid stock not rejected');
+                        await stock.fill('0');
                         await input.fill('0');
-                        if(!(await tool.locator('[data-rice-planner-results]').isHidden()))issues.push('24-meal planner invalid input not rejected');
+                        if(!(await results.isHidden()))issues.push('invalid daily count not rejected');
                         await input.fill('1');
-                        await selected.selectOption('0');
-                        if(!(await tool.locator('[data-rice-planner-results]').isVisible()))issues.push('24-meal planner not restored');
-                      }
+                        if(!(await results.isVisible()))issues.push('box size planner not restored');
+                        const details=tool.locator('[data-rice-offer-details]');
+                        if(await details.count()===1){
+                          await details.locator('summary').click();
+                          const selected=tool.locator('[data-rice-planner-product]');
+                          const buy=tool.locator('[data-rice-planner-buy]');
+                          await selected.selectOption('0');
+                          if((await tool.locator('[data-rice-days]').innerText()).trim()!=='24日')issues.push('24-meal planner initial days incorrect');
+                          if((await tool.locator('[data-rice-boxes]').innerText()).trim()!=='2箱')issues.push('24-meal planner initial boxes incorrect');
+                          await input.fill('2');
+                          if((await tool.locator('[data-rice-boxes]').innerText()).trim()!=='3箱')issues.push('24-meal planner 30-day boxes incorrect');
+                          if(await selected.locator('option').count()>1){
+                            await selected.selectOption('1');
+                            const expected=await selected.locator('option:checked').getAttribute('data-product-url');
+                            if(await buy.getAttribute('href')!==expected)issues.push('24-meal planner product handoff inconsistent');
+                          }
+                          await input.fill('1');
+                        }
+                        console.log('FOOD_RICE_PLANNER '+JSON.stringify({width,mode:'box-size',issues:[...issues]}));
+                      }else if(await fallback.count()===1){
+                        await fallback.locator('[data-rice-quantity-stock]').fill('30');
+                        if((await fallback.locator('[data-rice-quantity-boxes]').innerText()).trim()!=='0箱'||await fallback.locator('a[data-affiliate]').count())issues.push('quantity-only planner stock or links incorrect');
+                        console.log('FOOD_RICE_PLANNER '+JSON.stringify({width,mode:'quantity-only',issues:[...issues]}));
+                      }else issues.push('usage planner missing');
                     }
                     if(width<500)await page.screenshot({path:'seo-mobile-evidence/'+width+'-'+(p.replace(/\//g,'-')||'home')+'.png',animations:'disabled'});
                     results.push({width,url,status:response.status(),...data,issues,warnings});
