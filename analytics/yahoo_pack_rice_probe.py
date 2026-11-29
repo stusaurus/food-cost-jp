@@ -548,6 +548,118 @@ def discovery_report(catalog, app_id, affiliate_id, request=fetch, *, limit=DISC
         out[category] = counts
     return {"categories":out, "details":details, "api_calls":calls, "publish_allowed":False}
 
+
+# Manufacturer / retailer confirmed base-package identifiers. These are search
+# seeds, never proof that a Rakuten listing has that JAN or that a case has the
+# same JAN as a single retail package.
+JAN_SEEDS = (
+    ("oatmeal", "4532416700022", r"アリサン|alishan", r"有機.*オートミール|オートミール.*有機", r"クイック|インスタント|詰め合わせ", 1000, 1,
+     "https://shop.kodawariichiba.com/view/item/000000000750"),
+    ("retort-curry", "4901306040768", r"カゴメ|kagome", r"大豆ミートのキーマカレー", r"辛口|甘口|ギフト|詰め合わせ", 180, 1,
+     "https://shop.aeon.com/netsuper/01050000003240/010500000032404901306040768.html"),
+    ("bag-noodles", "4902105051108", r"日清|nissin", r"チキンラーメン", r"カップ|ミニ|減塩|具付き|詰め合わせ", None, 5,
+     "https://www.nissin.com/jp/product/items/13426/"),
+    ("bag-noodles", "4901734000198", r"サッポロ一番", r"みそラーメン", r"辛|減塩|旨辛|カップ|ミニ|詰め合わせ", None, 5,
+     "https://www.sanyofoods.co.jp/products/9141/"),
+    ("bag-noodles", "4901734000280", r"サッポロ一番", r"塩(?:らーめん|ラーメン)", r"とんこつ|減塩|カップ|ミニ|焼きそば|詰め合わせ", None, 5,
+     "https://www.sanyofoods.co.jp/products/9135/"),
+    ("cup-noodles", "49698633", r"カップヌードル", r"シーフード", r"ビッグ|big|ミニ|mini|pro|あっさり|特上|濃厚|合体|汁なし|詰め合わせ", None, 1,
+     "https://www.nissin.com/jp/product/items/13464/"),
+)
+
+def jan_seed_quantity(name, spec):
+    from build_site import parse_quantity
+    from product_quality import category_rejection, quantity_conflict
+    from new_food import RULES, rejection as new_rejection
+    category, jan, brand, variant, excluded, weight, pack, _ = spec
+    title = normalize(name)
+    if (not re.search(brand,title) or not re.search(variant,title)
+            or re.search(excluded, title) or re.search(EXCLUDE + r"|選択|福袋|アソート|予約", title)):
+        return None
+    reject = new_rejection(category,name) if category in RULES else category_rejection(category,name)
+    q = parse_quantity(name,category)
+    if reject or not q or quantity_conflict(name,category,q):
+        return None
+    count = q.get("count")
+    if type(count) is not int or count <= 0 or count % pack:
+        return None
+    if weight is not None and (q.get("unit_weight_g") != weight or q.get("total_weight_g") != weight*count):
+        return None
+    # For bag noodles the base code belongs to a five-serving pack; a
+    # divisible count alone does not establish that configuration.
+    if pack == 5 and not re.search(r"(?<!\d)5\s*食",title):
+        return None
+    return discovery_signature(q)
+
+def jan_discovery_report(catalog, app_id, affiliate_id, request=fetch, *, pause=time.sleep):
+    """Read-only, multi-store candidates. A human-reviewed identity gate remains."""
+    if not app_id or not affiliate_id:
+        return {"status":"NOT_CONFIGURED"}
+    try:
+        prefix,sid,pid = affiliate_config(affiliate_id)
+        if sid != "3790012":
+            return {"status":"WRONG_SITE"}
+    except Exception:
+        return {"status":"INVALID_CONFIG"}
+    import sys
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+    out = {}
+    calls = 0
+    for spec in JAN_SEEDS:
+        category,jan = spec[:2]
+        result = {"category":category,"rakuten_title_candidates":0,"jan_hits":0,
+                  "quantity_matches":0,"verified_ad_shipping_candidates":0,"pairs":[]}
+        out[jan] = result
+        try:
+            rows = []
+            for row in catalog.get("categories",{}).get(category,{}).get("included",[]):
+                sku = discovery_listing(row)
+                q = jan_seed_quantity(row.get("name"),spec)
+                if sku and q and q == discovery_signature(row.get("quantity")):
+                    rows.append((row,sku,q))
+            result["rakuten_title_candidates"] = len(rows)
+            if not rows:
+                continue
+            if calls:
+                pause(2.5)
+            calls += 1
+            hits = request(jan,app_id,affiliate_prefix=prefix)
+            if not isinstance(hits,list) or any(not isinstance(h,dict) for h in hits):
+                raise ValueError("schema")
+            by_code = {}
+            for h in hits:
+                code = h.get("code")
+                if isinstance(code,str) and code and h.get("janCode") == jan:
+                    by_code.setdefault(code,[]).append(h)
+            result["jan_hits"] = len(by_code)
+            for code,group in by_code.items():
+                if len(group) != 1:
+                    continue
+                h = group[0]
+                q = jan_seed_quantity(h.get("name"),spec)
+                compatible = [(r,sku) for r,sku,rq in rows if q and rq == q]
+                if not compatible:
+                    continue
+                result["quantity_matches"] += 1
+                shipping = h.get("shipping")
+                terms = " ".join(normalize(h.get(k)) for k in ("name","headLine","description"))
+                if (not affiliate_target(h,app_id,sid,pid) or h.get("condition") != "new"
+                        or h.get("inStock") is not True or type(h.get("price")) is not int or h["price"] <= 0
+                        or not isinstance(h.get("priceLabel"),dict) or h["priceLabel"].get("taxable") is not True
+                        or not isinstance(shipping,dict) or shipping.get("code") != 2
+                        or SHIPPING_CONDITIONS.search(terms+" "+normalize(shipping.get("name")))):
+                    continue
+                result["verified_ad_shipping_candidates"] += 1
+                for row,sku in compatible:
+                    if len(result["pairs"]) >= 12:
+                        break
+                    result["pairs"].append({"rakuten_id":row["id"],"rakuten_sku":sku,
+                        "yahoo_sku":code,"count":q[-1],"rakuten_price_yen":row["price"],
+                        "yahoo_price_yen":h["price"],"identity":"candidate_requires_review"})
+        except Exception:
+            result["status"] = "UNAVAILABLE"
+    return {"api_calls":calls,"seeds":out,"publish_allowed":False}
+
 if __name__ == "__main__":
     catalog = json.loads(Path("data/products.json").read_text(encoding="utf-8"))
     app_id = os.getenv("YAHOO_APP_ID", "").strip()
@@ -562,7 +674,10 @@ if __name__ == "__main__":
         result["expansion"] = expansion_report(catalog, app_id, affiliate_id)
     if affiliate_id and result["status"] == "OK":
         time.sleep(2.5)
-        result["discovery"] = discovery_report(catalog, app_id, affiliate_id, offsets={
+        result["discovery"] = discovery_report(catalog, app_id, affiliate_id, limit=2, offsets={
             "carbonated-water":3, "oatmeal":3, "bag-noodles":3, "cup-noodles":3})
+    if affiliate_id and result["status"] == "OK":
+        time.sleep(2.5)
+        result["jan_discovery"] = jan_discovery_report(catalog, app_id, affiliate_id)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     raise SystemExit(0 if result["status"] == "OK" else 1)
