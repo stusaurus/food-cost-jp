@@ -64,3 +64,17 @@
 .rice-meal-choice[aria-pressed="true"]{background:#e1ede0;border-color:#315c4b;font-weight:800}
 .rice-meal-choice:focus-visible{outline:3px solid #9d5532;outline-offset:3px}
 @media(max-width:390px){.rice-meal-choice{flex:1 1 40%}}
+
+#pack-rice-planner{scroll-margin-top:20px}
+[data-rice-size-offers]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}
+.rice-planner-size{display:grid;align-content:start;gap:10px;min-width:0;padding:13px;border:1px solid #cad5c7;border-radius:13px;background:#fff}
+.rice-planner-size h3{margin:0;font-size:17px;color:#244c3e}
+.rice-planner-size-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:0}
+.rice-planner-size-stats dt{font-size:12px;color:#526254}
+.rice-planner-size-stats dd{margin:0;font-size:18px;font-weight:800;overflow-wrap:anywhere}
+.rice-planner-size [data-rice-size-total]{color:#244c3e}
+.rice-planner-size [data-rice-size-product]{overflow-wrap:anywhere}
+.rice-planner-offer-details{border-top:1px solid #dedbca}
+.rice-planner-offer-details>summary{padding:16px 30px;font-weight:750;cursor:pointer}
+.rice-planner-offer-details .rice-planner-body{padding-top:0}
+@media(max-width:760px){.rice-planner-offer-details>summary{padding:14px 17px}}

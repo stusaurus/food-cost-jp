@@ -1,6 +1,79 @@
 const fs=require('node:fs'),http=require('node:http'),path=require('node:path'),assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const output='pack-size-evidence', root=path.resolve('site');
+const yen = value => '¥'+value.toLocaleString('ja-JP', { maximumFractionDigits: 1 });
+
+async function checkBoxSizes(page, categoryUrl, catalog, width) {
+ const category = await page.goto(categoryUrl, {waitUntil:'domcontentloaded'});
+ assert.equal(category.status(),200);
+ const entry = page.locator('.intent-card[href$="/pack-rice-24-servings-cost/#pack-rice-planner"]');
+ await entry.click();
+ await page.waitForURL('**/pack-rice-24-servings-cost/#pack-rice-planner');
+ const planner = page.locator('#pack-rice-planner');
+ await planner.locator('[data-rice-size-summary]').waitFor();
+ const weight = planner.locator('[data-rice-planner-weight]');
+ const stock = planner.locator('[data-rice-stock-input]');
+ const validOffers = catalog.included.filter(x => x.shipping_status === 'included');
+ const invalidOffers = new Set(catalog.shipping_unknown.map(x => x.id));
+ const selectedWeight = Number(await weight.inputValue());
+ const checkRows = async (grams, daily, stockMeals) => {
+  const best = new Map();
+  for (const item of validOffers) {
+   const {count, unit_weight_g} = item.quantity;
+   if (unit_weight_g === grams && (!best.has(count) || item.price < best.get(count).price)) {
+    best.set(count,item);
+   }
+  }
+  assert.equal(await planner.locator('[data-rice-box-size]').count(),best.size);
+  for (const [count,item] of best) {
+   const card = planner.locator('[data-rice-box-size="'+count+'"]');
+   const required = daily*30;
+   const boxes = Math.ceil((required-stockMeals)/count);
+   for (const [field,value] of Object.entries({
+    boxes:boxes+'箱', total:yen(boxes*item.price), left:(stockMeals+boxes*count-required)+'食',
+    unit:yen(item.price/count)
+   })) assert.equal(await card.locator('[data-rice-size-'+field+']').innerText(),value);
+   const link = card.locator('a');
+   assert.equal(await link.getAttribute('href'),item.url);
+   assert.equal(await link.getAttribute('data-product-id'),item.id);
+   assert(!invalidOffers.has(item.id));
+   assert.match(await link.getAttribute('rel'),/sponsored/);
+  }
+ };
+
+ await checkRows(selectedWeight,1,0);
+ await stock.fill('10');
+ await checkRows(selectedWeight,1,10);
+ const purchase = planner.locator('[data-rice-size-offers] a').first();
+ const destination = await purchase.getAttribute('href');
+ await purchase.evaluate(link => link.addEventListener('click', event => {
+  event.preventDefault();
+  link.dataset.checkedDestination = event.currentTarget.href;
+ }, {once:true}));
+ await purchase.click();
+ assert.equal(await purchase.getAttribute('data-checked-destination'),destination);
+ await planner.locator('[data-rice-meal-choice="2"]').click();
+ await checkRows(selectedWeight,2,10);
+ const otherWeight = await weight.locator('option').evaluateAll(
+  (list, current) => list.find(option => Number(option.value) !== current)?.value,selectedWeight
+ );
+ if (otherWeight) {
+  await weight.selectOption(otherWeight);
+  await checkRows(Number(otherWeight),2,10);
+ }
+ await stock.fill('62');
+ assert.match(await planner.locator('[data-rice-size-summary]').innerText(),/0箱・支払総額 ¥0・30日後の余り 2食/);
+ assert.equal(await planner.locator('[data-rice-size-offers] a').count(),0);
+ await stock.fill('-1');
+ assert.equal(await planner.locator('[data-rice-size-results]').isVisible(),false);
+
+ await planner.locator('[data-rice-meal-choice="1"]').click();
+ await weight.selectOption(String(selectedWeight));
+ await stock.fill('10');
+ await planner.locator('.rice-planner-body').first().screenshot({path:output+'/'+width+'-box-compare.png'});
+ await planner.locator('[data-rice-offer-details] summary').click();
+}
+
 (async()=>{
  fs.mkdirSync(output,{recursive:true});
  const snapshot=JSON.parse(fs.readFileSync('site/data/products.json'));
@@ -15,13 +88,16 @@ const output='pack-size-evidence', root=path.resolve('site');
  });
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  const url='http://127.0.0.1:'+server.address().port+'/food-cost-jp/guides/pack-rice-24-servings-cost/';
- const browser=await chromium.launch();const results=[];
+ const executablePath=process.env.CHROMIUM_EXECUTABLE_PATH || chromium.executablePath();
+ const browser=await chromium.launch({executablePath});const results=[];
  try{
   for(const width of [320,390,1440]){
    const context=await browser.newContext({viewport:{width,height:900},locale:'ja-JP'});
    await context.route(/google-analytics\.com|googletagmanager\.com|analytics\.google\.com/,r=>r.abort());
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-   const response=await page.goto(url+'?test=1',{waitUntil:'networkidle'});assert.equal(response.status(),200);
+   const response=await page.goto(url+'?test=1',{waitUntil:'domcontentloaded'});assert.equal(response.status(),200);
+   await checkBoxSizes(page,new URL('../../categories/pack-rice/',url).href+'?test=1',snapshot.categories['pack-rice'],width);
+   await page.locator('[data-rice-stock-input]').fill('0');
    const cards=page.locator('.podium-card');assert.equal(await cards.count(),3);
    const canonical=await page.locator('link[rel=canonical]').getAttribute('href');assert.equal(canonical,'https://stusaurus.github.io/food-cost-jp/guides/pack-rice-24-servings-cost/');
    for(let i=0;i<3;i++){
@@ -83,11 +159,11 @@ const output='pack-size-evidence', root=path.resolve('site');
    await planner.screenshot({path:output+'/'+width+'-planner.png'});
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);assert(!overflow);assert.deepEqual(errors,[]);
    await cards.first().scrollIntoViewIfNeeded();await page.screenshot({path:output+'/'+width+'.png'});
-   results.push({width,status:200,overflow,errors,cards:3,canonical,purchaseLinksUnchanged:true,plannerInteractive:true,stockNoBuyTested:true,stockNoBuyScreenshot:width+'-stock-no-buy.png',plannerScreenshot:width+'-planner.png'});await context.close();
+   results.push({width,status:200,overflow,errors,cards:3,canonical,purchaseLinksUnchanged:true,plannerInteractive:true,stockNoBuyTested:true,boxSizeComparisonTested:true,boxSizeScreenshot:width+'-box-compare.png',stockNoBuyScreenshot:width+'-stock-no-buy.png',plannerScreenshot:width+'-planner.png'});await context.close();
   }
   const {default:lighthouse}=await import(process.env.LIGHTHOUSE_MODULE||'lighthouse');
   const {launch}=await import(process.env.CHROME_LAUNCHER_MODULE||'chrome-launcher');
-  const chrome=await launch({chromePath:chromium.executablePath(),chromeFlags:['--headless','--no-sandbox']});
+  const chrome=await launch({chromePath:executablePath,chromeFlags:['--headless','--no-sandbox']});
   try{
    for(const mode of ['mobile','desktop']){
     const settings=mode==='desktop'?{formFactor:'desktop',screenEmulation:{mobile:false,width:1440,height:900,deviceScaleFactor:1,disabled:false}}:{};
