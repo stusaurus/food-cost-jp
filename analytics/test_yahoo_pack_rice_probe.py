@@ -232,14 +232,44 @@ class YahooProbeTests(unittest.TestCase):
             self.assertEqual(seed,jan)
             return [good,duplicate,duplicate,hit("wrong-count",name=name.replace("6袋","12袋")),
                     hit("wrong-jan",janCode="wrong"),hit("wrong-variant",name=name+" 減塩"),
-                    hit("shipping",description="沖縄は別途送料")]
+                    hit("shipping",description="沖縄は別途送料"),
+                    hit("remote",headLine="送料無料(遠方除く)"),
+                    hit("remote2",description="送料込み（遠隔地対象外）")]
         result = jan_discovery_report(catalog,"test-client",config,request,pause=lambda n:None)
         self.assertEqual(result["api_calls"],1)
         found = result["seeds"][jan]
         self.assertEqual(found["verified_ad_shipping_candidates"],1)
+        self.assertEqual(found["shipping_excluded"],3)
+        self.assertEqual(found["best_by_quantity"],found["pairs"])
         self.assertEqual(len(found["pairs"]),1)
         self.assertEqual(found["pairs"][0]["yahoo_sku"],"other_good")
         self.assertEqual(found["pairs"][0]["identity"],"candidate_requires_review")
         self.assertFalse(result["publish_allowed"])
         self.assertEqual(jan_discovery_report(catalog,"test-client",config.replace("3790012","3790024"),
                         request,pause=lambda n:None)["status"],"WRONG_SITE")
+
+
+    def test_jan_discovery_best_per_quantity_and_reviewed_shipping_block(self):
+        from yahoo_pack_rice_probe import jan_discovery_report
+        base = "https://ck.jp.ap.valuecommerce.com/servlet/referral"
+        config = base+"?sid=3790012&pid=456&vc_url="
+        jan = "4532416700022"
+        rows = []
+        for count in (1,2):
+            name = "アリサン 有機オートミール 1kg" + ("×2袋" if count == 2 else "")
+            rows.append({"id":f"shop:{count}","name":name,"price":count*1800,"shipping_status":"included",
+                "postage_included":True,"quantity":{"count":count,"unit_weight_g":1000,"total_weight_g":count*1000},
+                "url":"https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":f"https://item.rakuten.co.jp/shop/oats-{count}/"})})
+        catalog={"categories":{"oatmeal":{"included":rows}}}
+        def hit(store, sku, count, price):
+            return {"code":store+"_"+sku,"janCode":jan,"name":rows[count-1]["name"],"price":price,
+                "condition":"new","inStock":True,"shipping":{"code":2,"name":"送料無料"},"priceLabel":{"taxable":True},
+                "url":base+"?"+urlencode({"sid":"3790012","pid":"456","vc_url":f"https://store.shopping.yahoo.co.jp/{store}/{sku}.html"})}
+        hits=[hit("other",f"oats-{i}",1,2000+i) for i in range(14)]
+        hits.extend([hit("tucano","4532416700022-sm",1,1000),hit("other","cheaper",1,1600),hit("other","two",2,3000)])
+        report=jan_discovery_report(catalog,"test-client",config,lambda *a,**k:hits,pause=lambda n:None)["seeds"][jan]
+        self.assertEqual(report["shipping_excluded"],1)
+        self.assertEqual([p["count"] for p in report["best_by_quantity"]],[1,2])
+        self.assertEqual([p["yahoo_price_yen"] for p in report["best_by_quantity"]],[1600,3000])
+        self.assertEqual(len(report["pairs"]),12)
+        self.assertTrue(all(not p["yahoo_sku"].startswith("tucano_") for p in report["pairs"]))
