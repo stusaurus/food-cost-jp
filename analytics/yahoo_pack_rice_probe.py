@@ -93,6 +93,8 @@ def exact_sato_yahoo(hits, product):
 
 SHIPPING_CONDITIONS = re.compile(
     r"条件付き送料無料|送料無料ライン|送料別(?:途)?|送料有料|配送不可|"
+    r"(?:送料無料|送料込み).{0,32}?(?:遠方|遠隔地|一部地域|一部離島|配送対象外地域)(?:を|は|が)?\s*(?:除く|除外|対象外)|"
+    r"(?:遠方|遠隔地)(?:を|は|が)?\s*(?:別途(?:送料)?|追加送料|送料別)|"
     r"(?:北海道|沖縄|離島|一部地域).{0,24}(?:送料|別途|対象外|除く|追加料金|追加費用|加算|配送できません)|"
     r"(?:送料|配送|発送).{0,24}(?:北海道|沖縄|離島|一部地域)|"
     r"[\d,.]+円(?:\(税込\))?(?:以上|から).{0,20}(?:送料無料|送料0円)|"
@@ -591,6 +593,12 @@ def jan_seed_quantity(name, spec):
         return None
     return discovery_signature(q)
 
+# Public listing explicitly states 送料無料(遠方除く); API shipping=2 is insufficient.
+# https://store.shopping.yahoo.co.jp/tucano/4532416700022-sm.html
+# https://store.shopping.yahoo.co.jp/tucano/4532416700022-sm2.html
+# Reviewed 2026-11-29; remove only after rechecking the actual shipping conditions.
+REVIEWED_SHIPPING_EXCLUSIONS = {"tucano_4532416700022-sm", "tucano_4532416700022-sm2"}
+
 def jan_discovery_report(catalog, app_id, affiliate_id, request=fetch, *, pause=time.sleep):
     """Read-only, multi-store candidates. A human-reviewed identity gate remains."""
     if not app_id or not affiliate_id:
@@ -608,7 +616,7 @@ def jan_discovery_report(catalog, app_id, affiliate_id, request=fetch, *, pause=
     for spec in JAN_SEEDS:
         category,jan = spec[:2]
         result = {"category":category,"rakuten_title_candidates":0,"jan_hits":0,
-                  "quantity_matches":0,"verified_ad_shipping_candidates":0,"pairs":[]}
+                  "quantity_matches":0,"verified_ad_shipping_candidates":0,"shipping_excluded":0,"pairs":[],"best_by_quantity":[]}
         out[jan] = result
         try:
             rows = []
@@ -632,6 +640,7 @@ def jan_discovery_report(catalog, app_id, affiliate_id, request=fetch, *, pause=
                 if isinstance(code,str) and code and h.get("janCode") == jan:
                     by_code.setdefault(code,[]).append(h)
             result["jan_hits"] = len(by_code)
+            all_pairs = []
             for code,group in by_code.items():
                 if len(group) != 1:
                     continue
@@ -643,6 +652,10 @@ def jan_discovery_report(catalog, app_id, affiliate_id, request=fetch, *, pause=
                 result["quantity_matches"] += 1
                 shipping = h.get("shipping")
                 terms = " ".join(normalize(h.get(k)) for k in ("name","headLine","description"))
+                if (code in REVIEWED_SHIPPING_EXCLUSIONS or not isinstance(shipping,dict) or shipping.get("code") != 2
+                        or SHIPPING_CONDITIONS.search(terms+" "+normalize(shipping.get("name")))):
+                    result["shipping_excluded"] += 1
+                    continue
                 if (not affiliate_target(h,app_id,sid,pid) or h.get("condition") != "new"
                         or h.get("inStock") is not True or type(h.get("price")) is not int or h["price"] <= 0
                         or not isinstance(h.get("priceLabel"),dict) or h["priceLabel"].get("taxable") is not True
@@ -651,11 +664,20 @@ def jan_discovery_report(catalog, app_id, affiliate_id, request=fetch, *, pause=
                     continue
                 result["verified_ad_shipping_candidates"] += 1
                 for row,sku in compatible:
-                    if len(result["pairs"]) >= 12:
-                        break
-                    result["pairs"].append({"rakuten_id":row["id"],"rakuten_sku":sku,
+                    all_pairs.append({"rakuten_id":row["id"],"rakuten_sku":sku,
                         "yahoo_sku":code,"count":q[-1],"rakuten_price_yen":row["price"],
                         "yahoo_price_yen":h["price"],"identity":"candidate_requires_review"})
+            # Avoid early API ordering crowding out other sizes. Pick the
+            # lowest listing prices independently for each exact quantity.
+            by_count = {}
+            for pair in all_pairs:
+                by_count.setdefault(pair["count"], []).append(pair)
+            for count, pairs in sorted(by_count.items()):
+                best = min(pairs, key=lambda p:(p["rakuten_price_yen"]+p["yahoo_price_yen"],
+                    p["rakuten_price_yen"], p["yahoo_price_yen"],p["rakuten_sku"],p["yahoo_sku"]))
+                result["best_by_quantity"].append(best)
+            result["pairs"] = sorted(all_pairs,key=lambda p:(p["count"],p["rakuten_price_yen"]+p["yahoo_price_yen"],
+                p["rakuten_sku"],p["yahoo_sku"]))[:12]
         except Exception:
             result["status"] = "UNAVAILABLE"
     return {"api_calls":calls,"seeds":out,"publish_allowed":False}
