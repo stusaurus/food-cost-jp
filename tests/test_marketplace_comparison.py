@@ -111,3 +111,39 @@ class MarketplaceComparisonTests(unittest.TestCase):
                 if spec[0] == "granola":
                     self.assertIsNone(collect(hits=[dict(hit,name=name+" 糖質オフ")]))
                     self.assertIsNone(collect(hits=[dict(hit,name=name+" 別フレーバー")]))
+
+
+    def test_carbonated_exact_case_and_independent_content_quantity(self):
+        spec = next(s for s in EXPANSION if s[0] == "carbonated-water")
+        name = "チェリオ ラベルレス 強炭酸水 1L 24本(12本×2ケース) シリカ32～38mg/L 1000ml 1,000ml 1リットル"
+        row = dict(self.row, id=spec[1], name=name, price=2862,
+                   quantity={"unit_volume_ml":1000,"total_volume_ml":24000,"count":24},
+                   url="https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp"+spec[2]}))
+        title = "炭酸水 1L 24本 2ケース シリカ32〜38mg/L ラベルレス チェリオ 強炭酸水 GLY"
+        hit = dict(self.hit, code=spec[3], name=title, janCode="4902179119247", price=2592,
+                   description="品名:天然水 強炭酸水 内容量:1000ml×24本",
+                   url="https://ck.jp.ap.valuecommerce.com/servlet/referral?"+urlencode({"sid":"3790012","pid":"456","vc_url":"https://store.shopping.yahoo.co.jp/whisky/918488-2.html"}))
+        def collect(h):
+            return collect_expansion_pair("carbonated-water",[row],self.stamp,"test-client",self.config,
+                       approved=True,request=lambda *a,**k:[h],now=self.now)
+        pair = collect(hit)
+        self.assertIsNotNone(pair)
+        output = render_pair(pair,self.now)
+        self.assertIn("1L 119.25円",output)
+        self.assertIn("1L 108.00円",output)
+        audit = PageAudit(); audit.feed(output)
+        self.assertFalse(audit.affiliate_errors)
+        for change in (
+            {"name":title.replace("24本","24本×2ケース")},
+            {"name":title.replace("24本","12本")},
+            {"name":title+" 500ml"},
+            {"name":title+" レモン"},
+            {"name":title.replace("2ケース","3ケース")},
+            {"description":"内容量:1000ml×12本"},
+            {"description":"内容量:500ml×24本"},
+            {"description":""},
+            {"janCode":"wrong"},
+            {"shipping":{"code":1}},
+        ):
+            with self.subTest(change=change):
+                self.assertIsNone(collect(dict(hit,**change)))
