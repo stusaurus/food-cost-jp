@@ -27,6 +27,8 @@ class ShippingExclusionTests(unittest.TestCase):
             "ミネラルウォーター 500ml×48本 送料無料（北海道・沖縄を除く）",
             "ミネラルウォーター 500ml×48本 送料込み（離島対象外）",
             "ミネラルウォーター 500ml×48本 送料無料（沖縄・離島除外）",
+            "ミネラルウォーター 500ml×48本 送料無料(遠方除く)",
+            "ミネラルウォーター 500ml×48本 送料込み（遠隔地は対象外）",
         ]
         for name in names:
             with self.subTest(name=name):
