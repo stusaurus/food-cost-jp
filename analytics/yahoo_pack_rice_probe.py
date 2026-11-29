@@ -658,9 +658,7 @@ def jan_discovery_report(catalog, app_id, affiliate_id, request=fetch, *, pause=
                     continue
                 if (not affiliate_target(h,app_id,sid,pid) or h.get("condition") != "new"
                         or h.get("inStock") is not True or type(h.get("price")) is not int or h["price"] <= 0
-                        or not isinstance(h.get("priceLabel"),dict) or h["priceLabel"].get("taxable") is not True
-                        or not isinstance(shipping,dict) or shipping.get("code") != 2
-                        or SHIPPING_CONDITIONS.search(terms+" "+normalize(shipping.get("name")))):
+                        or not isinstance(h.get("priceLabel"),dict) or h["priceLabel"].get("taxable") is not True):
                     continue
                 result["verified_ad_shipping_candidates"] += 1
                 for row,sku in compatible:
