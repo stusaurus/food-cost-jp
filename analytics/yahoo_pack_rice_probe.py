@@ -284,6 +284,12 @@ EXPANSION = (
     ("granola", "okagesama-market:10003972", "/okagesama-market/4901330748296/", "okagesama-market_4901330748296",
      "カルビー フルグラ 700g 6袋", r"カルビー", r"フルグラ",
      r"700\s*g\s*[×x*]?\s*6\s*(?:袋|個)", "unit_weight_g", 700, "total_weight_g", 4200, 6),
+    # Exact merchant SKU; catalog row and Yahoo product description agree on 24 bottles.
+    # https://item.rakuten.co.jp/whisky/918488-2/
+    # https://store.shopping.yahoo.co.jp/whisky/918488-2.html
+    ("carbonated-water", "whisky:10006882", "/whisky/918488-2/", "whisky_918488-2",
+     "918488-2", r"チェリオ", r"ラベルレス",
+     r"(?<![\d.])1\s*l\s*[×x*]?\s*24\s*本", "unit_volume_ml", 1000, "total_volume_ml", 24000, 24),
 )
 
 def expansion_title(name, spec):
@@ -298,7 +304,35 @@ def expansion_title(name, spec):
 # https://item.rakuten.co.jp/cocodecow/r820gf/
 # https://store.shopping.yahoo.co.jp/cocodecow/y388eb.html
 # https://shimojima.live/shop/g/g2501600064181/
-EXPANSION_YAHOO_JAN = {"mineral-water": "4510892001338", "granola": "4901330748296"}
+EXPANSION_YAHOO_JAN = {"mineral-water": "4510892001338", "granola": "4901330748296", "carbonated-water": "4902179119247"}
+
+def carbonated_case_quantity(name, description):
+    """Only reconcile the reviewed 1L x 24 bottle, two-case listing.
+    No generic parser relaxation: require independently stated content quantity.
+    """
+    title = normalize(name)
+    desc = normalize(description)
+    if not re.search(r"(?<![\d.])1\s*l\s*[×x*]?\s*24\s*本", title):
+        return False
+    if not re.search(r"強炭酸", title) or re.search(r"レモン|フレーバー|味付き|訳あり|アウトレット|予約", title):
+        return False
+    # Explicit 12 bottles x 2 cases is a decomposition of the 24 total.
+    remainder = re.sub(r"(?<!\d)12\s*本\s*[×x*]\s*2\s*(?:ケース|箱)", "", title)
+    if re.search(r"24\s*本\s*[×x*]\s*\d+", remainder):
+        return False
+    if any(int(n) != 24 for n in re.findall(r"(?<!\d)(\d+)\s*本(?!あたり|当たり|当り)", remainder)
+           if int(n) != 1):
+        return False
+    if any(int(n) != 2 for n in re.findall(r"(?<!\d)(\d+)\s*(?:ケース|箱)", remainder)):
+        return False
+    # Reject different bottle volumes; ignore dissolved mineral concentrations mg/L.
+    for value, unit in re.findall(r"(?<![\d.a-z/])(\d+(?:\.\d+)?)\s*(ml|l|リットル)(?![a-z])", title.replace(",", "")):
+        if float(value) * (1 if unit == "ml" else 1000) != 1000:
+            return False
+    amounts = re.findall(r"内容量\s*[:：]?\s*(\d+(?:\.\d+)?)\s*(ml|l)\s*[×x*]\s*(\d+)\s*本", desc)
+    return bool(amounts and all(float(v) * (1 if u == "ml" else 1000) == 1000 and int(n) == 24
+                                for v, u, n in amounts))
+
 
 def expansion_price_preview(candidates, matches, spec, checked_at, now=None):
     """Require unique listings, fresh prices and explicit shipping safety; never publish."""
@@ -328,11 +362,13 @@ def expansion_price_preview(candidates, matches, spec, checked_at, now=None):
         return dict(result, reason="SHIPPING_CONDITIONS_REQUIRE_REVIEW")
     if spec[0] == "granola" and discovery_title(r.get("name")) != discovery_title(y.get("name")):
         return dict(result, reason="TITLE_MISMATCH")
-    divisor = spec[11] / (1000 if spec[0] == "mineral-water" else 100)
+    if spec[0] == "carbonated-water" and not carbonated_case_quantity(y.get("name"), y.get("description")):
+        return dict(result, reason="CASE_QUANTITY_UNVERIFIED")
+    divisor = spec[11] / (1000 if spec[0] in {"mineral-water", "carbonated-water"} else 100)
     return dict(result, status="API_PRICE_PREVIEW_ONLY",
                 identity_basis="merchant_sku" if not expected else "reviewed_listing_and_yahoo_jan",
                 rakuten_listed_price_yen=r["price"], yahoo_listed_price_yen=y["price"],
-                unit="1L" if spec[0] == "mineral-water" else "100g",
+                unit="1L" if spec[0] in {"mineral-water", "carbonated-water"} else "100g",
                 rakuten_unit_price_yen=round(r["price"]/divisor, 2),
                 yahoo_unit_price_yen=round(y["price"]/divisor, 2),
                 checkout_total_verified=False)
