@@ -18,7 +18,7 @@ def main():
         groups = {'included': [], 'shipping_unknown': []}
         for key in groups:
             for x in payload[key]:
-                raw = dict(itemName=x['raw_name'],itemPrice=x['price'],itemCode=x['id'],shopName=x['shop'],affiliateUrl=x['url'],postageFlag=0 if key=='included' else 1,mediumImageUrls=[x['image']])
+                raw = dict(itemName=x['raw_name'],itemPrice=x['price'],itemCode=x['id'],shopName=x['shop'],affiliateUrl=x['url'],postageFlag=0 if key=='included' else 1,mediumImageUrls=[x['image']],itemCaption=x.get('shipping_caption_evidence',''))
                 item, reason = build.normalize_item_with_reason(raw,c)
                 if reason:
                     excluded.append((c['id'],x['id'],reason)); continue
