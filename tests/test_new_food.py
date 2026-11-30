@@ -36,6 +36,20 @@ class NewQuantityTests(unittest.TestCase):
                 self.assertIsNotNone(rejection(c['id'],c['name']+' '+word))
 
 class NewCategoryIntegrationTests(unittest.TestCase):
+    def test_assortment_spelling_variants_do_not_enter_comparison(self):
+        import build_site as b
+        title = '【送料無料】【合計15食詰め合せ】サッポロ一番 しょうゆ みそ しおラーメンセット 袋ラーメン 袋麺 インスタントラーメン インスタント麺 サンヨー食品株式会社'
+        c = next(c for c in b.CATEGORIES if c['id']=='bag-noodles')
+        for spelling in ('詰め合せ','詰め合わせ','詰合せ','詰合わせ','つめあわせ','アソート'):
+            with self.subTest(spelling=spelling):
+                name=title.replace('詰め合せ',spelling)
+                raw=dict(itemName=name,itemPrice=2248,itemCode='chugokuoroshi:10004564',itemUrl='https://item.rakuten.co.jp/chugokuoroshi/example/',postageFlag=0)
+                item,reason=b.normalize_item_with_reason(raw,c)
+                self.assertIsNone(item)
+                self.assertEqual(reason,'restricted_or_selectable_product')
+                self.assertIsNone(parse(name,'bag-noodles'))
+        self.assertEqual(parse('サッポロ一番 みそラーメン 5食×6袋','bag-noodles')['count'],30)
+
     def test_normalization_and_units_for_each_new_category(self):
         import build_site as b
         cases=[('mineral-water','天然水 500ml×24本×2箱','per_liter',100),('pasta','スパゲッティ 500g×6袋','per_100g',80),('granola','グラノーラ 500g×6袋','per_100g',80),('retort-curry','レトルトカレー 180g×10食','per_serving',240),('bag-noodles','サッポロ一番 5食×6袋','per_serving',80),('cup-noodles','カップ麺 78g×12個','per_serving',200)]
