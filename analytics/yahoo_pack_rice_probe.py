@@ -719,6 +719,9 @@ def reviewed_curry_probe(catalog, app_id, affiliate_id, request=fetch):
         if sid != "3790012":
             return dict(result, reason="WRONG_SITE")
         seed = next(s for s in JAN_SEEDS if s[0] == "retort-curry")
+        # The reviewed Yahoo title places キーマカレー before 大豆ミート.
+        # Accept that exact word order only for the reviewed code and JAN.
+        yahoo_seed = (*seed[:3], r"大豆ミートのキーマカレー|キーマカレー.*大豆ミート", *seed[4:])
         expected = (180, 1800, None, None, 10)
         # https://item.rakuten.co.jp/kurashikenkou/7251288/
         # https://store.shopping.yahoo.co.jp/takuhaibin/7251288.html
@@ -738,7 +741,7 @@ def reviewed_curry_probe(catalog, app_id, affiliate_id, request=fetch):
         if len(matches) != 1:
             return dict(result, reason="YAHOO_EXACT_SKU_MISSING_OR_AMBIGUOUS")
         h = matches[0]
-        if (h.get("janCode") != seed[1] or jan_seed_quantity(h.get("name"), seed) != expected
+        if (h.get("janCode") != seed[1] or jan_seed_quantity(h.get("name"), yahoo_seed) != expected
                 or not affiliate_target(h, app_id, sid, pid) or h.get("condition") != "new"
                 or h.get("inStock") is not True or type(h.get("price")) is not int or h["price"] <= 0
                 or not isinstance(h.get("priceLabel"), dict) or h["priceLabel"].get("taxable") is not True):
