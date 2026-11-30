@@ -137,6 +137,21 @@ REGIONAL_POSTAGE = re.compile(
     r"|(?:送料無料|送料込み)[^。】]{0,32}?(?:一部地域|北海道|沖縄|離島|遠方|遠隔地|一部離島)(?:を|は|が)?\s*(?:除く|除外|対象外)"
     r"|(?:遠方|遠隔地)(?:を|は|が)?\s*(?:別途(?:送料)?|追加送料|送料別)"
 )
+# Also inspect the API's itemCaption: explicit regional surcharge language can
+# be omitted from itemName. Store only a small normalized match as evidence.
+CAPTION_POSTAGE = re.compile(
+    r"(?:送料無料|送料込み)[^。！？\n]{0,40}?(?:北海道|沖縄|離島|遠方|遠隔地|一部地域)(?:を|は|が)?\s*(?:除く|除外|対象外|別途送料|追加送料|加算)"
+    r"|(?:北海道|沖縄|離島|遠方|遠隔地|一部地域|九州|四国)[^。！？\n]{0,24}?(?:別途送料|追加送料|送料(?:を|は)?(?:加算|別途|\+)\s*\d*|(?:送料|配送料)[^。！？\n]{0,8}?\d+\s*円(?:を)?(?:加算|追加))"
+)
+
+def caption_shipping_evidence(caption):
+    if not isinstance(caption, str):
+        return ""
+    # HTML breaks delimit clauses, avoiding accidental joins across notices.
+    plain = re.sub(r"<[^>]*>", "\n", html.unescape(caption))
+    match = CAPTION_POSTAGE.search(unicodedata.normalize("NFKC", plain))
+    return match.group(0)[:100] if match else ""
+
 LIMITED_RE = re.compile(r"(?:定期購入(?:のみ)?|定期便(?:のみ)?|初回限定|会員限定|新規限定)")
 PROMO_RE = re.compile(r"(?:クーポン|セール|SALE|タイムセール|ポイント\s*\d+倍|お買い物マラソン)", re.I)
 SELECTABLE_RE = re.compile(r"(?:(?:容量|サイズ|個数|数量|本数|袋数|食数|セット数|重量|内容量)を?選択|\d+\s*(?:kg|g|ml|L)\s*[~/〜～-]\s*\d+)", re.I)
@@ -497,7 +512,9 @@ def normalize_item_with_reason(raw: dict, category: dict):
         return None, 'abnormal_unit_price'
 
     url = str(item.get("affiliateUrl") or item.get("itemUrl") or "")
+    caption_evidence = caption_shipping_evidence(item.get("itemCaption"))
     postage_included = (str(item.get("postageFlag")) == "0"
+                        and not caption_evidence
                         and not REGIONAL_POSTAGE.search(norm(raw_name))
                         and not reviewed_regional_postage(str(item.get("itemCode") or ""), url))
     if not url:
@@ -513,6 +530,7 @@ def normalize_item_with_reason(raw: dict, category: dict):
         "url": url,
         "image": first_image(item),
         "postage_included": postage_included,
+        **({"shipping_caption_evidence": caption_evidence} if caption_evidence else {}),
         "shipping_status": "included" if postage_included else "extra_or_unknown",
         "quantity": quantity,
         "unit_prices": prices,
