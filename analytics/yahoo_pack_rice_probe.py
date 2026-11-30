@@ -292,6 +292,15 @@ EXPANSION = (
     ("carbonated-water", "whisky:10006882", "/whisky/918488-2/", "whisky_918488-2",
      "918488-2", r"チェリオ", r"ラベルレス",
      r"(?<![\d.])1\s*l\s*[×x*]?\s*24\s*本", "unit_volume_ml", 1000, "total_volume_ml", 24000, 24),
+    # Independently reviewed exact product pages; Rakuten's store-level
+    # delivery policy still warns about possible additional fees for islands.
+    # https://item.rakuten.co.jp/burgmarket/bs22770/
+    # https://store.shopping.yahoo.co.jp/sasaokaya/alishan-oatmeal-03.html
+    # https://www.rakuten.co.jp/burgmarket/info2.html
+    ("oatmeal", "burgmarket:10000034", "/burgmarket/bs22770/", "sasaokaya_alishan-oatmeal-03",
+     "アリサン オートミール 1kg 3袋", r"アリサン|alishan",
+     r"(?:有機|オーガニック).*オートミール|オートミール.*(?:有機|オーガニック)",
+     r"(?<![\d.])1\s*kg\s*[×x*]?\s*3\s*(?:袋|個)", "unit_weight_g", 1000, "total_weight_g", 3000, 3),
 )
 
 def expansion_title(name, spec):
@@ -306,7 +315,7 @@ def expansion_title(name, spec):
 # https://item.rakuten.co.jp/cocodecow/r820gf/
 # https://store.shopping.yahoo.co.jp/cocodecow/y388eb.html
 # https://shimojima.live/shop/g/g2501600064181/
-EXPANSION_YAHOO_JAN = {"mineral-water": "4510892001338", "granola": "4901330748296", "carbonated-water": "4902179119247"}
+EXPANSION_YAHOO_JAN = {"mineral-water": "4510892001338", "granola": "4901330748296", "carbonated-water": "4902179119247", "oatmeal": "4532416700022"}
 
 def carbonated_case_quantity(name, description):
     """Only reconcile the reviewed 1L x 24 bottle, two-case listing.
@@ -366,6 +375,11 @@ def expansion_price_preview(candidates, matches, spec, checked_at, now=None):
         return dict(result, reason="TITLE_MISMATCH")
     if spec[0] == "carbonated-water" and not carbonated_case_quantity(y.get("name"), y.get("description")):
         return dict(result, reason="CASE_QUANTITY_UNVERIFIED")
+    if spec[0] == "oatmeal":
+        seed = next(s for s in JAN_SEEDS if s[0] == "oatmeal")
+        if any(jan_seed_quantity(offer.get("name"), seed) != (1000,3000,None,None,3)
+               for offer in (r,y)):
+            return dict(result, reason="OATMEAL_QUANTITY_OR_VARIANT_UNVERIFIED")
     divisor = spec[11] / (1000 if spec[0] in {"mineral-water", "carbonated-water"} else 100)
     return dict(result, status="API_PRICE_PREVIEW_ONLY",
                 identity_basis="merchant_sku" if not expected else "reviewed_listing_and_yahoo_jan",

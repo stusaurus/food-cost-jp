@@ -147,3 +147,30 @@ class MarketplaceComparisonTests(unittest.TestCase):
         ):
             with self.subTest(change=change):
                 self.assertIsNone(collect(dict(hit,**change)))
+
+
+    def test_oatmeal_reviewed_cross_store_three_pack(self):
+        spec = next(s for s in EXPANSION if s[0] == "oatmeal")
+        name = "アリサン 有機オートミール 1kg 3個セット C35L ALISHAN 1000g 乳製品不使用 ベジタリアン"
+        row = dict(self.row, id=spec[1], name=name, price=3320,
+                   quantity={"unit_weight_g":1000,"total_weight_g":3000,"count":3},
+                   url="https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp"+spec[2]}))
+        title = "アリサン オーガニック オートミール 1kg 3袋 ロールドオーツ 有機 安い"
+        hit = dict(self.hit,code=spec[3],name=title,janCode="4532416700022",price=3680,
+                   url="https://ck.jp.ap.valuecommerce.com/servlet/referral?"+urlencode({"sid":"3790012","pid":"456","vc_url":"https://store.shopping.yahoo.co.jp/sasaokaya/alishan-oatmeal-03.html"}))
+        def collect(hits=None,rows=None):
+            return collect_expansion_pair("oatmeal",[row] if rows is None else rows,self.stamp,"test-client",self.config,
+                       approved=True,request=lambda *a,**k:[hit] if hits is None else hits,now=self.now)
+        pair = collect()
+        self.assertIsNotNone(pair)
+        output = render_pair(pair,self.now)
+        for term in ("3,320円","3,680円","100g 110.67円","100g 122.67円","360円安い","配送先別の送料込み総額ではありません"):
+            self.assertIn(term,output)
+        audit=PageAudit();audit.feed(output)
+        self.assertFalse(audit.affiliate_errors)
+        for change in ({"name":title.replace("3袋","2袋")},{"name":title+" クイック"},
+                       {"name":title+" ×2セット"},{"janCode":"wrong"},{"shipping":{"code":1}},
+                       {"description":"送料無料(遠方除く)"},{"inStock":False}):
+            self.assertIsNone(collect(hits=[dict(hit,**change)]))
+        self.assertIsNone(collect(hits=[hit,hit]))
+        self.assertIsNone(collect(rows=[dict(row,shipping_status="extra_or_unknown",postage_included=False)]))

@@ -33,6 +33,7 @@ PAIR_SPECS = {
     "pasta": ("ディチェコ No.12 500g×24袋", "12kgセット", 120, "100g", "per_100g", "likaman:10033183", "likaman_927807-24"),
     "mineral-water": ("安曇野の天然水 2L×12本", "24Lセット", 24, "1L", "per_liter", "cocodecow:10778153", "cocodecow_y388eb"),
     "granola": ("カルビー フルグラ 700g×6袋", "4.2kgセット", 42, "100g", "per_100g", "okagesama-market:10003972", "okagesama-market_4901330748296"),
+    "oatmeal": ("アリサン 有機オートミール 1kg×3袋", "3kgセット", 30, "100g", "per_100g", "burgmarket:10000034", "sasaokaya_alishan-oatmeal-03"),
     "carbonated-water": ("チェリオ ラベルレス強炭酸水 1L×24本", "24本・24Lセット", 24, "1L", "per_liter", "whisky:10006882", "whisky_918488-2"),
 }
 
@@ -143,9 +144,10 @@ def render_pair(pair, now=None):
                 f'data-product-id="{sku}" data-product-name="{esc(product, quote=True)}" '
                 f'data-metric="{metric}" data-unit-price="{price/divisor:.2f}" data-shipping="included_flag">販売店で確認 →</a></div>')
     expiry = (min(stamps)+timedelta(hours=48)).isoformat()
+    regional_note = ("<p class=\"fine\">楽天の店舗配送案内では離島・一部地域に追加送料が発生する場合があります。以下は商品掲載価格の比較であり、配送先別の送料込み総額ではありません。</p>" if pair.category == "oatmeal" else "")
     return (f'<section class="section explain" id="marketplace-comparison" data-price-expiry="{esc(expiry)}">'
             f'<h2>同じ商品を楽天・Yahoo!で比較</h2><p>{esc(product)}</p>'
-            f'<p><strong>{summary}</strong></p><div class="intent-grid">'
+            f'<p><strong>{summary}</strong></p>'+regional_note+'<div class="intent-grid">'
             + offer("rakuten", "楽天市場", pair.rakuten_price, pair.rakuten_url, rid, pair.rakuten_checked)
             + offer("yahoo", "Yahoo!ショッピング", pair.yahoo_price, pair.yahoo_url, yid, pair.yahoo_checked)
             + '</div><p class="fine">税込掲載価格・送料無料フラグで比較。配送先別の追加送料、在庫、ポイント・クーポン、最終支払額は販売店で確認してください。広告リンクを含みます。</p></section>')
