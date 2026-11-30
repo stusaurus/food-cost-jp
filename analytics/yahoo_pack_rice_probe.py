@@ -584,6 +584,12 @@ JAN_SEEDS = (
 )
 
 def jan_seed_quantity(name, spec):
+    # The standalone probe runs before discovery_report initializes scripts/.
+    # Resolve this dependency at call time for both the CLI and build_site.
+    import sys
+    scripts_path = str(Path(__file__).resolve().parents[1] / "scripts")
+    if scripts_path not in sys.path:
+        sys.path.insert(0, scripts_path)
     from build_site import parse_quantity
     from product_quality import category_rejection, quantity_conflict
     from new_food import RULES, rejection as new_rejection
