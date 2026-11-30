@@ -174,3 +174,31 @@ class MarketplaceComparisonTests(unittest.TestCase):
             self.assertIsNone(collect(hits=[dict(hit,**change)]))
         self.assertIsNone(collect(hits=[hit,hit]))
         self.assertIsNone(collect(rows=[dict(row,shipping_status="extra_or_unknown",postage_included=False)]))
+
+
+    def test_curry_listed_price_comparison_is_not_shipping_total(self):
+        spec=next(s for s in EXPANSION if s[0]=="retort-curry")
+        name="【10袋セット】カレー レトルト カゴメ KAGOME 大豆ミートのキーマカレー 中辛 180g 10袋セット"
+        row=dict(self.row,id=spec[1],name=name,price=3480,
+                 quantity={"unit_weight_g":180,"total_weight_g":1800,"count":10},
+                 url="https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp"+spec[2]}))
+        title="キーマカレー レトルト 大豆ミート 大豆 カレー 180g 10個 カゴメ プラントベース 中辛 レトルトカレー"
+        hit=dict(self.hit,code=spec[3],name=title,janCode="4901306040768",price=4380,
+                 url="https://ck.jp.ap.valuecommerce.com/servlet/referral?"+urlencode({"sid":"3790012","pid":"456","vc_url":"https://store.shopping.yahoo.co.jp/takuhaibin/7251288.html"}))
+        def collect(hits=None,rows=None):
+            return collect_expansion_pair("retort-curry",[row] if rows is None else rows,self.stamp,"test-client",self.config,
+                   approved=True,request=lambda *a,**k:[hit] if hits is None else hits,now=self.now)
+        pair=collect()
+        self.assertIsNotNone(pair)
+        output=render_pair(pair,self.now)
+        for term in ("3,480円","4,380円","1食 348.00円","1食 438.00円","900円安い","送料要確認・商品価格のみの比較","最安店は確定していません"):
+            self.assertIn(term,output)
+        self.assertEqual(output.count('data-shipping="extra_or_unknown"'),2)
+        self.assertNotIn("税込掲載価格・送料無料フラグで比較",output)
+        audit=PageAudit();audit.feed(output)
+        self.assertFalse(audit.affiliate_errors)
+        for change in ({"name":title.replace("10個","5個")},{"name":title.replace("中辛","辛口")},
+                       {"janCode":"wrong"},{"shipping":{"code":1}},{"description":"沖縄は別途送料3000円"},{"inStock":False}):
+            self.assertIsNone(collect(hits=[dict(hit,**change)]))
+        self.assertIsNone(collect(hits=[hit,hit]))
+        self.assertIsNone(collect(rows=[dict(row,shipping_status="extra_or_unknown",postage_included=False)]))
