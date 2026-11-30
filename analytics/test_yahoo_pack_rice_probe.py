@@ -300,3 +300,37 @@ assert expansion_price_preview([row],[dict(hit,name=hit['name'].replace('3袋','
         result = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parent,
                                 capture_output=True, text=True, timeout=30)
         self.assertEqual(result.returncode, 0, result.stderr)
+
+
+    def test_reviewed_curry_probe_exact_sku_and_no_publication(self):
+        from yahoo_pack_rice_probe import reviewed_curry_probe
+        base = "https://ck.jp.ap.valuecommerce.com/servlet/referral"
+        config = base+"?sid=3790012&pid=456&vc_url="
+        row = {"id":"kurashikenkou:10214315","name":"【10袋セット】カレー レトルト カゴメ KAGOME 大豆ミートのキーマカレー 中辛 180g 10袋セット",
+               "price":3480,"shipping_status":"included","postage_included":True,
+               "quantity":{"unit_weight_g":180,"total_weight_g":1800,"count":10},
+               "url":"https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp/kurashikenkou/7251288/"})}
+        catalog={"categories":{"retort-curry":{"included":[row]}}}
+        hit={"code":"takuhaibin_7251288","janCode":"4901306040768",
+             "name":"キーマカレー レトルト 大豆ミート 大豆 カレー 180g 10個 カゴメ プラントベース 中辛 レトルトカレー まとめ買い",
+             "price":4380,"condition":"new","inStock":True,"shipping":{"code":2,"name":"送料無料"},"priceLabel":{"taxable":True},
+             "url":base+"?"+urlencode({"sid":"3790012","pid":"456","vc_url":"https://store.shopping.yahoo.co.jp/takuhaibin/7251288.html"})}
+        def run(hits, data=catalog, ad=config):
+            def request(jan, key, affiliate_prefix=None, query=None):
+                self.assertIsNone(jan)
+                self.assertEqual(query,"7251288")
+                return hits
+            return reviewed_curry_probe(data,"test-client",ad,request)
+        result=run([hit])
+        self.assertEqual(result["status"],"REVIEWED_LISTING_CANDIDATE",result)
+        self.assertEqual(result["api_calls"],1)
+        self.assertEqual(result["count"],10)
+        self.assertFalse(result["publish_allowed"])
+        self.assertTrue(result["shipping_review_required"])
+        for change in ({"janCode":"wrong"},{"name":hit["name"].replace("10個","5個")},
+                       {"name":hit["name"].replace("中辛","辛口")},{"shipping":{"code":1}},
+                       {"description":"沖縄は別途送料3000円"},{"inStock":False},
+                       {"url":hit["url"].replace("sid=3790012","sid=3790024")}):
+            self.assertEqual(run([dict(hit,**change)])["status"],"NOT_COMPARABLE")
+        self.assertEqual(run([hit,hit])["reason"],"YAHOO_EXACT_SKU_MISSING_OR_AMBIGUOUS")
+        self.assertEqual(run([hit],ad=config.replace("3790012","3790024"))["api_calls"],0)
