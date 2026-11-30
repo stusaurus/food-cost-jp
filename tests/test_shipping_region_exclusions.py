@@ -71,5 +71,32 @@ class ShippingExclusionTests(unittest.TestCase):
             self.assertFalse(reviewed_regional_postage("other:1", raw["affiliateUrl"]))
             self.assertFalse(reviewed_regional_postage(item_id, "https://item.rakuten.co.jp/okusuya/other/"))
 
+    def test_caption_regional_shipping(self):
+        from build_site import caption_shipping_evidence
+        for caption in (
+            "商品説明<br>送料無料（遠方除く）<br>内容量500ml",
+            "北海道は別途送料がかかります。",
+            "沖縄は追加送料800円",
+            "送料無料の商品も、遠方加算させていただきます。",
+            "離島は送料を加算します。",
+        ):
+            with self.subTest(caption=caption):
+                raw = self.raw("ミネラルウォーター 500ml×48本 送料無料")
+                raw["itemCaption"] = caption
+                item, reason = normalize_item_with_reason(raw, self.category())
+                self.assertIsNone(reason)
+                self.assertEqual(item["shipping_status"], "extra_or_unknown")
+                self.assertTrue(item["shipping_caption_evidence"])
+                self.assertEqual(item["quantity"]["count"],48)
+                self.assertEqual(caption_shipping_evidence(item["shipping_caption_evidence"]), item["shipping_caption_evidence"])
+        for caption in ("送料無料でお届けします。北海道産天然水です。","北海道産の天然水です。","送料込みです。"):
+            self.assertEqual(caption_shipping_evidence(caption),"")
+            raw = self.raw("ミネラルウォーター 500ml×48本 送料無料")
+            raw["itemCaption"] = caption
+            item, reason = normalize_item_with_reason(raw, self.category())
+            self.assertIsNone(reason)
+            self.assertTrue(item["postage_included"])
+            self.assertNotIn("shipping_caption_evidence",item)
+
 if __name__ == "__main__":
     unittest.main()

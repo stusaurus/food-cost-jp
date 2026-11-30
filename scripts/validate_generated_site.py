@@ -100,7 +100,7 @@ def validate_products(current, previous=None):
                 target_url = urlparse(target)
                 if url.scheme != 'https' or url.hostname != 'hb.afl.rakuten.co.jp' or not url.path.startswith('/hgc/') or target_url.hostname != 'item.rakuten.co.jp' or target_url.scheme != 'https':
                     errors.append(prefix + ': invalid affiliate destination')
-                raw = dict(itemName=x.get('raw_name'), itemPrice=x.get('price'), itemCode=x.get('id'), affiliateUrl=x.get('url'), postageFlag=0 if expected_shipping else 1)
+                raw = dict(itemName=x.get('raw_name'), itemPrice=x.get('price'), itemCode=x.get('id'), affiliateUrl=x.get('url'), postageFlag=0 if expected_shipping else 1,itemCaption=x.get('shipping_caption_evidence',''))
                 normalized, reason = build.normalize_item_with_reason(raw, c)
                 if reason:
                     errors.append(prefix + ': unsafe stored product: ' + reason)
