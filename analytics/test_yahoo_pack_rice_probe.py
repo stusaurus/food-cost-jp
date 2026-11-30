@@ -273,3 +273,30 @@ class YahooProbeTests(unittest.TestCase):
         self.assertEqual([p["yahoo_price_yen"] for p in report["best_by_quantity"]],[1600,3000])
         self.assertEqual(len(report["pairs"]),12)
         self.assertTrue(all(not p["yahoo_sku"].startswith("tucano_") for p in report["pairs"]))
+
+
+    def test_oatmeal_preview_in_fresh_process_without_scripts_path(self):
+        import subprocess
+        import sys
+        from pathlib import Path
+        code = r"""
+import sys
+from datetime import datetime, timezone
+from urllib.parse import urlencode
+from yahoo_pack_rice_probe import EXPANSION, expansion_price_preview
+from pathlib import Path
+assert str(Path.cwd().parent / 'scripts') not in sys.path
+spec = next(s for s in EXPANSION if s[0] == 'oatmeal')
+name = 'アリサン 有機オートミール 1kg 3個セット C35L ALISHAN 1000g'
+row = {'id':spec[1],'name':name,'price':3320,'url':'https://hb.afl.rakuten.co.jp/hgc/test/?'+urlencode({'pc':'https://item.rakuten.co.jp'+spec[2]})}
+hit = {'name':'アリサン オーガニック オートミール 1kg 3袋 ロールドオーツ 有機','janCode':'4532416700022','price':3680,'shipping':{'code':2,'name':'送料無料'}}
+stamp = datetime.now(timezone.utc).isoformat()
+result = expansion_price_preview([row],[hit],spec,stamp)
+assert result['status'] == 'API_PRICE_PREVIEW_ONLY', result
+assert result['rakuten_unit_price_yen'] == 110.67
+assert result['yahoo_unit_price_yen'] == 122.67
+assert expansion_price_preview([row],[dict(hit,name=hit['name'].replace('3袋','2袋'))],spec,stamp)['status'] == 'NOT_COMPARABLE'
+"""
+        result = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parent,
+                                capture_output=True, text=True, timeout=30)
+        self.assertEqual(result.returncode, 0, result.stderr)
