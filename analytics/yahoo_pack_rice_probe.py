@@ -617,7 +617,13 @@ def jan_seed_quantity(name, spec):
 # https://store.shopping.yahoo.co.jp/tucano/4532416700022-sm.html
 # https://store.shopping.yahoo.co.jp/tucano/4532416700022-sm2.html
 # Reviewed 2026-11-29; remove only after rechecking the actual shipping conditions.
-REVIEWED_SHIPPING_EXCLUSIONS = {"tucano_4532416700022-sm", "tucano_4532416700022-sm2"}
+REVIEWED_SHIPPING_EXCLUSIONS = {
+    "tucano_4532416700022-sm", "tucano_4532416700022-sm2",
+    # Reviewed 2026-11-30: explicit Okinawa restrictions on listing pages.
+    # https://store.shopping.yahoo.co.jp/keyroom/key4025.html
+    # https://store.shopping.yahoo.co.jp/tokyo-syusui/8234068010.html
+    "keyroom_key4025", "tokyo-syusui_8234068010",
+}
 
 def jan_discovery_report(catalog, app_id, affiliate_id, request=fetch, *, pause=time.sleep):
     """Read-only, multi-store candidates. A human-reviewed identity gate remains."""
@@ -700,6 +706,59 @@ def jan_discovery_report(catalog, app_id, affiliate_id, request=fetch, *, pause=
             result["status"] = "UNAVAILABLE"
     return {"api_calls":calls,"seeds":out,"publish_allowed":False}
 
+def reviewed_curry_probe(catalog, app_id, affiliate_id, request=fetch):
+    """One SKU-focused query for a public-page-correlated curry candidate.
+    This report never authorizes publishing: destination-specific postage
+    and availability still require review.
+    """
+    result = {"status": "NOT_COMPARABLE", "publish_allowed": False, "api_calls": 0}
+    if not app_id or not affiliate_id:
+        return dict(result, reason="NOT_CONFIGURED")
+    try:
+        prefix, sid, pid = affiliate_config(affiliate_id)
+        if sid != "3790012":
+            return dict(result, reason="WRONG_SITE")
+        seed = next(s for s in JAN_SEEDS if s[0] == "retort-curry")
+        # The reviewed Yahoo title places キーマカレー before 大豆ミート.
+        # Accept that exact word order only for the reviewed code and JAN.
+        yahoo_seed = (*seed[:3], r"大豆ミートのキーマカレー|キーマカレー.*大豆ミート", *seed[4:])
+        expected = (180, 1800, None, None, 10)
+        # https://item.rakuten.co.jp/kurashikenkou/7251288/
+        # https://store.shopping.yahoo.co.jp/takuhaibin/7251288.html
+        # https://www.rakuten.co.jp/kurashikenkou/info.html
+        rows = [r for r in catalog.get("categories", {}).get("retort-curry", {}).get("included", [])
+                if r.get("id") == "kurashikenkou:10214315"
+                and discovery_listing(r) == "kurashikenkou_7251288"
+                and jan_seed_quantity(r.get("name"), seed) == expected
+                and discovery_signature(r.get("quantity")) == expected]
+        if len(rows) != 1:
+            return dict(result, reason="RAKUTEN_LISTING_UNVERIFIED")
+        result["api_calls"] = 1
+        hits = request(None, app_id, affiliate_prefix=prefix, query="7251288")
+        if not isinstance(hits, list) or any(not isinstance(h, dict) for h in hits):
+            return dict(result, reason="API_SCHEMA")
+        matches = [h for h in hits if h.get("code") == "takuhaibin_7251288"]
+        if len(matches) != 1:
+            return dict(result, reason="YAHOO_EXACT_SKU_MISSING_OR_AMBIGUOUS")
+        h = matches[0]
+        if (h.get("janCode") != seed[1] or jan_seed_quantity(h.get("name"), yahoo_seed) != expected
+                or not affiliate_target(h, app_id, sid, pid) or h.get("condition") != "new"
+                or h.get("inStock") is not True or type(h.get("price")) is not int or h["price"] <= 0
+                or not isinstance(h.get("priceLabel"), dict) or h["priceLabel"].get("taxable") is not True):
+            return dict(result, reason="YAHOO_IDENTITY_OR_OFFER_UNVERIFIED")
+        shipping = h.get("shipping")
+        terms = " ".join(normalize(h.get(k)) for k in ("name", "headLine", "description"))
+        if (not isinstance(shipping, dict) or shipping.get("code") != 2
+                or SHIPPING_CONDITIONS.search(terms + " " + normalize(shipping.get("name")))):
+            return dict(result, reason="YAHOO_SHIPPING_REVIEW")
+        return dict(result, status="REVIEWED_LISTING_CANDIDATE", rakuten_id=rows[0]["id"],
+                    yahoo_sku=h["code"], rakuten_price_yen=rows[0]["price"], yahoo_price_yen=h["price"],
+                    count=10, unit_weight_g=180, checkout_total_verified=False,
+                    shipping_review_required=True)
+    except Exception:
+        return dict(result, reason="UNAVAILABLE")
+
+
 if __name__ == "__main__":
     catalog = json.loads(Path("data/products.json").read_text(encoding="utf-8"))
     app_id = os.getenv("YAHOO_APP_ID", "").strip()
@@ -719,5 +778,8 @@ if __name__ == "__main__":
     if affiliate_id and result["status"] == "OK":
         time.sleep(2.5)
         result["jan_discovery"] = jan_discovery_report(catalog, app_id, affiliate_id)
+    if affiliate_id and result["status"] == "OK":
+        time.sleep(2.5)
+        result["reviewed_curry_probe"] = reviewed_curry_probe(catalog, app_id, affiliate_id)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     raise SystemExit(0 if result["status"] == "OK" else 1)
