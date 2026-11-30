@@ -103,6 +103,32 @@ AUTO_GUIDE_RULES = [
     {"slug":"cup-noodles-12-cost","category_id":"cup-noodles","title":"カップ麺12個セットのコスパ比較","h1":"カップ麺12個セットを1食あたりで比較","intro":"12個セットのカップ麺を、1食あたりの単価と総額で比較します。","mode":"count_12","auto":True},
 ]
 
+# Reviewed 2026-11-29: each of these exact Rakuten listings states
+# that Hokkaido, Okinawa and remote islands are excluded from free shipping.
+# API titles omit the restriction. Do not generalize to unreviewed stores.
+REVIEWED_REGIONAL_POSTAGE = {
+    "okusuya:10001424": "/okusuya/4901734000198/",
+    "okusuya:10013049": "/okusuya/4901734000198-1/",
+    "okusuya:10013050": "/okusuya/4901734000198-2/",
+    "okusuya:10013047": "/okusuya/4901734000280-1/",
+    "okusuya:10013048": "/okusuya/4901734000280-2/",
+    "okusuya:10001428": "/okusuya/4902105051108/",
+    "okusuya:10012852": "/okusuya/4902105051108-1/",
+    "okusuya:10012853": "/okusuya/4902105051108-2/",
+}
+
+def reviewed_regional_postage(item_id, url):
+    expected = REVIEWED_REGIONAL_POSTAGE.get(item_id)
+    if not expected:
+        return False
+    try:
+        link = urllib.parse.urlsplit(url)
+        target = link if link.hostname == "item.rakuten.co.jp" else urllib.parse.urlsplit(
+            urllib.parse.parse_qs(link.query).get("pc", [""])[0])
+        return target.scheme == "https" and target.hostname == "item.rakuten.co.jp" and target.path.rstrip("/") == expected.rstrip("/")
+    except (TypeError, ValueError):
+        return False
+
 REGIONAL_POSTAGE = re.compile(
     r"(?:北海道|沖縄|離島|一部地域|四国|九州)[^。】]{0,30}?"
     r"(?:別途(?:送料|[0-9]+円)|(?:配送|送料)は?\s*\+\s*[0-9]+円|離島別途)"
@@ -470,8 +496,10 @@ def normalize_item_with_reason(raw: dict, category: dict):
     if any(not math.isfinite(v) or not minimums[k] <= v <= maximums[k] for k,v in prices.items()):
         return None, 'abnormal_unit_price'
 
-    postage_included = str(item.get("postageFlag")) == "0" and not REGIONAL_POSTAGE.search(norm(raw_name))
     url = str(item.get("affiliateUrl") or item.get("itemUrl") or "")
+    postage_included = (str(item.get("postageFlag")) == "0"
+                        and not REGIONAL_POSTAGE.search(norm(raw_name))
+                        and not reviewed_regional_postage(str(item.get("itemCode") or ""), url))
     if not url:
         return None, "missing_url"
 

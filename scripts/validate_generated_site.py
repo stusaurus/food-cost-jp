@@ -105,6 +105,8 @@ def validate_products(current, previous=None):
                 if reason:
                     errors.append(prefix + ': unsafe stored product: ' + reason)
                     continue
+                if expected_shipping and not normalized['postage_included']:
+                    errors.append(prefix + ': known regional shipping exception in included ranking')
                 if quantity_signature(cid,normalized['quantity']) != quantity_signature(cid,x.get('quantity',{})):
                     errors.append(prefix + ': quantity disagrees with raw title')
                 prices = x.get('unit_prices',{})
@@ -120,7 +122,10 @@ def validate_products(current, previous=None):
             if units != sorted(units): errors.append(cid + ': ranking is not ordered by unit price')
     if previous:
         for cid,old in previous.get('categories',{}).items():
-            n = len(old.get('included',[])); new = current.get('categories',{}).get(cid,{})
+            # Do not retain an unsafe prior inventory count when exact reviewed
+            # listings have proven regional shipping surcharges.
+            n = sum(not build.reviewed_regional_postage(x.get('id'),x.get('url',''))
+                    for x in old.get('included',[])); new = current.get('categories',{}).get(cid,{})
             m = len(new.get('included',[]))
             if n >= MIN_ITEMS and (m < MIN_ITEMS or m < math.ceil(n*.4)): errors.append(f'{cid}: safe inventory collapsed {n} -> {m}')
             before = old.get('quality_audit',{}); after = new.get('quality_audit',{})

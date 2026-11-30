@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 
-from build_site import CATEGORIES, REGIONAL_POSTAGE, norm, normalize_item_with_reason
+from build_site import CATEGORIES, REGIONAL_POSTAGE, norm, normalize_item_with_reason, reviewed_regional_postage, REVIEWED_REGIONAL_POSTAGE
 
 
 class ShippingExclusionTests(unittest.TestCase):
@@ -55,6 +55,21 @@ class ShippingExclusionTests(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertIsNotNone(REGIONAL_POSTAGE.search(norm(name)))
 
+    def test_reviewed_exact_product_shipping_exception(self):
+        from urllib.parse import urlencode
+        category = next(c for c in CATEGORIES if c["id"] == "bag-noodles")
+        for item_id, path in REVIEWED_REGIONAL_POSTAGE.items():
+            raw = self.raw("サッポロ一番 みそラーメン 5食×6袋入×3ケース")
+            raw["itemCode"] = item_id
+            raw["affiliateUrl"] = "https://hb.afl.rakuten.co.jp/hgc/test/?" + urlencode(
+                {"pc": "https://item.rakuten.co.jp" + path})
+            self.assertTrue(reviewed_regional_postage(item_id, raw["affiliateUrl"]))
+            item, reason = normalize_item_with_reason(raw, category)
+            self.assertIsNone(reason)
+            self.assertEqual(item["shipping_status"], "extra_or_unknown")
+            self.assertEqual(item["quantity"]["count"], 90)
+            self.assertFalse(reviewed_regional_postage("other:1", raw["affiliateUrl"]))
+            self.assertFalse(reviewed_regional_postage(item_id, "https://item.rakuten.co.jp/okusuya/other/"))
 
 if __name__ == "__main__":
     unittest.main()
