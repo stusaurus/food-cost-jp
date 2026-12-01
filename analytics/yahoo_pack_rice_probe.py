@@ -454,8 +454,8 @@ def expansion_price_preview(candidates, matches, spec, checked_at, now=None):
         for offer in (r,y):
             title = normalize(offer.get("name"))
             if (not expansion_title(title, spec) or "無洗米" not in title
-                    or not re.search(r"国産|国内産", title)
-                    or re.search(r"定期|初回|お試し|玄米のみ|ロウカット|選べる|選択", title)):
+                    or not re.search(r"(?<!外)国産|国内産", title)
+                    or re.search(r"外国産|海外産|輸入米|定期|初回|お試し|玄米のみ|ロウカット|選べる|選択", title)):
                 return dict(result, reason="RICE_VARIANT_UNVERIFIED")
             q = parse_quantity(title, "rice")
             if not q or discovery_signature(q) != (4500,9000,None,None,2):
