@@ -308,6 +308,12 @@ EXPANSION = (
     ("retort-curry", "kurashikenkou:10214315", "/kurashikenkou/7251288/", "takuhaibin_7251288",
      "7251288", r"カゴメ|kagome", r"大豆ミートのキーマカレー|キーマカレー.*大豆ミート",
      r"180\s*g\s*[×x*]?\s*10\s*(?:袋|個)", "unit_weight_g", 180, "total_weight_g", 1800, 10),
+    # Reviewed public listings, 5 servings x 6 packs, not checkout totals.
+    # https://item.rakuten.co.jp/housechoice/compass1741314029/
+    # https://store.shopping.yahoo.co.jp/soukai/617082.html
+    ("bag-noodles", "housechoice:10000613", "/housechoice/compass1741314029/", "soukai_617082",
+     "日清 チキンラーメン 5食 6セット", r"日清|nissin", r"チキンラーメン",
+     r"(?<!\d)5\s*食(?:パック|入り|入)?\s*(?:\([^)]*\))?\s*[×x*]\s*6\s*(?:袋|セット)", "count", 30, "count", 30, 30),
 )
 
 def expansion_title(name, spec):
@@ -322,7 +328,7 @@ def expansion_title(name, spec):
 # https://item.rakuten.co.jp/cocodecow/r820gf/
 # https://store.shopping.yahoo.co.jp/cocodecow/y388eb.html
 # https://shimojima.live/shop/g/g2501600064181/
-EXPANSION_YAHOO_JAN = {"mineral-water": "4510892001338", "granola": "4901330748296", "carbonated-water": "4902179119247", "oatmeal": "4532416700022", "retort-curry": "4901306040768"}
+EXPANSION_YAHOO_JAN = {"mineral-water": "4510892001338", "granola": "4901330748296", "carbonated-water": "4902179119247", "oatmeal": "4532416700022", "retort-curry": "4901306040768", "bag-noodles": "4902105051108"}
 
 def carbonated_case_quantity(name, description):
     """Only reconcile the reviewed 1L x 24 bottle, two-case listing.
@@ -356,7 +362,7 @@ def expansion_rakuten_shipping_ok(row, category):
     """Only the reviewed curry listing may use the separate price-only path."""
     if row.get("shipping_status") == "included" and row.get("postage_included") is True:
         return True
-    return (category == "retort-curry" and row.get("id") == "kurashikenkou:10214315"
+    return ({"retort-curry": "kurashikenkou:10214315", "bag-noodles": "housechoice:10000613"}.get(category) == row.get("id") and category in {"retort-curry", "bag-noodles"}
             and row.get("shipping_status") == "extra_or_unknown"
             and row.get("postage_included") is False)
 
@@ -402,11 +408,20 @@ def expansion_price_preview(candidates, matches, spec, checked_at, now=None):
         if (jan_seed_quantity(r.get("name"), seed) != (180,1800,None,None,10)
                 or jan_seed_quantity(y.get("name"), yahoo_seed) != (180,1800,None,None,10)):
             return dict(result, reason="CURRY_QUANTITY_OR_VARIANT_UNVERIFIED")
-    divisor = spec[12] if spec[0] == "retort-curry" else spec[11] / (1000 if spec[0] in {"mineral-water", "carbonated-water"} else 100)
+    if spec[0] == "bag-noodles":
+        seed = next(s for s in JAN_SEEDS if s[1] == "4902105051108")
+        if any(not expansion_title(offer.get("name"), spec)
+               or jan_seed_quantity(offer.get("name"), seed) != (None,None,None,None,30)
+               for offer in (r,y)):
+            return dict(result, reason="CHICKEN_NOODLE_QUANTITY_OR_VARIANT_UNVERIFIED")
+        if any(float(g) != 85 for offer in (r,y)
+               for g in re.findall(r"(?<![\d.])(\d+(?:\.\d+)?)\s*g\b",normalize(offer.get("name")))):
+            return dict(result, reason="CHICKEN_NOODLE_WEIGHT_UNVERIFIED")
+    divisor = spec[12] if spec[0] in {"retort-curry","bag-noodles"} else spec[11] / (1000 if spec[0] in {"mineral-water", "carbonated-water"} else 100)
     return dict(result, status="API_PRICE_PREVIEW_ONLY",
                 identity_basis="merchant_sku" if not expected else "reviewed_listing_and_yahoo_jan",
                 rakuten_listed_price_yen=r["price"], yahoo_listed_price_yen=y["price"],
-                unit="1食" if spec[0] == "retort-curry" else "1L" if spec[0] in {"mineral-water", "carbonated-water"} else "100g",
+                unit="1食" if spec[0] in {"retort-curry","bag-noodles"} else "1L" if spec[0] in {"mineral-water", "carbonated-water"} else "100g",
                 rakuten_unit_price_yen=round(r["price"]/divisor, 2),
                 yahoo_unit_price_yen=round(y["price"]/divisor, 2),
                 checkout_total_verified=False)
