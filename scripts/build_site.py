@@ -549,7 +549,30 @@ def normalize_item(raw: dict, category: dict):
     return item
 
 
-def collect(category: dict):
+CURRY_REVIEWED_ID = "kurashikenkou:10214315"
+
+
+def reviewed_curry_candidates(category, rows, request=None):
+    """Keep the exact current offer independent of ranking display caps."""
+    if category["id"] != "retort-curry":
+        return [], "NOT_APPLICABLE"
+    candidates = [row for row in rows if row["id"] == CURRY_REVIEWED_ID]
+    if candidates:
+        return candidates, "CATEGORY_SEARCH"
+    # One bounded supplemental query only when the exact offer was not found.
+    request = fetch if request is None else request
+    try:
+        fresh = []
+        for raw in request("7251288"):
+            item, reason = normalize_item_with_reason(raw, category)
+            if reason is None and item["id"] == CURRY_REVIEWED_ID:
+                fresh.append(item)
+        return fresh, "SKU_SEARCH" if fresh else "SKU_NOT_RETURNED_OR_REJECTED"
+    except Exception:
+        return [], "SKU_SEARCH_FAILED"
+
+
+def collect(category: dict, *, comparison_candidates=None):
     rows = []
     fetch_errors = 0
     for index, query in enumerate(category["queries"]):
@@ -621,6 +644,9 @@ def collect(category: dict):
     other_all = sorted([x for x in unique if not x["postage_included"]], key=sort_key)
     included = included_all[:30]
     other = other_all[:20]
+    if comparison_candidates is not None and category['id'] == 'retort-curry':
+        # Capture before the practical duplicate and display-limit filters.
+        comparison_candidates[category['id']] = [x for x in exact_unique if x['id'] == CURRY_REVIEWED_ID]
 
     audit = {
         "fetch_errors": fetch_errors,
@@ -2551,10 +2577,11 @@ def main():
     export = {"generated_at": updated.isoformat(), "categories": {}}
 
     audits = {}
+    comparison_candidates = {}
     for category_index, category in enumerate(CATEGORIES):
         if category_index:
             time.sleep(1.1)
-        included, other, audit = collect(category)
+        included, other, audit = collect(category, comparison_candidates=comparison_candidates)
         audits[category["id"]] = audit
         apply_price_history(history, category, included + other, updated.date())
         results[category["id"]] = (included, other)
@@ -2607,7 +2634,13 @@ def main():
         # Curry is explicitly a listed-price comparison, not a shipping-total comparison.
         pair_rows = results[category_id][0]
         if category_id == "retort-curry":
-            pair_rows = pair_rows + results[category_id][1]
+            pair_rows = comparison_candidates.get(category_id, [])
+            if yahoo_app and yahoo_affiliate:
+                if not pair_rows:
+                    time.sleep(1.1)
+                category = next(c for c in CATEGORIES if c['id'] == category_id)
+                pair_rows, source = reviewed_curry_candidates(category, pair_rows)
+                print('CURRY_COMPARISON_SOURCE', source, 'candidates', len(pair_rows))
         marketplace_pairs[category_id] = collect_expansion_pair(
             category_id, pair_rows, updated.isoformat(), yahoo_app, yahoo_affiliate, approved=True)
         print("MARKETPLACE_COMPARISON", category_id, "VERIFIED_PAIR" if marketplace_pairs[category_id] else "NO_VERIFIED_PAIR")
