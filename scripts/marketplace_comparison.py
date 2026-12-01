@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "analytics"))
 from yahoo_pack_rice_probe import (
     PRODUCTS, affiliate_config, affiliate_target, exact_sato_rakuten,
     exact_sato_yahoo, fetch, price_pair_preview, EXPANSION, expansion_title,
-    expansion_price_preview, safe_url,
+    expansion_price_preview, expansion_rakuten_shipping_ok, safe_url,
 )
 
 FOOD_SITE_ID = "3790012"  # Public site identifier; not an API credential.
@@ -89,7 +89,7 @@ def collect_expansion_pair(category, rows, checked_at, app_id="", affiliate_id="
             q = row.get("quantity", {})
             if (row.get("id") == spec[1] and target and target.scheme == "https"
                     and target.hostname == "item.rakuten.co.jp" and target.path == spec[2]
-                    and row.get("shipping_status") == "included" and row.get("postage_included") is True
+                    and expansion_rakuten_shipping_ok(row, category)
                     and expansion_title(row.get("name"), spec)
                     and q.get(spec[8]) == spec[9] and q.get(spec[10]) == spec[11]
                     and q.get("count") == spec[12]):

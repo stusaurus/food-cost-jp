@@ -8,7 +8,7 @@ from dataclasses import replace
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 from marketplace_comparison import collect_pair, collect_expansion_pair, render_pair
 from yahoo_pack_rice_probe import EXPANSION
-from build_site import CATEGORIES, category_page
+from build_site import CATEGORIES, category_page, normalize_item_with_reason
 from validate_generated_site import PageAudit
 
 class MarketplaceComparisonTests(unittest.TestCase):
@@ -201,4 +201,18 @@ class MarketplaceComparisonTests(unittest.TestCase):
                        {"janCode":"wrong"},{"shipping":{"code":1}},{"description":"沖縄は別途送料3000円"},{"inStock":False}):
             self.assertIsNone(collect(hits=[dict(hit,**change)]))
         self.assertIsNone(collect(hits=[hit,hit]))
-        self.assertIsNone(collect(rows=[dict(row,shipping_status="extra_or_unknown",postage_included=False)]))
+        unknown_row = dict(row,shipping_status="extra_or_unknown",postage_included=False)
+        unknown_pair = collect(rows=[unknown_row])
+        self.assertIsNotNone(unknown_pair)
+        self.assertEqual(render_pair(unknown_pair,self.now).count('data-shipping="extra_or_unknown"'),2)
+        self.assertIsNone(collect(rows=[dict(unknown_row, postage_included=True)]))
+        self.assertIsNone(collect(rows=[dict(unknown_row, id="other:10214315")]))
+        self.assertIsNone(collect(rows=[dict(unknown_row, quantity={"unit_weight_g":180,"total_weight_g":900,"count":5})]))
+        self.assertIsNone(collect(rows=[unknown_row,unknown_row]))
+        curry = next(c for c in CATEGORIES if c["id"] == "retort-curry")
+        normalized, reason = normalize_item_with_reason(
+            dict(itemName=name, itemPrice=3480, itemCode=spec[1],
+                 shopName="test", affiliateUrl=row["url"], postageFlag=0), curry)
+        self.assertIsNone(reason)
+        self.assertEqual(normalized["shipping_status"], "extra_or_unknown")
+        self.assertFalse(normalized["postage_included"])
