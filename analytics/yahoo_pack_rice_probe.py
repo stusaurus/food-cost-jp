@@ -332,7 +332,12 @@ EXPANSION = (
 
 def expansion_title(name, spec):
     n = normalize(name)
-    return bool(n and not re.search(EXCLUDE + r"|選択|セット内容変更|予約|配送不可", n)
+    exclusion_title = n
+    # This manufacturer-reviewed rice SKU uses these marketing phrases.
+    # Keep the exclusion for every other product and all unqualified brown rice.
+    if spec[0] == "rice" and spec[1] == "toyorice:10000262":
+        exclusion_title = n.replace("糖質オフ", "").replace("玄米の栄養を残した白米", "")
+    return bool(n and not re.search(EXCLUDE + r"|選択|セット内容変更|予約|配送不可", exclusion_title)
                 and all(re.search(p, n) for p in spec[5:8]))
 
 # Independently reviewed exact retailer listing paths. The water JAN is a
