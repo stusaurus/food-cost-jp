@@ -8,7 +8,7 @@ from dataclasses import replace
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 from marketplace_comparison import collect_pair, collect_expansion_pair, render_pair
 from yahoo_pack_rice_probe import EXPANSION
-from build_site import CATEGORIES, category_page, normalize_item_with_reason, reviewed_curry_candidates
+from build_site import CATEGORIES, category_page, normalize_item_with_reason, reviewed_pair_candidates
 import build_site
 from unittest.mock import patch
 from validate_generated_site import PageAudit
@@ -232,20 +232,20 @@ class MarketplaceComparisonTests(unittest.TestCase):
         self.assertEqual(len(other),20)
         self.assertNotIn(target["itemCode"],[x["id"] for x in included+other])
         self.assertEqual([x["id"] for x in candidates["retort-curry"]],[target["itemCode"]])
-        rows, source = reviewed_curry_candidates(category,candidates["retort-curry"],lambda q:self.fail("unnecessary API call"))
+        rows, source = reviewed_pair_candidates(category,candidates["retort-curry"],lambda q:self.fail("unnecessary API call"))
         self.assertEqual(source,"CATEGORY_SEARCH")
         self.assertFalse(rows[0]["postage_included"])
         calls = []
         def lookup(query):
             calls.append(query)
             return [target, cheaper[0]]
-        rows, source = reviewed_curry_candidates(category,[],lookup)
+        rows, source = reviewed_pair_candidates(category,[],lookup)
         self.assertEqual(calls,["7251288"])
         self.assertEqual(source,"SKU_SEARCH")
         self.assertEqual([x["id"] for x in rows],[target["itemCode"]])
         self.assertFalse(rows[0]["postage_included"])
-        self.assertEqual(reviewed_curry_candidates(category,[],lambda q:[]),([],"SKU_NOT_RETURNED_OR_REJECTED"))
-        self.assertEqual(reviewed_curry_candidates(category,[],lambda q:[dict(target,itemPrice=0)]),([],"SKU_NOT_RETURNED_OR_REJECTED"))
+        self.assertEqual(reviewed_pair_candidates(category,[],lambda q:[]),([],"SKU_NOT_RETURNED_OR_REJECTED"))
+        self.assertEqual(reviewed_pair_candidates(category,[],lambda q:[dict(target,itemPrice=0)]),([],"SKU_NOT_RETURNED_OR_REJECTED"))
 
 
     def test_chicken_noodle_reviewed_price_only_pair(self):
@@ -334,3 +334,32 @@ class MarketplaceComparisonTests(unittest.TestCase):
         self.assertIsNone(collect(rows=[dict(row,quantity={"unit_weight_g":4500,"total_weight_g":4500,"count":1})]))
         self.assertIsNone(collect(rows=[dict(row,name=name+" 玄米")]))
         self.assertIsNone(collect(rows=[dict(row,name=name.replace("玄米の栄養を残した白米", ""))]))
+
+
+    def test_carbonated_reviewed_candidate_retained_and_fallback_bounded(self):
+        category = next(c for c in CATEGORIES if c["id"] == "carbonated-water")
+        spec = next(s for s in EXPANSION if s[0] == "carbonated-water")
+        name = "チェリオ ラベルレス 強炭酸水 1L×24本"
+        target = dict(itemName=name, itemPrice=2862, itemCode=spec[1], shopName="reviewed",
+            affiliateUrl="https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp"+spec[2]}), postageFlag=0)
+        cheaper = [dict(target,itemCode=f"shop:{i}",shopName=f"shop{i}",itemPrice=1000+i) for i in range(30)]
+        candidates = {}
+        with patch.object(build_site,"fetch",return_value=cheaper+[target]), patch.object(build_site.time,"sleep"):
+            included, other, _ = build_site.collect(category, comparison_candidates=candidates)
+        self.assertEqual(len(included),30)
+        self.assertNotIn(spec[1],[x["id"] for x in included+other])
+        self.assertEqual([x["id"] for x in candidates["carbonated-water"]],[spec[1]])
+        rows, source = reviewed_pair_candidates(category,candidates["carbonated-water"],lambda q:self.fail("unexpected query"),allow_fallback=False)
+        self.assertEqual(source,"CATEGORY_SEARCH")
+        self.assertTrue(rows[0]["postage_included"])
+        self.assertEqual(reviewed_pair_candidates(category,[],lambda q:self.fail("budget exceeded"),allow_fallback=False),([],"FALLBACK_BUDGET_EXHAUSTED"))
+        calls=[]
+        def lookup(q):
+            calls.append(q)
+            return [target,cheaper[0]]
+        rows, source = reviewed_pair_candidates(category,[],lookup)
+        self.assertEqual(calls,["918488-2"])
+        self.assertEqual(source,"SKU_SEARCH")
+        self.assertEqual([x["id"] for x in rows],[spec[1]])
+        self.assertEqual(set(build_site.REVIEWED_LOOKUPS),{c["id"] for c in CATEGORIES})
+        self.assertEqual(build_site.REVIEWED_FALLBACK_LIMIT,3)
