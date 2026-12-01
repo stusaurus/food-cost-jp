@@ -120,6 +120,8 @@ REVIEWED_REGIONAL_POSTAGE = {
     "kurashikenkou:10214315": "/kurashikenkou/7251288/",
     # Reviewed shop-level shipping conditions; no destination-specific total.
     "housechoice:10000613": "/housechoice/compass1741314029/",
+    # Reviewed shipping guide and purchase conditions; conservative price-only route.
+    "kusuriaoki-r:10016845": "/kusuriaoki-r/60000000000169/",
 }
 
 def reviewed_regional_postage(item_id, url):
@@ -553,7 +555,8 @@ def normalize_item(raw: dict, category: dict):
 
 CURRY_REVIEWED_ID = "kurashikenkou:10214315"
 PRICE_ONLY_LOOKUPS = {"retort-curry": (CURRY_REVIEWED_ID, "7251288"),
-                      "bag-noodles": ("housechoice:10000613", "日清 チキンラーメン 5食 6袋") }
+                      "bag-noodles": ("housechoice:10000613", "日清 チキンラーメン 5食 6袋"),
+                      "cup-noodles": ("kusuriaoki-r:10016845", "60000000000169") }
 
 
 def reviewed_curry_candidates(category, rows, request=None):
@@ -2634,7 +2637,7 @@ def main():
     marketplace_pairs = {"pack-rice": marketplace_pair}
     yahoo_app = os.getenv("YAHOO_APP_ID", "").strip()
     yahoo_affiliate = os.getenv("YAHOO_AFFILIATE_ID", "").strip()
-    for category_id in ("pasta", "mineral-water", "granola", "carbonated-water", "oatmeal", "retort-curry", "bag-noodles"):
+    for category_id in ("pasta", "mineral-water", "granola", "carbonated-water", "oatmeal", "retort-curry", "bag-noodles", "cup-noodles"):
         if yahoo_app and yahoo_affiliate:
             time.sleep(2.5)
         # Curry is explicitly a listed-price comparison, not a shipping-total comparison.
