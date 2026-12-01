@@ -336,7 +336,13 @@ def expansion_title(name, spec):
     # This manufacturer-reviewed rice SKU uses these marketing phrases.
     # Keep the exclusion for every other product and all unqualified brown rice.
     if spec[0] == "rice" and spec[1] == "toyorice:10000262":
-        exclusion_title = n.replace("糖質オフ", "").replace("玄米の栄養を残した白米", "")
+        exclusion_title = n.replace("糖質オフ", "")
+        # The exact live Rakuten title describes the raw ingredient after
+        # explicitly describing the processed white rice. Only consume that
+        # known marketing suffix in the presence of both white-rice markers.
+        if "無洗米" in n and "玄米の栄養を残した白米" in n:
+            exclusion_title = re.sub(r"玄米の栄養を残した白米\s*きんめまい\s*(?:ブレンド米\s*亜糊粉層\s*\(あこふんそう\)\s*)?国産玄米", "", exclusion_title)
+        exclusion_title = exclusion_title.replace("玄米の栄養を残した白米", "").replace("玄米の栄養を残したごはん", "")
     return bool(n and not re.search(EXCLUDE + r"|選択|セット内容変更|予約|配送不可", exclusion_title)
                 and all(re.search(p, n) for p in spec[5:8]))
 
