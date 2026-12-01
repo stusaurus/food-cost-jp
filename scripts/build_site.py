@@ -118,6 +118,8 @@ REVIEWED_REGIONAL_POSTAGE = {
     # Reviewed store conditions: 3980 yen threshold; regional exceptions.
     # https://www.rakuten.co.jp/kurashikenkou/info.html
     "kurashikenkou:10214315": "/kurashikenkou/7251288/",
+    # Reviewed shop-level shipping conditions; no destination-specific total.
+    "housechoice:10000613": "/housechoice/compass1741314029/",
 }
 
 def reviewed_regional_postage(item_id, url):
@@ -550,22 +552,26 @@ def normalize_item(raw: dict, category: dict):
 
 
 CURRY_REVIEWED_ID = "kurashikenkou:10214315"
+PRICE_ONLY_LOOKUPS = {"retort-curry": (CURRY_REVIEWED_ID, "7251288"),
+                      "bag-noodles": ("housechoice:10000613", "日清 チキンラーメン 5食 6袋") }
 
 
 def reviewed_curry_candidates(category, rows, request=None):
     """Keep the exact current offer independent of ranking display caps."""
-    if category["id"] != "retort-curry":
+    spec = PRICE_ONLY_LOOKUPS.get(category["id"])
+    if not spec:
         return [], "NOT_APPLICABLE"
-    candidates = [row for row in rows if row["id"] == CURRY_REVIEWED_ID]
+    item_id, query = spec
+    candidates = [row for row in rows if row["id"] == item_id]
     if candidates:
         return candidates, "CATEGORY_SEARCH"
     # One bounded supplemental query only when the exact offer was not found.
     request = fetch if request is None else request
     try:
         fresh = []
-        for raw in request("7251288"):
+        for raw in request(query):
             item, reason = normalize_item_with_reason(raw, category)
-            if reason is None and item["id"] == CURRY_REVIEWED_ID:
+            if reason is None and item["id"] == item_id:
                 fresh.append(item)
         return fresh, "SKU_SEARCH" if fresh else "SKU_NOT_RETURNED_OR_REJECTED"
     except Exception:
@@ -644,9 +650,9 @@ def collect(category: dict, *, comparison_candidates=None):
     other_all = sorted([x for x in unique if not x["postage_included"]], key=sort_key)
     included = included_all[:30]
     other = other_all[:20]
-    if comparison_candidates is not None and category['id'] == 'retort-curry':
+    if comparison_candidates is not None and category['id'] in PRICE_ONLY_LOOKUPS:
         # Capture before the practical duplicate and display-limit filters.
-        comparison_candidates[category['id']] = [x for x in exact_unique if x['id'] == CURRY_REVIEWED_ID]
+        comparison_candidates[category['id']] = [x for x in exact_unique if x['id'] == PRICE_ONLY_LOOKUPS[category['id']][0]]
 
     audit = {
         "fetch_errors": fetch_errors,
@@ -2628,19 +2634,19 @@ def main():
     marketplace_pairs = {"pack-rice": marketplace_pair}
     yahoo_app = os.getenv("YAHOO_APP_ID", "").strip()
     yahoo_affiliate = os.getenv("YAHOO_AFFILIATE_ID", "").strip()
-    for category_id in ("pasta", "mineral-water", "granola", "carbonated-water", "oatmeal", "retort-curry"):
+    for category_id in ("pasta", "mineral-water", "granola", "carbonated-water", "oatmeal", "retort-curry", "bag-noodles"):
         if yahoo_app and yahoo_affiliate:
             time.sleep(2.5)
         # Curry is explicitly a listed-price comparison, not a shipping-total comparison.
         pair_rows = results[category_id][0]
-        if category_id == "retort-curry":
+        if category_id in PRICE_ONLY_LOOKUPS:
             pair_rows = comparison_candidates.get(category_id, [])
             if yahoo_app and yahoo_affiliate:
                 if not pair_rows:
                     time.sleep(1.1)
                 category = next(c for c in CATEGORIES if c['id'] == category_id)
                 pair_rows, source = reviewed_curry_candidates(category, pair_rows)
-                print('CURRY_COMPARISON_SOURCE', source, 'candidates', len(pair_rows))
+                print('PRICE_ONLY_COMPARISON_SOURCE', category_id, source, 'candidates', len(pair_rows))
         marketplace_pairs[category_id] = collect_expansion_pair(
             category_id, pair_rows, updated.isoformat(), yahoo_app, yahoo_affiliate, approved=True)
         print("MARKETPLACE_COMPARISON", category_id, "VERIFIED_PAIR" if marketplace_pairs[category_id] else "NO_VERIFIED_PAIR")
