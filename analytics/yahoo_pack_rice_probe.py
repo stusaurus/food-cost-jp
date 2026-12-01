@@ -352,6 +352,15 @@ def carbonated_case_quantity(name, description):
                                 for v, u, n in amounts))
 
 
+def expansion_rakuten_shipping_ok(row, category):
+    """Only the reviewed curry listing may use the separate price-only path."""
+    if row.get("shipping_status") == "included" and row.get("postage_included") is True:
+        return True
+    return (category == "retort-curry" and row.get("id") == "kurashikenkou:10214315"
+            and row.get("shipping_status") == "extra_or_unknown"
+            and row.get("postage_included") is False)
+
+
 def expansion_price_preview(candidates, matches, spec, checked_at, now=None):
     """Require unique listings, fresh prices and explicit shipping safety; never publish."""
     now = now or datetime.now(timezone.utc)
@@ -418,7 +427,10 @@ def expansion_report(catalog, app_id, affiliate_id, request=fetch):
             time.sleep(2.5)
         category, rid, path, ycode, query = spec[:5]
         try:
-            rows = catalog["categories"][category]["included"]
+            payload = catalog["categories"][category]
+            rows = payload["included"]
+            if category == "retort-curry":
+                rows = rows + payload.get("shipping_unknown", [])
             candidates = []
             for row in rows:
                 q = row.get("quantity", {})
@@ -427,8 +439,8 @@ def expansion_report(catalog, app_id, affiliate_id, request=fetch):
                     continue
                 target = urlsplit(targets[0])
                 if (row.get("id") == rid and target.scheme == "https" and target.netloc == "item.rakuten.co.jp"
-                        and target.path == path and row.get("shipping_status") == "included"
-                        and row.get("postage_included") is True and expansion_title(row.get("name"), spec)
+                        and target.path == path and expansion_rakuten_shipping_ok(row, category)
+                        and expansion_title(row.get("name"), spec)
                         and q.get(spec[8]) == spec[9] and q.get(spec[10]) == spec[11] and q.get("count") == spec[12]):
                     candidates.append(row)
             hits = request(None, app_id, affiliate_prefix=prefix, query=query)
