@@ -301,6 +301,13 @@ EXPANSION = (
      "アリサン オートミール 1kg 3袋", r"アリサン|alishan",
      r"(?:有機|オーガニック).*オートミール|オートミール.*(?:有機|オーガニック)",
      r"(?<![\d.])1\s*kg\s*[×x*]?\s*3\s*(?:袋|個)", "unit_weight_g", 1000, "total_weight_g", 3000, 3),
+    # Reviewed both exact product pages: 7251288, JAN 4901306040768,
+    # 180g x 10. Store-level postage is conditional, not a checkout total.
+    # https://item.rakuten.co.jp/kurashikenkou/7251288/
+    # https://store.shopping.yahoo.co.jp/takuhaibin/7251288.html
+    ("retort-curry", "kurashikenkou:10214315", "/kurashikenkou/7251288/", "takuhaibin_7251288",
+     "7251288", r"カゴメ|kagome", r"大豆ミートのキーマカレー|キーマカレー.*大豆ミート",
+     r"180\s*g\s*[×x*]?\s*10\s*(?:袋|個)", "unit_weight_g", 180, "total_weight_g", 1800, 10),
 )
 
 def expansion_title(name, spec):
@@ -315,7 +322,7 @@ def expansion_title(name, spec):
 # https://item.rakuten.co.jp/cocodecow/r820gf/
 # https://store.shopping.yahoo.co.jp/cocodecow/y388eb.html
 # https://shimojima.live/shop/g/g2501600064181/
-EXPANSION_YAHOO_JAN = {"mineral-water": "4510892001338", "granola": "4901330748296", "carbonated-water": "4902179119247", "oatmeal": "4532416700022"}
+EXPANSION_YAHOO_JAN = {"mineral-water": "4510892001338", "granola": "4901330748296", "carbonated-water": "4902179119247", "oatmeal": "4532416700022", "retort-curry": "4901306040768"}
 
 def carbonated_case_quantity(name, description):
     """Only reconcile the reviewed 1L x 24 bottle, two-case listing.
@@ -380,11 +387,17 @@ def expansion_price_preview(candidates, matches, spec, checked_at, now=None):
         if any(jan_seed_quantity(offer.get("name"), seed) != (1000,3000,None,None,3)
                for offer in (r,y)):
             return dict(result, reason="OATMEAL_QUANTITY_OR_VARIANT_UNVERIFIED")
-    divisor = spec[11] / (1000 if spec[0] in {"mineral-water", "carbonated-water"} else 100)
+    if spec[0] == "retort-curry":
+        seed = next(s for s in JAN_SEEDS if s[0] == "retort-curry")
+        yahoo_seed = (*seed[:3], r"大豆ミートのキーマカレー|キーマカレー.*大豆ミート", *seed[4:])
+        if (jan_seed_quantity(r.get("name"), seed) != (180,1800,None,None,10)
+                or jan_seed_quantity(y.get("name"), yahoo_seed) != (180,1800,None,None,10)):
+            return dict(result, reason="CURRY_QUANTITY_OR_VARIANT_UNVERIFIED")
+    divisor = spec[12] if spec[0] == "retort-curry" else spec[11] / (1000 if spec[0] in {"mineral-water", "carbonated-water"} else 100)
     return dict(result, status="API_PRICE_PREVIEW_ONLY",
                 identity_basis="merchant_sku" if not expected else "reviewed_listing_and_yahoo_jan",
                 rakuten_listed_price_yen=r["price"], yahoo_listed_price_yen=y["price"],
-                unit="1L" if spec[0] in {"mineral-water", "carbonated-water"} else "100g",
+                unit="1食" if spec[0] == "retort-curry" else "1L" if spec[0] in {"mineral-water", "carbonated-water"} else "100g",
                 rakuten_unit_price_yen=round(r["price"]/divisor, 2),
                 yahoo_unit_price_yen=round(y["price"]/divisor, 2),
                 checkout_total_verified=False)
@@ -780,6 +793,7 @@ if __name__ == "__main__":
         result["jan_discovery"] = jan_discovery_report(catalog, app_id, affiliate_id)
     if affiliate_id and result["status"] == "OK":
         time.sleep(2.5)
-        result["reviewed_curry_probe"] = reviewed_curry_probe(catalog, app_id, affiliate_id)
+        # The expansion report now performs the same exact SKU query.
+        result["reviewed_curry_probe"] = {"status": "MOVED_TO_EXPANSION", "publish_allowed": False}
     print(json.dumps(result, ensure_ascii=False, indent=2))
     raise SystemExit(0 if result["status"] == "OK" else 1)

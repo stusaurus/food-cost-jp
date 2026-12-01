@@ -82,7 +82,6 @@
   const shop = root.querySelector('[data-rice-planner-buy]');
   const lookup = name => root.querySelector('[data-rice-' + name + ']');
   const yen = value => '¥' + Number(value).toLocaleString('ja-JP', {
-    minimumFractionDigits: Number.isInteger(value) ? 0 : 1,
     maximumFractionDigits: 1
   });
   const formattedDays = n => n.toLocaleString('ja-JP', { maximumFractionDigits: 1 }) + '日';
