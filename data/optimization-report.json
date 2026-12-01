@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-01T20:30:48.367098+09:00",
+  "generated_at": "2026-12-01T20:36:30.688607+09:00",
   "site_id": "food_cost_jp",
   "inventory": {
     "pack-rice": {
@@ -110,12 +110,12 @@
             "after": "新米 令和8年産 無洗米 山形県産 あきたこまち10kg 5kg×2袋 【SOA受賞】[年間ランキング グルメ大賞]Shop Of The Year 米大賞 ハーベストシーズン[沖縄離島等一部地域は別途送料760円]"
           },
           {
-            "before": "【楽天モバイル会員様限定！クーポン利用で1000円OFF！】 新米 米 10kg 令和8年 熊本県産 ヒノヒカリ ひのひかり 米 10kg 送料無料 白米 10kg 送料無料 お米 10kg 無洗米 送料無料 10キロ こめたつ 備蓄用 非常用 あす楽",
-            "after": "【楽天モバイル会員様限定！クーポン利用で1000円OFF！】 新米 米 10kg 令和8年 熊本県産 ヒノヒカリ ひのひかり 米 10kg 白米 10kg お米 10kg 無洗米 10キロ こめたつ 備蓄用 非常用 あす楽"
-          },
-          {
             "before": "新米 令和8年産 北海道産 ゆめぴりか 10kg (5kg×2袋セット)＜白米＞ 【送料無料】【北海道米 送料込み 米 お米 真空パック選択可】",
             "after": "新米 令和8年産 北海道産 ゆめぴりか 10kg (5kg×2袋セット)＜白米＞ 【北海道米 送料込み 米 お米 真空パック選択可】"
+          },
+          {
+            "before": "【楽天モバイル会員様限定！クーポン利用で1000円OFF！】 新米 米 10kg 令和8年 熊本県産 ヒノヒカリ ひのひかり 米 10kg 送料無料 白米 10kg 送料無料 お米 10kg 無洗米 送料無料 10キロ こめたつ 備蓄用 非常用 あす楽",
+            "after": "【楽天モバイル会員様限定！クーポン利用で1000円OFF！】 新米 米 10kg 令和8年 熊本県産 ヒノヒカリ ひのひかり 米 10kg 白米 10kg お米 10kg 無洗米 10キロ こめたつ 備蓄用 非常用 あす楽"
           },
           {
             "before": "限定 新米 令和8年産 コシヒカリ 白米 新潟県産 5kg 5キロ 新潟産 新潟 お得 送料無料 10時までの注文で当日発送 通常翌日発送 時間指定可 自然に優しい 食べて応援 最安値 最安 おいしい ブランド米 ブランド お米 米 高級 最高級 人気 お得 コメ こめ めいまい工房",
@@ -142,8 +142,8 @@
             "after": "新米 令和8年産 はえぬき 10kg 5kg×2袋 お米 白米 こめ コメ 山形県産"
           },
           {
-            "before": "【新米入りブレンド 入荷！】 訳あり米 8年産米使用 国内産100％ 8年産米入り【感謝米】無洗米 10kg 米10kg 送料無料 お米 10kg 送料無料 お米 米 コメ 米 10kg こめ おこめ kome 備蓄用 非常用",
-            "after": "【新米入りブレンド 入荷！】 訳あり米 8年産米使用 国内産100％ 8年産米入り【感謝米】無洗米 10kg 米10kg お米 10kg お米 米 コメ 米 10kg こめ おこめ kome 備蓄用 非常用"
+            "before": "新米 5kg 「愛媛県産 ひめの凜 5kg」 令和8年産 白米 5キロ 送料無料 ※北海道.東北.沖縄配送不可",
+            "after": "新米 5kg 「愛媛県産 ひめの凜 5kg」 令和8年産 白米 5キロ ※北海道.東北.沖縄配送不可"
           }
         ],
         "rejection_samples": {
@@ -331,12 +331,12 @@
             "after": "アリサン 有機オートミール 1kg 3個セット C35L ALISHAN 1000g 乳製品不使用 ベジタリアン"
           },
           {
-            "before": "アリサン 有機オートミール 1kg 2個セット C35L ALISHAN 1000g 乳製品不使用 ベジタリアン 送料無料",
-            "after": "アリサン 有機オートミール 1kg 2個セット C35L ALISHAN 1000g 乳製品不使用 ベジタリアン"
-          },
-          {
             "before": "【ポイント最大8倍！】12/1(火)限定！オートミール オーガニック アリサン 有機オートミール 1kg",
             "after": "12/1(火)限定！オートミール オーガニック アリサン 有機オートミール 1kg"
+          },
+          {
+            "before": "アリサン 有機オートミール 1kg 2個セット C35L ALISHAN 1000g 乳製品不使用 ベジタリアン 送料無料",
+            "after": "アリサン 有機オートミール 1kg 2個セット C35L ALISHAN 1000g 乳製品不使用 ベジタリアン"
           },
           {
             "before": "超コスパ　大容量 2.2KG ★化学農薬不使用★化学肥料不使用栽培 プレミアム　オートミール 　送料無料　おそれいります。原料及び諸経費の高騰により3/26日より価格改定とさせていただきました。",
@@ -450,26 +450,22 @@
         "fetch_errors": 0,
         "queries": 3,
         "fetched": 90,
-        "normalized": 53,
+        "normalized": 52,
         "exact_duplicates": 1,
         "practical_duplicates": 0,
-        "accepted_unique": 52,
+        "accepted_unique": 51,
         "included_available": 16,
-        "shipping_unknown_available": 36,
+        "shipping_unknown_available": 35,
         "displayed_included": 16,
         "displayed_shipping_unknown": 20,
         "reasons": {
-          "wrong_product_type": 13,
+          "wrong_product_type": 14,
           "ambiguous_quantity": 9,
           "restricted_or_selectable_product": 9,
           "missing_category_evidence": 4,
           "limited_purchase": 2
         },
         "cleaned_examples": [
-          {
-            "before": "【ポイント最大8倍！】12/1(火)限定！パスタ スパゲティ スパゲッティー アルチェネロ 有機 全粒粉スパゲティ 500g ×6袋",
-            "after": "12/1(火)限定！パスタ スパゲティ スパゲッティー アルチェネロ 有機 全粒粉スパゲティ 500g ×6袋"
-          },
           {
             "before": "【ポイント最大8倍！】12/1(火)限定！パスタ スパゲティ スパゲッティー アルチェネロ 有機 全粒粉スパゲティ 500g ×6袋",
             "after": "12/1(火)限定！パスタ スパゲティ スパゲッティー アルチェネロ 有機 全粒粉スパゲティ 500g ×6袋"
@@ -485,6 +481,10 @@
           {
             "before": "【ポイント最大8倍！】12/1(火)限定！パスタ スパゲティ ブロンズダイス マンチーニ スパゲッティ 2.2mm 500g 6袋セット",
             "after": "12/1(火)限定！パスタ スパゲティ ブロンズダイス マンチーニ スパゲッティ 2.2mm 500g 6袋セット"
+          },
+          {
+            "before": "【ポイント最大8倍！】12/1(火)限定！パスタ スパゲティ スパゲッティー アルチェネロ 有機 全粒粉スパゲティ 500g ×6袋",
+            "after": "12/1(火)限定！パスタ スパゲティ スパゲッティー アルチェネロ 有機 全粒粉スパゲティ 500g ×6袋"
           },
           {
             "before": "【ポイント最大8倍！】12/1(火)限定！パスタ スパゲティ スパゲッティー アルチェネロ 有機 全粒粉スパゲティ 500g ×6袋",
@@ -519,7 +519,7 @@
           "wrong_product_type": [
             "カロリ ブロンズ パスタ 3kg スパゲッティ 1.9mm 500g x 6袋セット イタリア産 パスタ 手打ち風 生パスタ風 ブロンズ仕上げ 低温乾燥 乾麺 pasta caroli spaghetti 太め 太麺 買い置き 手土産 送料無料 ssbpd24",
             "【並行輸入品】【6袋セット】 パスタ ディチェコ スパゲッティーニ No.11 500g スパゲッティ 約1.6mm イタリア産 イタリア 豊かな歯ごたえ たしかなのどごし パスタソースが絡みやすい 麺 乾麺 ロングパスタ パスタ麺 まとめ買い *【wkn】[2612SE]",
-            "【並行輸入品】【6袋セット】 パスタ ディチェコ スパゲッティーニ No.11 500g スパゲッティ 約1.6mm イタリア産 イタリア 豊かな歯ごたえ たしかなのどごし パスタソースが絡みやすい 麺 乾麺 ロングパスタ パスタ麺 まとめ買い *[2612SX]"
+            "【並行輸入品】【6袋セット】 パスタ ディチェコ スパゲッティーニ No.11 500g スパゲッティ 約1.6mm イタリア産 イタリア 豊かな歯ごたえ たしかなのどごし パスタソースが絡みやすい 麺 乾麺 ロングパスタ まとめ買い パスタ麺 *"
           ],
           "ambiguous_quantity": [
             "【送料無料】【6袋】ダル・クオーレ スパゲティ　1.4mm 6袋×500g　イタリア産 ロングパスタ 南イタリア スパゲティ 1.4mm パスタ　イタリアン　有名レストラン　ダルクオーレ　DAL CUORE",
@@ -533,8 +533,8 @@
           ],
           "missing_category_evidence": [
             "【月初34時間限定クーポン配布中】雪和食品 デュラム小麦粉セモリナ 1kg × 5袋【まとめ買い】",
-            "【月初34時間限定クーポン配布中】雪和食品 デュラム小麦粉セモリナ 1kg",
-            "【月初34時間限定クーポン配布中】雪和食品 デュラム小麦粉セモリナ 1kg × 3袋【まとめ買い】"
+            "【月初34時間限定クーポン配布中】雪和食品 デュラム小麦粉セモリナ 1kg × 3袋【まとめ買い】",
+            "【月初34時間限定クーポン配布中】雪和食品 デュラム小麦粉セモリナ 1kg"
           ],
           "limited_purchase": [
             "【ふるさと納税】【全2回定期便】「麦の匠」デュラムセモリナ100％スパゲッティ300g×40袋/ パスタ 国産 貝塚産 麺 もちもち 大阪府貝塚市 | パスタ 国産パスタ 貝塚産パスタ パスタ麺 もちもちパスタ スパゲティ 国産スパゲッティ 貝塚産スパゲティ スパゲッティ",
@@ -555,17 +555,17 @@
         "fetch_errors": 0,
         "queries": 3,
         "fetched": 90,
-        "normalized": 30,
+        "normalized": 29,
         "exact_duplicates": 0,
         "practical_duplicates": 0,
-        "accepted_unique": 30,
+        "accepted_unique": 29,
         "included_available": 14,
-        "shipping_unknown_available": 16,
+        "shipping_unknown_available": 15,
         "displayed_included": 14,
-        "displayed_shipping_unknown": 16,
+        "displayed_shipping_unknown": 15,
         "reasons": {
           "wrong_product_type": 21,
-          "ambiguous_quantity": 26,
+          "ambiguous_quantity": 27,
           "restricted_or_selectable_product": 9,
           "limited_purchase": 2,
           "missing_category_evidence": 2
@@ -647,7 +647,7 @@
         }
       },
       "included_count": 14,
-      "shipping_unknown_count": 16,
+      "shipping_unknown_count": 15,
       "history_ready_count": 14,
       "history_ready_rate": 1.0
     },
@@ -659,22 +659,26 @@
         "fetch_errors": 0,
         "queries": 5,
         "fetched": 150,
-        "normalized": 56,
+        "normalized": 57,
         "exact_duplicates": 4,
         "practical_duplicates": 0,
-        "accepted_unique": 52,
-        "included_available": 16,
-        "shipping_unknown_available": 36,
-        "displayed_included": 16,
+        "accepted_unique": 53,
+        "included_available": 15,
+        "shipping_unknown_available": 38,
+        "displayed_included": 15,
         "displayed_shipping_unknown": 20,
         "reasons": {
-          "restricted_or_selectable_product": 48,
-          "ambiguous_quantity": 25,
-          "wrong_product_type": 12,
+          "restricted_or_selectable_product": 49,
+          "ambiguous_quantity": 24,
+          "wrong_product_type": 11,
           "limited_purchase": 3,
           "missing_category_evidence": 6
         },
         "cleaned_examples": [
+          {
+            "before": "ハチ食品 スパイシーカレー お徳用 中辛 (180g×10袋)×4個入｜ 送料無料 Hachi レトルトカレー 10P 中辛",
+            "after": "ハチ食品 スパイシーカレー お徳用 中辛 (180g×10袋)×4個入｜ Hachi レトルトカレー 10P 中辛"
+          },
           {
             "before": "てまごこちカレー 甘口(180g×10袋)【送料無料】宮崎県産 九州産 国産 レトルトカレー レストラン フレンチカレー 野菜カレー ベジカレー チキンカレー 鶏もも肉 子供カレー 高級 美味しい おいしい 取り寄せ シェフ監修 ご当地 ストック こだわり ギフト 贈り物 プレゼント",
             "after": "てまごこちカレー 甘口(180g×10袋) 宮崎県産 九州産 国産 レトルトカレー レストラン フレンチカレー 野菜カレー ベジカレー チキンカレー 鶏もも肉 子供カレー 高級 美味しい おいしい 取り寄せ シェフ監修 ご当地 ストック こだわり ギフト 贈り物 プレゼント"
@@ -684,16 +688,12 @@
             "after": "ハチ食品 スパイシーカレー お徳用 中辛 (180g×10袋)×4個入｜ Hachi レトルトカレー 10P 中辛"
           },
           {
-            "before": "ハチ食品 スパイシーカレー お徳用 中辛 (180g×10袋)×4個入｜ 送料無料 Hachi レトルトカレー 10P 中辛",
-            "after": "ハチ食品 スパイシーカレー お徳用 中辛 (180g×10袋)×4個入｜ Hachi レトルトカレー 10P 中辛"
+            "before": "カゴメ 大豆ミートのキーマカレー 180g×30個入｜ 送料無料 カレー レトルト 野菜 レトルトカレー ヴィーガン",
+            "after": "カゴメ 大豆ミートのキーマカレー 180g×30個入｜ カレー レトルト 野菜 レトルトカレー ヴィーガン"
           },
           {
             "before": "神戸アールティー チキンココナッツカレー 180g×10箱 ≪パッケージ版≫ 送料無料 Chicken Coconut Curry レトルトカレー マイルド 鶏肉 長期保存 常温保存 ギフト まとめ買い セット商品",
             "after": "神戸アールティー チキンココナッツカレー 180g×10箱 ≪パッケージ版≫ Chicken Coconut Curry レトルトカレー マイルド 鶏肉 長期保存 常温保存 ギフト まとめ買い セット商品"
-          },
-          {
-            "before": "カゴメ 大豆ミートのキーマカレー 180g×30個入｜ 送料無料 カレー レトルト 野菜 レトルトカレー ヴィーガン",
-            "after": "カゴメ 大豆ミートのキーマカレー 180g×30個入｜ カレー レトルト 野菜 レトルトカレー ヴィーガン"
           },
           {
             "before": "神戸アールティー トマトベースのベジタブルカレー 180g×10箱 ≪パッケージ版≫ 送料無料 Tomato Vegetable Curry レトルトカレー 野菜 長期保存 常温保存 ギフト まとめ買い セット商品",
@@ -752,10 +752,10 @@
           ]
         }
       },
-      "included_count": 16,
+      "included_count": 15,
       "shipping_unknown_count": 20,
-      "history_ready_count": 15,
-      "history_ready_rate": 0.9375
+      "history_ready_count": 14,
+      "history_ready_rate": 0.9333
     },
     "bag-noodles": {
       "name": "袋麺",
@@ -765,29 +765,29 @@
         "fetch_errors": 0,
         "queries": 9,
         "fetched": 245,
-        "normalized": 72,
+        "normalized": 73,
         "exact_duplicates": 8,
         "practical_duplicates": 0,
-        "accepted_unique": 64,
+        "accepted_unique": 65,
         "included_available": 5,
-        "shipping_unknown_available": 59,
+        "shipping_unknown_available": 60,
         "displayed_included": 5,
         "displayed_shipping_unknown": 20,
         "reasons": {
-          "wrong_product_type": 32,
-          "set_count_conflict": 56,
+          "wrong_product_type": 31,
+          "set_count_conflict": 57,
           "ambiguous_quantity": 38,
-          "restricted_or_selectable_product": 38,
+          "restricted_or_selectable_product": 37,
           "missing_category_evidence": 9
         },
         "cleaned_examples": [
           {
-            "before": "【期間限定特売】サンヨー食品 サッポロ一番 塩らーめん 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん",
-            "after": "サンヨー食品 サッポロ一番 塩らーめん 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん"
-          },
-          {
             "before": "サッポロ一番　みそラーメン　5食×6袋入　30食",
             "after": "サッポロ一番 みそラーメン 5食×6袋入 30食"
+          },
+          {
+            "before": "【期間限定特売】サンヨー食品 サッポロ一番 塩らーめん 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん",
+            "after": "サンヨー食品 サッポロ一番 塩らーめん 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん"
           },
           {
             "before": "サッポロ一番　塩らーめん　5食×6袋入　30食",
@@ -871,19 +871,19 @@
         "fetch_errors": 0,
         "queries": 3,
         "fetched": 90,
-        "normalized": 29,
+        "normalized": 28,
         "exact_duplicates": 0,
         "practical_duplicates": 0,
-        "accepted_unique": 29,
-        "included_available": 7,
+        "accepted_unique": 28,
+        "included_available": 6,
         "shipping_unknown_available": 22,
-        "displayed_included": 7,
+        "displayed_included": 6,
         "displayed_shipping_unknown": 20,
         "reasons": {
           "missing_category_evidence": 7,
           "wrong_product_type": 26,
           "ambiguous_quantity": 18,
-          "restricted_or_selectable_product": 10
+          "restricted_or_selectable_product": 11
         },
         "cleaned_examples": [
           {
@@ -919,12 +919,12 @@
             "after": "農心ジャパン 辛カップラーメン 68g×12個入｜ インスタントラーメン 辛 即席"
           },
           {
-            "before": "農心ジャパン 辛カップラーメン 68g×12個入｜ 送料無料 インスタントラーメン 辛 即席",
-            "after": "農心ジャパン 辛カップラーメン 68g×12個入｜ インスタントラーメン 辛 即席"
-          },
-          {
             "before": "【予約販売:2026年12月10日から順次発送！】「韓国 農心」ユッケジャンカップラーメン 86g×12個セット【一部地域 送料無料】輸入食品 ユッケジャンラーメン 韓国料理/韓国お土産/韓国ラーメ/防災用/防災グッズ/乾麺/インスタントラーメン/ユッケジャンサバル麺カップ",
             "after": "【予約販売:2026年12月10日から順次発送！】「韓国 農心」ユッケジャンカップラーメン 86g×12個セット【一部地域 】輸入食品 ユッケジャンラーメン 韓国料理/韓国お土産/韓国ラーメ/防災用/防災グッズ/乾麺/インスタントラーメン/ユッケジャンサバル麺カップ"
+          },
+          {
+            "before": "農心ジャパン 辛カップラーメン 68g×12個入｜ 送料無料 インスタントラーメン 辛 即席",
+            "after": "農心ジャパン 辛カップラーメン 68g×12個入｜ インスタントラーメン 辛 即席"
           },
           {
             "before": "農心　韓国　辛カップラーメン　68g×12個　【送料無料】本場韓国の辛さで人気の高い“うまからっ！”でおなじみ「辛ラーメン」。",
@@ -948,22 +948,22 @@
             "送料無料 日清 カップヌードル 78g ×1箱【20個】"
           ],
           "restricted_or_selectable_product": [
+            "日清ラ王 カップ麺 4種12個セット 各3個 背脂醤油 とろ熟味噌 焙煎ごま担々 とろまろ塩 食べ比べ アソート 詰め合わせ まとめ買い N8201",
             "カップラーメン カップヌードル 日清 選べる20個セット 単種20個 4種×5個 カップ麺 カレー 醤油 シーフード チリトマト 即席ラーメン 即席麺 謎肉 夜食 時短 ストック 常備食 手軽 インスタント CUP NOODLE 日清食品 *",
-            "【選べるセット】【日清食品】カップヌードルシリーズ＼＼17種類から選べる20個セット(2個単位選択)／／(カップ麺 カップめん カップラーメン インスタントラーメン ラーメンセット PRO プロ 塩分控えめ 低糖質 高たんぱく 詰め合わせ まとめ買い 箱買い)",
-            "日清 カップヌードル 10種 20個 各2個 アソート 食べ比べ 辛豚 魚豚 味噌 欧風チーズカレー あっさりおいしい 江戸そば 京うどん 詰め合わせ C20x"
+            "【選べるセット】【日清食品】カップヌードルシリーズ＼＼17種類から選べる20個セット(2個単位選択)／／(カップ麺 カップめん カップラーメン インスタントラーメン ラーメンセット PRO プロ 塩分控えめ 低糖質 高たんぱく 詰め合わせ まとめ買い 箱買い)"
           ]
         }
       },
-      "included_count": 7,
+      "included_count": 6,
       "shipping_unknown_count": 20,
-      "history_ready_count": 7,
+      "history_ready_count": 6,
       "history_ready_rate": 1.0
     }
   },
   "price_history": {
-    "ready_count": 136,
-    "included_count": 137,
-    "ready_rate": 0.9927,
+    "ready_count": 134,
+    "included_count": 135,
+    "ready_rate": 0.9926,
     "deal_count": 6
   },
   "auto_seo": {
@@ -1039,7 +1039,7 @@
       {
         "slug": "retort-curry-10-servings-cost",
         "category_id": "retort-curry",
-        "matched_count": 12,
+        "matched_count": 11,
         "title": "レトルトカレー10食以上のコスパ比較"
       }
     ]
