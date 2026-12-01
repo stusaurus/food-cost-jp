@@ -334,3 +334,41 @@ assert expansion_price_preview([row],[dict(hit,name=hit['name'].replace('3袋','
             self.assertEqual(run([dict(hit,**change)])["status"],"NOT_COMPARABLE")
         self.assertEqual(run([hit,hit])["reason"],"YAHOO_EXACT_SKU_MISSING_OR_AMBIGUOUS")
         self.assertEqual(run([hit],ad=config.replace("3790012","3790024"))["api_calls"],0)
+
+
+    def test_automatic_jan_hint_and_review_only_discovery(self):
+        from yahoo_pack_rice_probe import merchant_jan_hint, automatic_jan_report
+        self.assertEqual(merchant_jan_hint("sku-4901777062702-06"),"4901777062702")
+        self.assertIsNone(merchant_jan_hint("4901777062703"))
+        self.assertIsNone(merchant_jan_hint("10000076"))
+        self.assertIsNone(merchant_jan_hint("4901777062702-4967576631877"))
+        self.assertIsNone(merchant_jan_hint("14901777062702"))
+        base="https://ck.jp.ap.valuecommerce.com/servlet/referral"
+        config=base+"?sid=3790012&pid=456&vc_url="
+        jan="4901777062702"
+        name="サントリー 天然水 2L×6本"
+        row={"id":"shop:1","name":name,"price":1200,"shipping_status":"included",
+             "postage_included":True,"quantity":{"unit_volume_ml":2000,"total_volume_ml":12000,"count":6},
+             "url":"https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp/shop/"+jan+"/"})}
+        data={"categories":{"mineral-water":{"included":[row, row, dict(row,id="shop:2",name=name+" 選べる")]}}}
+        hit={"code":"other_abc","janCode":jan,"name":name,"price":1100,"condition":"new",
+             "inStock":True,"shipping":{"code":2,"name":"送料無料"},"priceLabel":{"taxable":True},
+             "url":base+"?"+urlencode({"sid":"3790012","pid":"456","vc_url":"https://store.shopping.yahoo.co.jp/other/abc.html"})}
+        calls=[]
+        def request(j,key,**kwargs):
+            calls.append(j)
+            return [hit,dict(hit,code="other_wrong",name=name.replace("6本","12本")),
+                    dict(hit,code="other_wrongjan",janCode="wrong"),
+                    dict(hit,code="other_badship",description="沖縄は別途送料"),
+                    dict(hit,code="other_duplicate"),dict(hit,code="other_duplicate")]
+        report=automatic_jan_report(data,"test-client",config,request,pause=lambda n:None)
+        self.assertFalse(report["publish_allowed"])
+        self.assertEqual(report["eligible_new_jan_hints"],1)
+        self.assertEqual(calls,[jan])
+        result=report["seeds"][jan]
+        self.assertEqual(result["rakuten_listings"],1)
+        self.assertEqual(result["pair_candidates"],1)
+        self.assertEqual(result["pairs"][0]["identity"],"jan_hint_requires_independent_review")
+        self.assertEqual(result["pairs"][0]["yahoo_sku"],"other_abc")
+        self.assertEqual(automatic_jan_report(data,"test-client",config,request,limit=0)["api_calls"],0)
+        self.assertEqual(automatic_jan_report(data,"test-client",config.replace("3790012","3790024"),request)["api_calls"],0)

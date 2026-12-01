@@ -799,6 +799,120 @@ def jan_discovery_report(catalog, app_id, affiliate_id, request=fetch, *, pause=
             result["status"] = "UNAVAILABLE"
     return {"api_calls":calls,"seeds":out,"publish_allowed":False}
 
+AUTO_JAN_LIMIT = 6
+
+def merchant_jan_hint(sku):
+    """A checksum-valid 13-digit merchant SKU token is a hint, not a GTIN assertion."""
+    if not isinstance(sku, str):
+        return None
+    tokens = re.findall(r"(?<!\d)[1-9]\d{12}(?!\d)", sku)
+    valid = {token for token in tokens if sum(int(c)*(3 if i%2 else 1)
+             for i,c in enumerate(reversed(token))) % 10 == 0}
+    return next(iter(valid)) if len(valid) == 1 else None
+
+
+def automatic_jan_report(catalog, app_id, affiliate_id, request=fetch, *, limit=AUTO_JAN_LIMIT, pause=time.sleep):
+    """Discover unregistered JAN hints; require independent identity review before publishing."""
+    if not app_id or not affiliate_id:
+        return {"status":"NOT_CONFIGURED","api_calls":0,"publish_allowed":False}
+    try:
+        prefix,sid,pid = affiliate_config(affiliate_id)
+        if sid != "3790012":
+            return {"status":"WRONG_SITE","api_calls":0,"publish_allowed":False}
+    except Exception:
+        return {"status":"INVALID_CONFIG","api_calls":0,"publish_allowed":False}
+    import sys
+    scripts_path = str(Path(__file__).resolve().parents[1] / "scripts")
+    if scripts_path not in sys.path:
+        sys.path.insert(0, scripts_path)
+    from build_site import parse_quantity
+    from product_quality import category_rejection, quantity_conflict
+    from new_food import RULES, rejection as new_rejection
+    known = {s[1] for s in JAN_SEEDS} | set(EXPANSION_YAHOO_JAN.values()) | {p[1] for p in PRODUCTS}
+    def signature(category, title):
+        if not isinstance(title,str) or re.search(EXCLUDE+r"|選択|アソート|予約|配送不可",normalize(title)):
+            return None
+        reject = new_rejection(category,title) if category in RULES else category_rejection(category,title)
+        q = parse_quantity(title,category)
+        return discovery_signature(q) if not reject and q and not quantity_conflict(title,category,q) else None
+    groups = {}
+    by_category = {}
+    for category, data in catalog.get("categories",{}).items():
+        for row in data.get("included",[]):
+            code = discovery_listing(row)
+            if not code:
+                continue
+            store = str(row["id"]).split(":",1)[0]
+            jan = merchant_jan_hint(code[len(store)+1:])
+            title = row.get("raw_name") or row.get("name")
+            q = signature(category,title)
+            if not jan or jan in known or not q or q != discovery_signature(row.get("quantity")):
+                continue
+            if jan not in groups:
+                groups[jan] = []
+                by_category.setdefault(category,[]).append(jan)
+            if not any(x[1]["id"] == row["id"] for x in groups[jan]):
+                groups[jan].append((category,row,code,q))
+    # Round robin by category rather than letting one large category use every query.
+    queue = []
+    for i in range(max((len(v) for v in by_category.values()), default=0)):
+        queue.extend(v[i] for v in by_category.values() if i < len(v))
+    result = {"status":"OK","publish_allowed":False,"eligible_new_jan_hints":len(groups),
+              "unqueried_jan_hints":[], "api_calls":0,"seeds":{}}
+    cap = max(0,min(int(limit),AUTO_JAN_LIMIT))
+    result["unqueried_jan_hints"] = queue[cap:]
+    for jan in queue[:cap]:
+        if result["api_calls"]:
+            pause(2.5)
+        result["api_calls"] += 1
+        detail = {"rakuten_listings":len(groups[jan]),"jan_hits":0,"pairs":[],"status":"OK"}
+        result["seeds"][jan] = detail
+        try:
+            hits = request(jan,app_id,affiliate_prefix=prefix)
+            if not isinstance(hits,list) or any(not isinstance(h,dict) for h in hits):
+                raise ValueError("schema")
+            by_code = {}
+            for h in hits:
+                code = h.get("code")
+                if isinstance(code,str) and code and h.get("janCode") == jan:
+                    by_code.setdefault(code,[]).append(h)
+            detail["jan_hits"] = len(by_code)
+            pairs = []
+            for code, items in by_code.items():
+                if len(items)!=1 or code in REVIEWED_SHIPPING_EXCLUSIONS:
+                    continue
+                h = items[0]
+                shipping = h.get("shipping")
+                terms = " ".join(normalize(h.get(k)) for k in ("name","headLine","description"))
+                if (not affiliate_target(h,app_id,sid,pid) or h.get("inStock") is not True
+                    or h.get("condition") != "new" or type(h.get("price")) is not int or h["price"] <= 0
+                    or not isinstance(h.get("priceLabel"),dict) or h["priceLabel"].get("taxable") is not True
+                    or not isinstance(shipping,dict) or shipping.get("code") != 2
+                    or SHIPPING_CONDITIONS.search(terms+" "+normalize(shipping.get("name")))):
+                    continue
+                for category,row,rsku,q in groups[jan]:
+                    if signature(category,h.get("name")) != q:
+                        continue
+                    pairs.append({"category":category,"rakuten_id":row["id"],"rakuten_sku":rsku,
+                        "yahoo_sku":code,"count":q[-1],"rakuten_title":row["name"],"yahoo_title":h["name"],
+                        "rakuten_price_yen":row["price"],"yahoo_price_yen":h["price"],
+                        "same_merchant_sku":rsku==code,
+                        "same_normalized_title":discovery_title(row["name"])==discovery_title(h["name"]),
+                        "identity":"jan_hint_requires_independent_review"})
+            # Retain the best candidate for each exact Rakuten listing; title
+            # or SKU evidence is preferred, price only breaks evidence ties.
+            pairs.sort(key=lambda p:(not p["same_merchant_sku"],not p["same_normalized_title"],
+                                     p["yahoo_price_yen"],p["rakuten_id"],p["yahoo_sku"]))
+            best = {}
+            for pair in pairs:
+                best.setdefault(pair["rakuten_id"],pair)
+            detail["pair_candidates"] = len(pairs)
+            detail["pairs"] = list(best.values())[:12]
+        except Exception:
+            detail["status"] = "UNAVAILABLE"
+    return result
+
+
 def reviewed_curry_probe(catalog, app_id, affiliate_id, request=fetch):
     """One SKU-focused query for a public-page-correlated curry candidate.
     This report never authorizes publishing: destination-specific postage
@@ -866,11 +980,14 @@ if __name__ == "__main__":
         result["expansion"] = expansion_report(catalog, app_id, affiliate_id)
     if affiliate_id and result["status"] == "OK":
         time.sleep(2.5)
-        result["discovery"] = discovery_report(catalog, app_id, affiliate_id, limit=2, offsets={
+        result["discovery"] = discovery_report(catalog, app_id, affiliate_id, limit=1, offsets={
             "carbonated-water":3, "oatmeal":3, "bag-noodles":3, "cup-noodles":3})
     if affiliate_id and result["status"] == "OK":
         time.sleep(2.5)
         result["jan_discovery"] = jan_discovery_report(catalog, app_id, affiliate_id)
+    if affiliate_id and result["status"] == "OK":
+        time.sleep(2.5)
+        result["automatic_jan_discovery"] = automatic_jan_report(catalog, app_id, affiliate_id)
     if affiliate_id and result["status"] == "OK":
         time.sleep(2.5)
         # The expansion report now performs the same exact SKU query.
