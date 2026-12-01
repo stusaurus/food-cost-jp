@@ -277,3 +277,33 @@ class MarketplaceComparisonTests(unittest.TestCase):
             shopName="test",affiliateUrl=row["url"],postageFlag=0),category)
         self.assertIsNone(reason)
         self.assertFalse(normalized["postage_included"])
+
+
+    def test_seafood_cup_noodle_reviewed_price_only_pair(self):
+        spec = next(s for s in EXPANSION if s[0] == "cup-noodles")
+        name = "カップヌードル シーフードヌードル×20個"
+        row = dict(self.row,id=spec[1],name=name,price=4700,quantity={"count":20},
+                   shipping_status="extra_or_unknown",postage_included=False,
+                   url="https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp"+spec[2]}))
+        hit = dict(self.hit,code=spec[3],name=name,janCode="49698633",price=5200,
+                   url="https://ck.jp.ap.valuecommerce.com/servlet/referral?"+urlencode({"sid":"3790012","pid":"456","vc_url":"https://store.shopping.yahoo.co.jp/kusuriaoki-happy/60000000000169.html"}))
+        def collect(hits=None,rows=None):
+            return collect_expansion_pair("cup-noodles",[row] if rows is None else rows,self.stamp,"test-client",self.config,
+                   approved=True,request=lambda *a,**k:[hit] if hits is None else hits,now=self.now)
+        pair = collect()
+        self.assertIsNotNone(pair)
+        output = render_pair(pair,self.now)
+        for term in ("4,700円","5,200円","1食 235.00円","1食 260.00円","500円安い","送料要確認・商品価格のみの比較","注文数の上限"):
+            self.assertIn(term,output)
+        self.assertEqual(output.count('data-shipping="extra_or_unknown"'),2)
+        audit = PageAudit(); audit.feed(output)
+        self.assertFalse(audit.affiliate_errors)
+        for change in ({"name":name.replace("20個","12個")},{"name":name+" ビッグ"},{"name":name+" 70g"},{"janCode":"wrong"},{"shipping":{"code":1}},{"inStock":False}):
+            self.assertIsNone(collect(hits=[dict(hit,**change)]))
+        self.assertIsNone(collect(hits=[hit,hit]))
+        self.assertIsNone(collect(rows=[dict(row,quantity={"count":12})]))
+        category = next(c for c in CATEGORIES if c["id"] == "cup-noodles")
+        normalized, reason = normalize_item_with_reason(dict(itemName=name,itemPrice=4700,itemCode=spec[1],
+            shopName="test",affiliateUrl=row["url"],postageFlag=0),category)
+        self.assertIsNone(reason)
+        self.assertFalse(normalized["postage_included"])

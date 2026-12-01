@@ -314,6 +314,12 @@ EXPANSION = (
     ("bag-noodles", "housechoice:10000613", "/housechoice/compass1741314029/", "soukai_617082",
      "日清 チキンラーメン 5食 6セット", r"日清|nissin", r"チキンラーメン",
      r"(?<!\d)5\s*食(?:パック|入り|入)?\s*(?:\([^)]*\))?\s*[×x*]\s*6\s*(?:袋|セット)", "count", 30, "count", 30, 30),
+    # Both storefronts use 60000000000169; Rakuten describes 75g x 20.
+    # https://item.rakuten.co.jp/kusuriaoki-r/60000000000169/
+    # https://store.shopping.yahoo.co.jp/kusuriaoki-happy/60000000000169.html
+    ("cup-noodles", "kusuriaoki-r:10016845", "/kusuriaoki-r/60000000000169/", "kusuriaoki-happy_60000000000169",
+     "60000000000169", r"カップヌードル", r"シーフード(?:ヌードル)?",
+     r"(?<!\d)20\s*(?:個|食)(?:入り|入)?", "count", 20, "count", 20, 20),
 )
 
 def expansion_title(name, spec):
@@ -328,7 +334,7 @@ def expansion_title(name, spec):
 # https://item.rakuten.co.jp/cocodecow/r820gf/
 # https://store.shopping.yahoo.co.jp/cocodecow/y388eb.html
 # https://shimojima.live/shop/g/g2501600064181/
-EXPANSION_YAHOO_JAN = {"mineral-water": "4510892001338", "granola": "4901330748296", "carbonated-water": "4902179119247", "oatmeal": "4532416700022", "retort-curry": "4901306040768", "bag-noodles": "4902105051108"}
+EXPANSION_YAHOO_JAN = {"mineral-water": "4510892001338", "granola": "4901330748296", "carbonated-water": "4902179119247", "oatmeal": "4532416700022", "retort-curry": "4901306040768", "bag-noodles": "4902105051108", "cup-noodles": "49698633"}
 
 def carbonated_case_quantity(name, description):
     """Only reconcile the reviewed 1L x 24 bottle, two-case listing.
@@ -362,7 +368,7 @@ def expansion_rakuten_shipping_ok(row, category):
     """Only the reviewed curry listing may use the separate price-only path."""
     if row.get("shipping_status") == "included" and row.get("postage_included") is True:
         return True
-    return ({"retort-curry": "kurashikenkou:10214315", "bag-noodles": "housechoice:10000613"}.get(category) == row.get("id") and category in {"retort-curry", "bag-noodles"}
+    return ({"retort-curry": "kurashikenkou:10214315", "bag-noodles": "housechoice:10000613", "cup-noodles": "kusuriaoki-r:10016845"}.get(category) == row.get("id") and category in {"retort-curry", "bag-noodles", "cup-noodles"}
             and row.get("shipping_status") == "extra_or_unknown"
             and row.get("postage_included") is False)
 
@@ -417,11 +423,20 @@ def expansion_price_preview(candidates, matches, spec, checked_at, now=None):
         if any(float(g) != 85 for offer in (r,y)
                for g in re.findall(r"(?<![\d.])(\d+(?:\.\d+)?)\s*g\b",normalize(offer.get("name")))):
             return dict(result, reason="CHICKEN_NOODLE_WEIGHT_UNVERIFIED")
-    divisor = spec[12] if spec[0] in {"retort-curry","bag-noodles"} else spec[11] / (1000 if spec[0] in {"mineral-water", "carbonated-water"} else 100)
+    if spec[0] == "cup-noodles":
+        seed = next(s for s in JAN_SEEDS if s[1] == "49698633")
+        if any(not expansion_title(offer.get("name"), spec)
+               or jan_seed_quantity(offer.get("name"), seed) != (None,None,None,None,20)
+               for offer in (r,y)):
+            return dict(result, reason="SEAFOOD_QUANTITY_OR_VARIANT_UNVERIFIED")
+        if any(float(g) != 75 for offer in (r,y)
+               for g in re.findall(r"(?<![\d.])(\d+(?:\.\d+)?)\s*g\b",normalize(offer.get("name")))):
+            return dict(result, reason="SEAFOOD_WEIGHT_UNVERIFIED")
+    divisor = spec[12] if spec[0] in {"retort-curry","bag-noodles","cup-noodles"} else spec[11] / (1000 if spec[0] in {"mineral-water", "carbonated-water"} else 100)
     return dict(result, status="API_PRICE_PREVIEW_ONLY",
                 identity_basis="merchant_sku" if not expected else "reviewed_listing_and_yahoo_jan",
                 rakuten_listed_price_yen=r["price"], yahoo_listed_price_yen=y["price"],
-                unit="1食" if spec[0] in {"retort-curry","bag-noodles"} else "1L" if spec[0] in {"mineral-water", "carbonated-water"} else "100g",
+                unit="1食" if spec[0] in {"retort-curry","bag-noodles","cup-noodles"} else "1L" if spec[0] in {"mineral-water", "carbonated-water"} else "100g",
                 rakuten_unit_price_yen=round(r["price"]/divisor, 2),
                 yahoo_unit_price_yen=round(y["price"]/divisor, 2),
                 checkout_total_verified=False)
