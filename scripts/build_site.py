@@ -553,21 +553,34 @@ def normalize_item(raw: dict, category: dict):
     return item
 
 
-CURRY_REVIEWED_ID = "kurashikenkou:10214315"
-PRICE_ONLY_LOOKUPS = {"retort-curry": (CURRY_REVIEWED_ID, "7251288"),
-                      "bag-noodles": ("housechoice:10000613", "日清 チキンラーメン 5食 6袋"),
-                      "cup-noodles": ("kusuriaoki-r:10016845", "60000000000169") }
+# Reviewed comparison candidates must not depend on ranking display limits.
+REVIEWED_LOOKUPS = {
+    "pack-rice": ("likaman:10040020", "950871-16"),
+    "pasta": ("likaman:10033183", "927807-24"),
+    "mineral-water": ("cocodecow:10778153", "安曇野の自然が育んだ天然水 2L 12本"),
+    "granola": ("okagesama-market:10003972", "4901330748296"),
+    "carbonated-water": ("whisky:10006882", "918488-2"),
+    "oatmeal": ("burgmarket:10000034", "bs22770"),
+    "rice": ("toyorice:10000262", "1000370900"),
+    "retort-curry": ("kurashikenkou:10214315", "7251288"),
+    "bag-noodles": ("housechoice:10000613", "日清 チキンラーメン 5食 6袋"),
+    "cup-noodles": ("kusuriaoki-r:10016845", "60000000000169"),
+}
+# Bound incremental Rakuten queries across all categories per build.
+REVIEWED_FALLBACK_LIMIT = 3
 
 
-def reviewed_curry_candidates(category, rows, request=None):
+def reviewed_pair_candidates(category, rows, request=None, *, allow_fallback=True):
     """Keep the exact current offer independent of ranking display caps."""
-    spec = PRICE_ONLY_LOOKUPS.get(category["id"])
+    spec = REVIEWED_LOOKUPS.get(category["id"])
     if not spec:
         return [], "NOT_APPLICABLE"
     item_id, query = spec
     candidates = [row for row in rows if row["id"] == item_id]
     if candidates:
         return candidates, "CATEGORY_SEARCH"
+    if not allow_fallback:
+        return [], "FALLBACK_BUDGET_EXHAUSTED"
     # One bounded supplemental query only when the exact offer was not found.
     request = fetch if request is None else request
     try:
@@ -653,9 +666,9 @@ def collect(category: dict, *, comparison_candidates=None):
     other_all = sorted([x for x in unique if not x["postage_included"]], key=sort_key)
     included = included_all[:30]
     other = other_all[:20]
-    if comparison_candidates is not None and category['id'] in PRICE_ONLY_LOOKUPS:
+    if comparison_candidates is not None and category['id'] in REVIEWED_LOOKUPS:
         # Capture before the practical duplicate and display-limit filters.
-        comparison_candidates[category['id']] = [x for x in exact_unique if x['id'] == PRICE_ONLY_LOOKUPS[category['id']][0]]
+        comparison_candidates[category['id']] = [x for x in exact_unique if x['id'] == REVIEWED_LOOKUPS[category['id']][0]]
 
     audit = {
         "fetch_errors": fetch_errors,
@@ -2630,29 +2643,32 @@ def main():
                 )
 
     # Food site approval and its live affiliate link have been verified.
-    marketplace_pair = collect_pair(results["pack-rice"][0], updated.isoformat(),
-                                    os.getenv("YAHOO_APP_ID", "").strip(),
-                                    os.getenv("YAHOO_AFFILIATE_ID", "").strip(), approved=True)
-    print("MARKETPLACE_COMPARISON", "VERIFIED_PAIR" if marketplace_pair else "NO_VERIFIED_PAIR")
-    marketplace_pairs = {"pack-rice": marketplace_pair}
+    marketplace_pairs = {}
     yahoo_app = os.getenv("YAHOO_APP_ID", "").strip()
     yahoo_affiliate = os.getenv("YAHOO_AFFILIATE_ID", "").strip()
-    for category_id in ("pasta", "mineral-water", "granola", "carbonated-water", "oatmeal", "retort-curry", "bag-noodles", "cup-noodles", "rice"):
+    fallback_remaining = REVIEWED_FALLBACK_LIMIT
+    # Previously intermittent categories first; remaining categories retain
+    # every current exact candidate before considering supplemental searches.
+    for category_id in ("carbonated-water", "retort-curry", "bag-noodles", "cup-noodles",
+                        "pack-rice", "pasta", "mineral-water", "granola", "oatmeal", "rice"):
+        pair_rows = comparison_candidates.get(category_id, [])
         if yahoo_app and yahoo_affiliate:
             time.sleep(2.5)
-        # Curry is explicitly a listed-price comparison, not a shipping-total comparison.
-        pair_rows = results[category_id][0]
-        if category_id in PRICE_ONLY_LOOKUPS:
-            pair_rows = comparison_candidates.get(category_id, [])
-            if yahoo_app and yahoo_affiliate:
-                if not pair_rows:
-                    time.sleep(1.1)
-                category = next(c for c in CATEGORIES if c['id'] == category_id)
-                pair_rows, source = reviewed_curry_candidates(category, pair_rows)
-                print('PRICE_ONLY_COMPARISON_SOURCE', category_id, source, 'candidates', len(pair_rows))
-        marketplace_pairs[category_id] = collect_expansion_pair(
-            category_id, pair_rows, updated.isoformat(), yahoo_app, yahoo_affiliate, approved=True)
-        print("MARKETPLACE_COMPARISON", category_id, "VERIFIED_PAIR" if marketplace_pairs[category_id] else "NO_VERIFIED_PAIR")
+            category = next(c for c in CATEGORIES if c["id"] == category_id)
+            if not pair_rows and fallback_remaining > 0:
+                time.sleep(1.1)
+                fallback_remaining -= 1
+                pair_rows, source = reviewed_pair_candidates(category, pair_rows)
+            else:
+                pair_rows, source = reviewed_pair_candidates(category, pair_rows, allow_fallback=False)
+            print("REVIEWED_COMPARISON_SOURCE", category_id, source, "candidates", len(pair_rows))
+        if category_id == "pack-rice":
+            pair = collect_pair(pair_rows, updated.isoformat(), yahoo_app, yahoo_affiliate, approved=True)
+        else:
+            pair = collect_expansion_pair(category_id, pair_rows, updated.isoformat(), yahoo_app, yahoo_affiliate, approved=True)
+        marketplace_pairs[category_id] = pair
+        print("MARKETPLACE_COMPARISON", category_id, "VERIFIED_PAIR" if pair else "NO_VERIFIED_PAIR")
+    print("REVIEWED_FALLBACK_QUERIES", REVIEWED_FALLBACK_LIMIT - fallback_remaining)
     auto_guides = render_pages(results, updated, marketplace_pairs)
     (OUT / "data").mkdir(exist_ok=True)
     (OUT / "data" / "products.json").write_text(
