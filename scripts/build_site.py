@@ -2637,7 +2637,7 @@ def main():
     marketplace_pairs = {"pack-rice": marketplace_pair}
     yahoo_app = os.getenv("YAHOO_APP_ID", "").strip()
     yahoo_affiliate = os.getenv("YAHOO_AFFILIATE_ID", "").strip()
-    for category_id in ("pasta", "mineral-water", "granola", "carbonated-water", "oatmeal", "retort-curry", "bag-noodles", "cup-noodles"):
+    for category_id in ("pasta", "mineral-water", "granola", "carbonated-water", "oatmeal", "retort-curry", "bag-noodles", "cup-noodles", "rice"):
         if yahoo_app and yahoo_affiliate:
             time.sleep(2.5)
         # Curry is explicitly a listed-price comparison, not a shipping-total comparison.
