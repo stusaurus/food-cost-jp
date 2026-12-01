@@ -441,6 +441,10 @@ def expansion_price_preview(candidates, matches, spec, checked_at, now=None):
                for g in re.findall(r"(?<![\d.])(\d+(?:\.\d+)?)\s*g\b",normalize(offer.get("name")))):
             return dict(result, reason="SEAFOOD_WEIGHT_UNVERIFIED")
     if spec[0] == "rice":
+        import sys
+        scripts_path = str(Path(__file__).resolve().parents[1] / "scripts")
+        if scripts_path not in sys.path:
+            sys.path.insert(0, scripts_path)
         from build_site import parse_quantity
         for offer in (r,y):
             title = normalize(offer.get("name"))
