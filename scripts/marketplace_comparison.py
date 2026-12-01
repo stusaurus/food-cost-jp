@@ -98,6 +98,8 @@ def collect_expansion_pair(category, rows, checked_at, app_id="", affiliate_id="
                     and q.get("count") == spec[12]):
                 candidates.append(row)
         if len(candidates) != 1:
+            print("MARKETPLACE_PAIR_DIAGNOSTIC", category, "RAKUTEN_MATCH_COUNT", len(candidates),
+                  "EXACT_ID_COUNT", sum(row.get("id") == spec[1] for row in rows))
             return None
         hits = request(None, app_id, affiliate_prefix=prefix, query=spec[4])
         if not isinstance(hits, list) or any(not isinstance(h, dict) for h in hits):
@@ -109,6 +111,9 @@ def collect_expansion_pair(category, rows, checked_at, app_id="", affiliate_id="
         now = now or datetime.now(timezone.utc)
         preview = expansion_price_preview(candidates, matches, spec, checked_at, now)
         if preview["status"] != "API_PRICE_PREVIEW_ONLY":
+            print("MARKETPLACE_PAIR_DIAGNOSTIC", category, preview.get("reason", "PREVIEW_REJECTED"),
+                  "YAHOO_EXACT_CODE_COUNT", sum(h.get("code") == spec[3] for h in hits),
+                  "YAHOO_VERIFIED_COUNT", len(matches))
             return None
         r, y = candidates[0], matches[0]
         return VerifiedPair(r["price"], y["price"], r["url"],
