@@ -320,6 +320,14 @@ EXPANSION = (
     ("cup-noodles", "kusuriaoki-r:10016845", "/kusuriaoki-r/60000000000169/", "kusuriaoki-happy_60000000000169",
      "60000000000169", r"カップヌードル", r"シーフード(?:ヌードル)?",
      r"(?<!\d)20\s*(?:個|食)(?:入り|入)?", "count", 20, "count", 20, 20),
+    # Manufacturer-operated stores use identical product code and fixed 4.5kg x 2.
+    # Rice blend composition, production year and region may vary between lots.
+    # https://item.rakuten.co.jp/toyorice/1000370900/
+    # https://store.shopping.yahoo.co.jp/toyorice/1000370900.html
+    # https://www.toyorice.jp/c/item/1000370900
+    ("rice", "toyorice:10000262", "/toyorice/1000370900/", "toyorice_1000370900",
+     "金芽米 ハイセレクト 9kg", r"金芽米", r"ハイセレクト",
+     r"(?<![\d.])4\.5\s*kg\s*[×x*]\s*2\s*袋", "unit_weight_g", 4500, "total_weight_g", 9000, 2),
 )
 
 def expansion_title(name, spec):
@@ -432,11 +440,26 @@ def expansion_price_preview(candidates, matches, spec, checked_at, now=None):
         if any(float(g) != 75 for offer in (r,y)
                for g in re.findall(r"(?<![\d.])(\d+(?:\.\d+)?)\s*g\b",normalize(offer.get("name")))):
             return dict(result, reason="SEAFOOD_WEIGHT_UNVERIFIED")
-    divisor = spec[12] if spec[0] in {"retort-curry","bag-noodles","cup-noodles"} else spec[11] / (1000 if spec[0] in {"mineral-water", "carbonated-water"} else 100)
+    if spec[0] == "rice":
+        from build_site import parse_quantity
+        for offer in (r,y):
+            title = normalize(offer.get("name"))
+            if (not expansion_title(title, spec) or "無洗米" not in title
+                    or not re.search(r"国産|国内産", title)
+                    or re.search(r"定期|初回|お試し|玄米のみ|ロウカット|選べる|選択", title)):
+                return dict(result, reason="RICE_VARIANT_UNVERIFIED")
+            q = parse_quantity(title, "rice")
+            if not q or discovery_signature(q) != (4500,9000,None,None,2):
+                return dict(result, reason="RICE_QUANTITY_UNVERIFIED")
+        # The reviewed manufacturer blend has no fixed origin or crop year.
+        # Do not silently compare listings claiming differing specific years.
+        if any(re.search(r"令和\s*\d+\s*年産|20\d{2}\s*年産", normalize(offer.get("name"))) for offer in (r,y)):
+            return dict(result, reason="RICE_CROP_YEAR_REVIEW_REQUIRED")
+    divisor = spec[12] if spec[0] in {"retort-curry","bag-noodles","cup-noodles"} else spec[11] / (1000 if spec[0] in {"mineral-water", "carbonated-water", "rice"} else 100)
     return dict(result, status="API_PRICE_PREVIEW_ONLY",
                 identity_basis="merchant_sku" if not expected else "reviewed_listing_and_yahoo_jan",
                 rakuten_listed_price_yen=r["price"], yahoo_listed_price_yen=y["price"],
-                unit="1食" if spec[0] in {"retort-curry","bag-noodles","cup-noodles"} else "1L" if spec[0] in {"mineral-water", "carbonated-water"} else "100g",
+                unit="1食" if spec[0] in {"retort-curry","bag-noodles","cup-noodles"} else "1L" if spec[0] in {"mineral-water", "carbonated-water"} else "1kg" if spec[0] == "rice" else "100g",
                 rakuten_unit_price_yen=round(r["price"]/divisor, 2),
                 yahoo_unit_price_yen=round(y["price"]/divisor, 2),
                 checkout_total_verified=False)
