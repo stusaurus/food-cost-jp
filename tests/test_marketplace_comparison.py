@@ -327,7 +327,8 @@ class MarketplaceComparisonTests(unittest.TestCase):
             self.assertIn(term,output)
         audit = PageAudit(); audit.feed(output)
         self.assertFalse(audit.affiliate_errors)
-        for change in ({"name":title.replace("9kg","10kg")},{"name":title.replace("無洗米","玄米")},{"name":title+" 玄米"},{"name":title+" 令和8年産"},{"name":title.replace("ハイセレクト","ベストセレクト")},{"name":title.replace("国産","外国産")},{"shipping":{"code":1}},{"inStock":False}):
-            self.assertIsNone(collect(hits=[dict(hit,**change)]))
+        for change in ({"name":title.replace("9kg","10kg")},{"name":title.replace("無洗米","玄米")},{"name":title+" 玄米"},{"name":title+" 令和8年産"},{"name":title.replace("ハイセレクト","ベストセレクト")},{"name":title.replace("国産","外国産")},{"name":title+" 外国産ブレンド"},{"name":title+" 輸入米"},{"shipping":{"code":1}},{"inStock":False}):
+            with self.subTest(change=change):
+                self.assertIsNone(collect(hits=[dict(hit,**change)]))
         self.assertIsNone(collect(hits=[hit,hit]))
         self.assertIsNone(collect(rows=[dict(row,quantity={"unit_weight_g":4500,"total_weight_g":4500,"count":1})]))
