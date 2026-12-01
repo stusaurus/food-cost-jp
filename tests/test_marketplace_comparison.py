@@ -246,3 +246,34 @@ class MarketplaceComparisonTests(unittest.TestCase):
         self.assertFalse(rows[0]["postage_included"])
         self.assertEqual(reviewed_curry_candidates(category,[],lambda q:[]),([],"SKU_NOT_RETURNED_OR_REJECTED"))
         self.assertEqual(reviewed_curry_candidates(category,[],lambda q:[dict(target,itemPrice=0)]),([],"SKU_NOT_RETURNED_OR_REJECTED"))
+
+
+    def test_chicken_noodle_reviewed_price_only_pair(self):
+        spec = next(s for s in EXPANSION if s[0] == "bag-noodles")
+        name = "日清食品 チキンラーメン 5食パック(85g×5食)×6袋"
+        row = dict(self.row,id=spec[1],name=name,price=3780,quantity={"count":30},
+                   shipping_status="extra_or_unknown",postage_included=False,
+                   url="https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp"+spec[2]}))
+        title = "日清 チキンラーメン ( 5食入×6セット )"
+        hit = dict(self.hit,code=spec[3],name=title,janCode="4902105051108",price=4051,
+                   url="https://ck.jp.ap.valuecommerce.com/servlet/referral?"+urlencode({"sid":"3790012","pid":"456","vc_url":"https://store.shopping.yahoo.co.jp/soukai/617082.html"}))
+        def collect(hits=None,rows=None):
+            return collect_expansion_pair("bag-noodles",[row] if rows is None else rows,self.stamp,"test-client",self.config,
+                   approved=True,request=lambda *a,**k:[hit] if hits is None else hits,now=self.now)
+        pair = collect()
+        self.assertIsNotNone(pair)
+        output = render_pair(pair,self.now)
+        for term in ("3,780円","4,051円","1食 126.00円","1食 135.03円","271円安い","送料要確認・商品価格のみの比較"):
+            self.assertIn(term,output)
+        self.assertEqual(output.count('data-shipping="extra_or_unknown"'),2)
+        audit = PageAudit(); audit.feed(output)
+        self.assertFalse(audit.affiliate_errors)
+        for change in ({"name":title.replace("6セット","3セット")},{"name":title+" ミニ"},{"name":title+" 80g"},{"janCode":"wrong"},{"shipping":{"code":1}},{"inStock":False}):
+            self.assertIsNone(collect(hits=[dict(hit,**change)]))
+        self.assertIsNone(collect(hits=[hit,hit]))
+        self.assertIsNone(collect(rows=[dict(row,quantity={"count":15})]))
+        category = next(c for c in CATEGORIES if c["id"] == "bag-noodles")
+        normalized, reason = normalize_item_with_reason(dict(itemName=name,itemPrice=3780,itemCode=spec[1],
+            shopName="test",affiliateUrl=row["url"],postageFlag=0),category)
+        self.assertIsNone(reason)
+        self.assertFalse(normalized["postage_included"])
