@@ -33,6 +33,7 @@ PAIR_SPECS = {
     "pasta": ("ディチェコ No.12 500g×24袋", "12kgセット", 120, "100g", "per_100g", "likaman:10033183", "likaman_927807-24"),
     "mineral-water": ("安曇野の天然水 2L×12本", "24Lセット", 24, "1L", "per_liter", "cocodecow:10778153", "cocodecow_y388eb"),
     "granola": ("カルビー フルグラ 700g×6袋", "4.2kgセット", 42, "100g", "per_100g", "okagesama-market:10003972", "okagesama-market_4901330748296"),
+    "rice": ("東洋ライス 金芽米ハイセレクト 無洗米9kg", "4.5kg×2袋", 9, "1kg", "per_kg", "toyorice:10000262", "toyorice_1000370900"),
     "cup-noodles": ("日清 カップヌードル シーフード 75g×20個", "20食セット", 20, "1食", "per_serving", "kusuriaoki-r:10016845", "kusuriaoki-happy_60000000000169"),
     "bag-noodles": ("日清 チキンラーメン 5食×6袋", "30食セット", 30, "1食", "per_serving", "housechoice:10000613", "soukai_617082"),
     "retort-curry": ("カゴメ 大豆ミートのキーマカレー 中辛 180g×10個", "10食セット", 10, "1食", "per_serving", "kurashikenkou:10214315", "takuhaibin_7251288"),
@@ -156,6 +157,8 @@ def render_pair(pair, now=None):
         regional_note = '<p class="fine"><strong>送料要確認・商品価格のみの比較</strong>。店舗の送料条件と配送先別の最終支払額を販売店で確認してください。送料込み最安店は確定していません。</p><p class="fine"><a href="https://www.rakuten.co.jp/housechoice/info.html" rel="noopener" target="_blank">楽天の配送案内</a>・<a href="https://store.shopping.yahoo.co.jp/soukai/info.html" rel="noopener" target="_blank">Yahoo!の配送案内</a></p>'
     if pair.category == "cup-noodles":
         regional_note = '<p class="fine"><strong>送料要確認・商品価格のみの比較</strong>。楽天の商品ページには注文数の上限と商品リニューアル時の容量変更に関する注意書きがあります。送料・購入条件・最終支払額は販売店で確認してください。送料込み最安店は確定していません。</p><p class="fine"><a href="https://www.rakuten.co.jp/kusuriaoki-r/info.html" rel="noopener" target="_blank">楽天の配送案内</a>・<a href="https://store.shopping.yahoo.co.jp/kusuriaoki-happy/guide.html" rel="noopener" target="_blank">Yahoo!の配送案内</a></p>'
+    if pair.category == "rice":
+        regional_note = '<p class="fine"><strong>同一ブランド・同一規格の比較</strong>。メーカー直営店の同一商品番号を照合しています。ブレンド内容により産地・年産が変わる場合があります。配送先別の送料込み総額は未確定です。</p>'
     basis_note = "税込商品価格のみ。送料は未確定です。" if pair.category in {"retort-curry", "bag-noodles", "cup-noodles"} else "税込掲載価格・送料無料フラグで比較。"
     return (f'<section class="section explain" id="marketplace-comparison" data-price-expiry="{esc(expiry)}">'
             f'<h2>{heading}</h2><p>{esc(product)}</p>'
