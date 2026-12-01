@@ -307,3 +307,27 @@ class MarketplaceComparisonTests(unittest.TestCase):
             shopName="test",affiliateUrl=row["url"],postageFlag=0),category)
         self.assertIsNone(reason)
         self.assertFalse(normalized["postage_included"])
+
+
+    def test_rice_manufacturer_blend_pair(self):
+        spec = next(s for s in EXPANSION if s[0] == "rice")
+        name = "糖質オフ 無洗米 金芽米 ハイセレクト 9kg(4.5kg×2袋) 国内産10割 ブレンド米"
+        title = "金芽米 ハイセレクト 無洗米 9kg (4.5kg×2袋) 国産 お米 白米 東洋ライス直送"
+        row = dict(self.row,id=spec[1],name=name,price=6800,quantity={"unit_weight_g":4500,"total_weight_g":9000,"count":2},
+                   url="https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp"+spec[2]}))
+        hit = dict(self.hit,code=spec[3],name=title,price=6900,
+                   url="https://ck.jp.ap.valuecommerce.com/servlet/referral?"+urlencode({"sid":"3790012","pid":"456","vc_url":"https://store.shopping.yahoo.co.jp/toyorice/1000370900.html"}))
+        def collect(hits=None,rows=None):
+            return collect_expansion_pair("rice",[row] if rows is None else rows,self.stamp,"test-client",self.config,
+                   approved=True,request=lambda *a,**k:[hit] if hits is None else hits,now=self.now)
+        pair = collect()
+        self.assertIsNotNone(pair)
+        output = render_pair(pair,self.now)
+        for term in ("6,800円","6,900円","1kg 755.56円","1kg 766.67円","100円安い","産地・年産が変わる場合"):
+            self.assertIn(term,output)
+        audit = PageAudit(); audit.feed(output)
+        self.assertFalse(audit.affiliate_errors)
+        for change in ({"name":title.replace("9kg","10kg")},{"name":title.replace("無洗米","玄米")},{"name":title+" 令和8年産"},{"name":title.replace("ハイセレクト","ベストセレクト")},{"name":title.replace("国産","外国産")},{"shipping":{"code":1}},{"inStock":False}):
+            self.assertIsNone(collect(hits=[dict(hit,**change)]))
+        self.assertIsNone(collect(hits=[hit,hit]))
+        self.assertIsNone(collect(rows=[dict(row,quantity={"unit_weight_g":4500,"total_weight_g":4500,"count":1})]))
