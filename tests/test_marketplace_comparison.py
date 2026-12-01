@@ -8,7 +8,9 @@ from dataclasses import replace
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 from marketplace_comparison import collect_pair, collect_expansion_pair, render_pair
 from yahoo_pack_rice_probe import EXPANSION
-from build_site import CATEGORIES, category_page, normalize_item_with_reason
+from build_site import CATEGORIES, category_page, normalize_item_with_reason, reviewed_curry_candidates
+import build_site
+from unittest.mock import patch
 from validate_generated_site import PageAudit
 
 class MarketplaceComparisonTests(unittest.TestCase):
@@ -216,3 +218,31 @@ class MarketplaceComparisonTests(unittest.TestCase):
         self.assertIsNone(reason)
         self.assertEqual(normalized["shipping_status"], "extra_or_unknown")
         self.assertFalse(normalized["postage_included"])
+
+
+    def test_curry_candidate_is_independent_of_ranking_cap(self):
+        category = next(c for c in CATEGORIES if c["id"] == "retort-curry")
+        name = "【10袋セット】カレー レトルト カゴメ KAGOME 大豆ミートのキーマカレー 中辛 180g 10袋セット"
+        target = dict(itemName=name, itemPrice=3480, itemCode="kurashikenkou:10214315",
+                      shopName="test", affiliateUrl="https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp/kurashikenkou/7251288/"}), postageFlag=0)
+        cheaper = [dict(target, itemCode=f"shop:{i}", shopName=f"shop{i}", itemPrice=1000+i, postageFlag=1) for i in range(20)]
+        candidates = {}
+        with patch.object(build_site, "fetch", return_value=cheaper+[target]), patch.object(build_site.time, "sleep"):
+            included, other, _ = build_site.collect(category, comparison_candidates=candidates)
+        self.assertEqual(len(other),20)
+        self.assertNotIn(target["itemCode"],[x["id"] for x in included+other])
+        self.assertEqual([x["id"] for x in candidates["retort-curry"]],[target["itemCode"]])
+        rows, source = reviewed_curry_candidates(category,candidates["retort-curry"],lambda q:self.fail("unnecessary API call"))
+        self.assertEqual(source,"CATEGORY_SEARCH")
+        self.assertFalse(rows[0]["postage_included"])
+        calls = []
+        def lookup(query):
+            calls.append(query)
+            return [target, cheaper[0]]
+        rows, source = reviewed_curry_candidates(category,[],lookup)
+        self.assertEqual(calls,["7251288"])
+        self.assertEqual(source,"SKU_SEARCH")
+        self.assertEqual([x["id"] for x in rows],[target["itemCode"]])
+        self.assertFalse(rows[0]["postage_included"])
+        self.assertEqual(reviewed_curry_candidates(category,[],lambda q:[]),([],"SKU_NOT_RETURNED_OR_REJECTED"))
+        self.assertEqual(reviewed_curry_candidates(category,[],lambda q:[dict(target,itemPrice=0)]),([],"SKU_NOT_RETURNED_OR_REJECTED"))
