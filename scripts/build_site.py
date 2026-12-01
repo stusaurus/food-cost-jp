@@ -115,6 +115,9 @@ REVIEWED_REGIONAL_POSTAGE = {
     "okusuya:10001428": "/okusuya/4902105051108/",
     "okusuya:10012852": "/okusuya/4902105051108-1/",
     "okusuya:10012853": "/okusuya/4902105051108-2/",
+    # Reviewed store conditions: 3980 yen threshold; regional exceptions.
+    # https://www.rakuten.co.jp/kurashikenkou/info.html
+    "kurashikenkou:10214315": "/kurashikenkou/7251288/",
 }
 
 def reviewed_regional_postage(item_id, url):
@@ -2601,8 +2604,12 @@ def main():
     for category_id in ("pasta", "mineral-water", "granola", "carbonated-water", "oatmeal", "retort-curry"):
         if yahoo_app and yahoo_affiliate:
             time.sleep(2.5)
+        # Curry is explicitly a listed-price comparison, not a shipping-total comparison.
+        pair_rows = results[category_id][0]
+        if category_id == "retort-curry":
+            pair_rows = pair_rows + results[category_id][1]
         marketplace_pairs[category_id] = collect_expansion_pair(
-            category_id, results[category_id][0], updated.isoformat(), yahoo_app, yahoo_affiliate, approved=True)
+            category_id, pair_rows, updated.isoformat(), yahoo_app, yahoo_affiliate, approved=True)
         print("MARKETPLACE_COMPARISON", category_id, "VERIFIED_PAIR" if marketplace_pairs[category_id] else "NO_VERIFIED_PAIR")
     auto_guides = render_pages(results, updated, marketplace_pairs)
     (OUT / "data").mkdir(exist_ok=True)
