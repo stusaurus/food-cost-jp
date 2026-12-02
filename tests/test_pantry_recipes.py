@@ -375,3 +375,23 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIsNone(recipe_nutrition_totals(dict(plan,chosen=[])))
         curry.update(postage_included=False, shipping_status="extra_or_unknown")
         self.assertIsNone(verified_offer(curry,"count",1,self.now.date()))
+
+    def test_nutrition_filter_metadata_is_only_from_complete_registered_ingredients(self):
+        import re
+        from pantry_product_nutrition import recipe_nutrition_totals
+        plans = select_recipes({}, self.now.date())
+        html = render_recipe_shelf({}, self.now)
+        self.assertIn('data-recipe-nutrition', html)
+        self.assertIn('value="protein-20"', html)
+        self.assertIn('丸め前の参考値', html)
+        for plan in plans:
+            match = re.search(r'<article[^>]+data-recipe="' + re.escape(plan["slug"]) + r'"[^>]*>', html)
+            self.assertIsNotNone(match)
+            totals = recipe_nutrition_totals(plan) or {}
+            for key in ("energy", "protein", "fiber", "salt"):
+                attribute = f'data-recipe-nutrient-{key}'
+                if totals.get(key) is None:
+                    self.assertNotIn(attribute, match.group(0))
+                else:
+                    self.assertIn(f'{attribute}="{totals[key]:f}"', match.group(0))
+        self.assertTrue(any(recipe_nutrition_totals(plan) for plan in plans))

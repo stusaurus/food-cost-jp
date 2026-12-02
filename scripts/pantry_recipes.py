@@ -6,7 +6,7 @@ from statistics import median
 from urllib.parse import urlsplit, parse_qs
 from pantry_recipe_library import recipe_specs, extra_ingredients, ingredient_groups
 from pantry_nutrition import render_reference_nutrition
-from pantry_product_nutrition import render_product_nutrition, render_recipe_nutrition_totals
+from pantry_product_nutrition import render_product_nutrition, render_recipe_nutrition_totals, recipe_nutrition_totals
 
 # Hand-reviewed, simple recipes using the existing categories. No invented
 # ingredients, nutritional or delivery claims. Water is a kitchen staple.
@@ -172,8 +172,14 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
         ingredient_count = len(p["ingredients"]) + len(p["extras"])
         keywords = " ".join([p["title"], *(spec[1] for spec in p["ingredients"]), *(extra[0] for extra in p["extras"])])
         minutes = "".join(c for c in p["duration"] if c.isdigit())
+        totals = recipe_nutrition_totals(p) or {}
+        nutrient_attrs = "".join(
+            f' data-recipe-nutrient-{key}="{value:f}"'
+            for key, value in totals.items()
+            if key in {"energy", "protein", "fiber", "salt"} and value is not None
+        )
         cards.append(f'<article class="recipe-card" id="recipe-{p["slug"]}" data-recipe="{p["slug"]}" data-recipe-deals="{p["deals"]}"'
-                     f' data-recipe-categories="{escape(categories, quote=True)}" data-recipe-minutes="{minutes}" data-recipe-keywords="{escape(keywords, quote=True)}">'
+                     f' data-recipe-categories="{escape(categories, quote=True)}" data-recipe-minutes="{minutes}" data-recipe-keywords="{escape(keywords, quote=True)}"{nutrient_attrs}>'
                      f'<div class="recipe-card-head" data-recipe-theme="{theme}">'
                      f'<p class="recipe-family">{family}</p><h3>{escape(p["title"])}</h3>'
                      f'<div class="recipe-meta"><span>{p["duration"]}</span><span>1人前</span></div></div>'
@@ -196,10 +202,17 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
         '<label>調理時間の目安<select data-recipe-time><option value="">指定なし</option>'
         '<option value="10">10分以内</option><option value="15">15分以内</option>'
         '<option value="20">20分以内</option><option value="30">30分以内</option></select></label>'
+        '<label>栄養条件（登録材料・1人前）<select data-recipe-nutrition>'
+        '<option value="">指定なし</option><option value="known">栄養合計参考値あり</option>'
+        '<option value="energy-500">エネルギー500kcal以下</option>'
+        '<option value="protein-20">たんぱく質20g以上</option>'
+        '<option value="fiber-5">食物繊維5g以上</option>'
+        '<option value="salt-2">食塩相当量2g以下</option></select></label>'
         '<label class="recipe-filter-check"><input type="checkbox" data-recipe-discount-only>値下がり確認食材がある料理</label>'
+        '<p class="recipe-nutrition-filter-note">栄養条件は全登録材料の該当成分を計算できる料理のみ対象。丸め前の参考値で判定し、個人の必要量や健康効果は判定しません。</p>'
         '<button type="button" data-recipe-reset>条件をクリア</button>'
         '<p class="recipe-filter-count" role="status" aria-live="polite" data-recipe-count></p>'
-        '</div><p data-recipe-no-results hidden>条件に合う料理がありません。食材や時間の条件を変えてみてください。</p>'
+        '</div><p data-recipe-no-results hidden>条件に合う料理がありません。栄養未確認の料理は栄養条件の対象外です。条件を変えてみてください。</p>'
     )
     any_deals = any(p["deals"] for p in plans)
     message = ("価格履歴から値下がりを確認できた食材のある料理を優先しています。" if any_deals

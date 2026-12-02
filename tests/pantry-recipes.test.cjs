@@ -45,3 +45,20 @@ test('recipe search opens hidden library, combines filters and restores defaults
   w.location.hash='#recipe-pasta-tuna';w.dispatchEvent(new w.Event('hashchange'));assert.equal(check.checked,false);assert.equal(pasta.hidden,false);assert.equal(library.open,true);assert.equal(pasta.querySelector('details').open,true);
   dom.window.close();
 });
+
+test('nutrition filters exclude unknown and malformed values and compose with existing filters',()=>{
+  const html=finderMarkup.replace('<button data-recipe-reset>', '<select data-recipe-nutrition><option value=""></option><option value="known">known</option><option value="protein-20">protein</option><option value="salt-2">salt</option><option value="energy-500">energy</option><option value="fiber-5">fiber</option></select><button data-recipe-reset>')
+    .replace('data-recipe-deals="1"', 'data-recipe-deals="1" data-recipe-nutrient-energy="500" data-recipe-nutrient-protein="20" data-recipe-nutrient-salt="0"')
+    .replace('data-recipe-deals="0"', 'data-recipe-deals="0" data-recipe-nutrient-energy="500.001" data-recipe-nutrient-protein="19.99" data-recipe-nutrient-salt="" data-recipe-nutrient-fiber="5"');
+  const dom=page(html),w=dom.window,d=w.document;w.eval(source);
+  const select=d.querySelector('[data-recipe-nutrition]'),rice=d.getElementById('recipe-rice-egg'),pasta=d.getElementById('recipe-pasta-tuna');
+  const choose=v=>{select.value=v;select.dispatchEvent(new w.Event('change'));};
+  for(const condition of ['protein-20','salt-2','energy-500']){choose(condition);assert.equal(rice.hidden,false);assert.equal(pasta.hidden,true);}
+  choose('fiber-5');assert.equal(rice.hidden,true);assert.equal(pasta.hidden,false);
+  const check=d.querySelector('[data-recipe-discount-only]');check.checked=true;check.dispatchEvent(new w.Event('change'));assert.equal(pasta.hidden,true);assert.equal(d.querySelector('[data-recipe-no-results]').hidden,false);
+  d.querySelector('[data-recipe-reset]').click();assert.equal(select.value,'');assert.equal(rice.hidden,false);assert.equal(pasta.hidden,false);
+  rice.removeAttribute('data-recipe-nutrient-salt');rice.removeAttribute('data-recipe-nutrient-protein');rice.removeAttribute('data-recipe-nutrient-energy');
+  choose('known');assert.equal(rice.hidden,true);assert.equal(pasta.hidden,false);
+  w.location.hash='#recipe-rice-egg';w.dispatchEvent(new w.Event('hashchange'));assert.equal(select.value,'');assert.equal(rice.hidden,false);
+  dom.window.close();
+});

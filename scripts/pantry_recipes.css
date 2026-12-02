@@ -98,3 +98,5 @@
 .recipe-reference-values dt{font-size:.72rem;overflow-wrap:anywhere}
 .recipe-reference-values dd{margin:2px 0 0;font-size:.94rem;font-weight:700;font-variant-numeric:tabular-nums}
 .recipe-reference a{color:#28563f;text-decoration:underline;overflow-wrap:anywhere}
+
+.recipe-nutrition-filter-note{grid-column:1/-1;margin:0;font-size:.78rem;line-height:1.6;color:#514b40}

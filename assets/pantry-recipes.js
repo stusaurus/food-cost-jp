@@ -48,14 +48,29 @@ const query=filters?.querySelector('[data-recipe-query]');
 const category=filters?.querySelector('[data-recipe-category]');
 const time=filters?.querySelector('[data-recipe-time]');
 const discount=filters?.querySelector('[data-recipe-discount-only]');
+const nutrition=filters?.querySelector('[data-recipe-nutrition]');
 const count=filters?.querySelector('[data-recipe-count]');
 const noResults=shelf?.querySelector('[data-recipe-no-results]');
 let filtering=false,previousLibraryOpen=false;
 const normalize=value=>String(value||'').normalize('NFKC').toLowerCase().trim();
+const nutrientValue=(card,key)=>{
+  const raw=card.getAttribute('data-recipe-nutrient-'+key);
+  if(raw===null||!/^\d+(?:\.\d+)?$/.test(raw))return null;
+  const value=Number(raw);
+  return Number.isFinite(value)&&value>=0?value:null;
+};
+function matchesNutrition(card,condition){
+  if(!condition)return true;
+  if(condition==='known')return ['energy','protein','fiber','salt'].some(key=>nutrientValue(card,key)!==null);
+  const rules={'energy-500':['energy',500,'max'],'protein-20':['protein',20,'min'],'fiber-5':['fiber',5,'min'],'salt-2':['salt',2,'max']};
+  if(!Object.prototype.hasOwnProperty.call(rules,condition))return false;
+  const [key,limit,direction]=rules[condition],value=nutrientValue(card,key);
+  return value!==null&&(direction==='max'?value<=limit:value>=limit);
+}
 function filterRecipes(){
   if(!filters)return;
   const terms=normalize(query.value).split(/[\s、,]+/).filter(Boolean);
-  const active=!!(terms.length||category.value||time.value||discount.checked);
+  const active=!!(terms.length||category.value||time.value||discount.checked||nutrition?.value);
   if(active&&!filtering)previousLibraryOpen=!!library?.open;
   let matches=0,libraryMatches=0;
   for(const card of cards){
@@ -64,7 +79,8 @@ function filterRecipes(){
     const visible=terms.every(term=>haystack.includes(term))
       &&(!category.value||(card.dataset.recipeCategories||'').split(' ').includes(category.value))
       &&(!time.value||(minutes>0&&minutes<=Number(time.value)))
-      &&(!discount.checked||Number(card.dataset.recipeDeals)>0);
+      &&(!discount.checked||Number(card.dataset.recipeDeals)>0)
+      &&matchesNutrition(card,nutrition?.value);
     card.hidden=!visible;
     if(visible){matches++;if(library?.contains(card))libraryMatches++}
   }
@@ -79,13 +95,13 @@ function filterRecipes(){
 }
 function clearFilters(){
   if(!filters)return;
-  query.value='';category.value='';time.value='';discount.checked=false;
+  query.value='';category.value='';time.value='';discount.checked=false;if(nutrition)nutrition.value='';
   filterRecipes();
 }
 if(filters&&query&&category&&time&&discount){
   filters.hidden=false;
   query.addEventListener('input',filterRecipes);
-  for(const control of [category,time,discount])control.addEventListener('change',filterRecipes);
+  for(const control of [category,time,discount,nutrition].filter(Boolean))control.addEventListener('change',filterRecipes);
   filters.querySelector('[data-recipe-reset]')?.addEventListener('click',clearFilters);
   filterRecipes();
 }
