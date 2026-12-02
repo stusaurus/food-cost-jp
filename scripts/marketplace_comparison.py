@@ -55,6 +55,20 @@ ADDITIONAL_PAIR_SPECS = {
          "1L", "per_liter", "rakuten24:11109860", "soukai_4514603420906"),
         "https://item.rakuten.co.jp/rakuten24/4514603420906/",
     ),
+    # Observed in actual JAN probe 46759400471. Public page confirms JAN,
+    # label-free 500ml x 24 and the exact merchant code cot83665.
+    # https://store.shopping.yahoo.co.jp/caramelcafe/cot83665.html
+    "wilkinson-label-free-500ml-24-caramel": (
+        "carbonated-water",
+        ("ウィルキンソン タンサン ラベルレス 500ml×24本", "24本・12Lセット", 12,
+         "1L", "per_liter", "rakuten24:11109860", "caramelcafe_cot83665"),
+        "https://item.rakuten.co.jp/rakuten24/4514603420906/",
+    ),
+}
+# These are alternate reviewed offers for the same physical case, not new
+# product groups. Both are evaluated using the original single JAN response.
+ADDITIONAL_ALTERNATIVES = {
+    "wilkinson-label-free-500ml-24": ("wilkinson-label-free-500ml-24-caramel",),
 }
 # Independently reviewed exact case JAN and variant patterns, not guessed from title.
 ADDITIONAL_COLLECTION_SPECS = {
@@ -111,31 +125,40 @@ def collect_additional_pair(listing_key, rows, checked_at, app_id="", affiliate_
         hits = request(jan, app_id, affiliate_prefix=prefix)
         if not isinstance(hits, list) or any(not isinstance(h, dict) for h in hits):
             return None
-        matches = [h for h in hits if h.get("code") == spec[6]]
-        if len(matches) != 1:
-            print("ADDITIONAL_PAIR_DIAGNOSTIC", listing_key, "YAHOO_CODE_COUNT", len(matches))
-            return None
-        h = matches[0]
-        shipping = h.get("shipping")
-        terms = " ".join(normalize(h.get(k)) for k in ("name", "headLine", "description"))
-        # Explicit fees are allowed only because the additional card never
-        # claims a shipping-inclusive price. Exclude unavailable destinations,
-        # conditional purchases and any title/quantity/identity conflict.
-        if (h.get("janCode") != jan or not identity(h.get("name"))
-                or re.search(r"配送不可|発送不可|配送対象外|お届け不可|定期購入|初回限定|会員限定", terms)
-                or not affiliate_target(h, app_id, sid, pid)
-                or h.get("inStock") is not True or h.get("condition") != "new"
-                or type(h.get("price")) is not int or h["price"] <= 0
-                or not isinstance(h.get("priceLabel"), dict) or h["priceLabel"].get("taxable") is not True
-                or not isinstance(shipping, dict) or type(shipping.get("code")) is not int
-                or shipping["code"] not in (1, 2)):
-            print("ADDITIONAL_PAIR_DIAGNOSTIC", listing_key, "YAHOO_OFFER_REJECTED")
-            return None
+        valid = []
         row = candidates[0]
-        pair = VerifiedPair(row["price"], h["price"], row["url"],
-                            urlunsplit(urlsplit(h["url"])._replace(scheme="https")),
-                            checked_at, now.isoformat(), category, listing_key)
-        return pair if render_pair(pair, now) else None
+        for key in (listing_key, *ADDITIONAL_ALTERNATIVES.get(listing_key, ())):
+            entry = ADDITIONAL_PAIR_SPECS.get(key)
+            if not entry or entry[0] != category or entry[1][5] != spec[5] or entry[2] != rtarget:
+                continue
+            matches = [h for h in hits if h.get("code") == entry[1][6]]
+            if len(matches) != 1:
+                print("ADDITIONAL_PAIR_DIAGNOSTIC", key, "YAHOO_CODE_COUNT", len(matches))
+                continue
+            h = matches[0]
+            shipping = h.get("shipping")
+            terms = " ".join(normalize(h.get(k)) for k in ("name", "headLine", "description"))
+            # Explicit fees are allowed only because the additional card never
+            # claims a shipping-inclusive price. Exclude unavailable destinations,
+            # conditional purchases and any title/quantity/identity conflict.
+            if (h.get("janCode") != jan or not identity(h.get("name"))
+                    or re.search(r"配送不可|発送不可|配送対象外|お届け不可|定期購入|初回限定|会員限定", terms)
+                    or not affiliate_target(h, app_id, sid, pid)
+                    or h.get("inStock") is not True or h.get("condition") != "new"
+                    or type(h.get("price")) is not int or h["price"] <= 0
+                    or not isinstance(h.get("priceLabel"), dict) or h["priceLabel"].get("taxable") is not True
+                    or not isinstance(shipping, dict) or type(shipping.get("code")) is not int
+                    or shipping["code"] not in (1, 2)):
+                print("ADDITIONAL_PAIR_DIAGNOSTIC", listing_key, "YAHOO_OFFER_REJECTED")
+                continue
+            pair = VerifiedPair(row["price"], h["price"], row["url"],
+                                urlunsplit(urlsplit(h["url"])._replace(scheme="https")),
+                                checked_at, now.isoformat(), category, key)
+            if render_pair(pair, now):
+                valid.append(pair)
+        # Lowest verified *listed price* among the reviewed options only.
+        # Never claim a checkout total or site-wide cheapest store.
+        return min(valid, key=lambda p: (p.yahoo_price, p.listing_key)) if valid else None
     except Exception:
         print("ADDITIONAL_PAIR_DIAGNOSTIC", listing_key, "UNAVAILABLE")
         return None
