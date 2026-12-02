@@ -105,6 +105,41 @@ if(filters&&query&&category&&time&&discount){
   filters.querySelector('[data-recipe-reset]')?.addEventListener('click',clearFilters);
   filterRecipes();
 }
+// Per-card calculator uses server-side Decimal estimates; no new price requests.
+for(const panel of document.querySelectorAll('[data-recipe-servings]')){
+  const select=panel.querySelector('[data-serving-count]'),output=panel.querySelector('[data-serving-output]');
+  let estimates;
+  try{estimates=JSON.parse(panel.dataset.recipeServings)}catch(_){continue}
+  if(!select||!output||!Array.isArray(estimates)||estimates.length!==6)continue;
+  const append=(parent,tag,value)=>{
+    const el=document.createElement(tag);el.textContent=value;parent.appendChild(el);return el;
+  };
+  const update=()=>{
+    const n=Number(select.value);
+    if(!Number.isInteger(n)||n<1||n>6)return;
+    const data=estimates[n-1];
+    if(!data||!Array.isArray(data.rows)||!Array.isArray(data.nutrients))return;
+    output.replaceChildren();
+    append(output,'h4',n+'人前の材料');
+    const list=document.createElement('ul');output.appendChild(list);
+    for(const row of data.rows){
+      if(!Array.isArray(row)||row.length!==3)continue;
+      const li=append(list,'li',row[0]+' '+row[1]);
+      append(li,'small',row[2]);
+    }
+    append(output,'p',data.used!==null&&data.purchase!==null
+      ?'掲載食材の使用分 '+data.used+' ／ 購入総額 '+data.purchase
+      :'一部の価格が未確認のため合計は表示しません。');
+    if(data.nutrients.length){
+      append(output,'h4','登録材料の栄養合計参考値（'+n+'人前）');
+      const dl=document.createElement('dl');dl.className='recipe-reference-values';output.appendChild(dl);
+      for(const row of data.nutrients){
+        const div=document.createElement('div');dl.appendChild(div);append(div,'dt',row[0]);append(div,'dd',row[1]);
+      }
+    }else append(output,'p','登録材料の栄養合計は未確認です。');
+  };
+  panel.hidden=false;select.addEventListener('change',update);update();
+}
 function reveal(){
   const hash=location.hash.slice(1);
   if(!hash.startsWith('recipe-')||!valid(hash.slice(7)))return;

@@ -476,3 +476,30 @@ class PantryRecipeTests(unittest.TestCase):
             self.assertIsNotNone(totals["salt"], slug)
         self.assertIsNone(recipe_nutrition_totals(plans["pasta-tarako"])["fiber"])
         self.assertIsNone(recipe_nutrition_totals(plans["rice-mushroom"])["fat"])
+
+    def test_serving_estimate_distinguishes_use_and_package_purchase(self):
+        from pantry_recipes import serving_estimate, scale_extra_quantity
+        from copy import deepcopy
+        plans = {p["slug"]: p for p in select_recipes(self.catalog(), self.now.date())}
+        plan = plans["curry-rice"]
+        self.assertEqual(serving_estimate(plan, 4)["used"], "¥800")
+        self.assertEqual(serving_estimate(plan, 4)["purchase"], "¥3,400")
+        self.assertEqual(serving_estimate(plan, 4)["rows"][0][1], "4食")
+        small = deepcopy(plan)
+        small["chosen"][1]["item"]["quantity"]["count"] = 2
+        small["chosen"][1]["price"] = Decimal("300")
+        self.assertEqual(serving_estimate(small, 5)["used"], "¥1,250")
+        self.assertEqual(serving_estimate(small, 5)["purchase"], "¥3,300")
+        self.assertIn("3セット", serving_estimate(small, 5)["rows"][1][2])
+        self.assertIsNone(serving_estimate(dict(plan, complete=False), 4)["purchase"])
+        self.assertEqual(scale_extra_quantity("1/2本", 3), "1.5本")
+        self.assertEqual(scale_extra_quantity("小さじ1", 2), "小さじ2")
+        self.assertEqual(scale_extra_quantity("適量", 3), "適量（人数に合わせて調整）")
+        with self.assertRaises(ValueError):
+            serving_estimate(plan, 0)
+        oat = plans["oat-banana"]
+        one = dict(serving_estimate(oat, 1)["nutrients"])
+        four = dict(serving_estimate(oat, 4)["nutrients"])
+        self.assertIn("kcal", one["エネルギー"])
+        self.assertTrue(Decimal(four["エネルギー"].split()[0]) > Decimal(one["エネルギー"].split()[0]))
+        self.assertIn('data-recipe-servings=', render_recipe_shelf(self.catalog(), self.now))

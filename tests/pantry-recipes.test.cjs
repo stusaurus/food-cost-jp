@@ -62,3 +62,11 @@ test('nutrition filters exclude unknown and malformed values and compose with ex
   w.location.hash='#recipe-rice-egg';w.dispatchEvent(new w.Event('hashchange'));assert.equal(select.value,'');assert.equal(rice.hidden,false);
   dom.window.close();
 });
+
+test('serving calculator uses supplied estimates, isolates cards and preserves unknown nutrients',()=>{
+  const estimates=Array.from({length:6},(_,i)=>({rows:[['ご飯',(i+1)+'食','使用分 ¥'+((i+1)*100)]],used:'¥'+((i+1)*100),purchase:'¥2,400',nutrients:[['食物繊維','未確認']]}));
+  const dom=page('<details hidden data-recipe-servings><select data-serving-count><option value="1">1</option><option value="4">4</option></select><div data-serving-output></div></details>'.repeat(2));
+  const w=dom.window,d=w.document,panels=[...d.querySelectorAll('details')];panels.forEach(p=>p.dataset.recipeServings=JSON.stringify(estimates));w.eval(source);
+  assert.equal(panels[0].hidden,false);const select=panels[0].querySelector('select');select.value='4';select.dispatchEvent(new w.Event('change'));
+  assert.match(panels[0].textContent,/4人前の材料/);assert.match(panels[0].textContent,/購入総額 ¥2,400/);assert.match(panels[0].textContent,/食物繊維未確認/);assert.match(panels[1].textContent,/1人前の材料/);dom.window.close();
+});

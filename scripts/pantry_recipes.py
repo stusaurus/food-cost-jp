@@ -1,11 +1,13 @@
 """A small, transparent recipe shelf from verified pantry offers, no new API calls."""
 from datetime import date, timedelta
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, ROUND_CEILING
+import json
+import re
 from html import escape
 from statistics import median
 from urllib.parse import urlsplit, parse_qs
 from pantry_recipe_library import recipe_specs, extra_ingredients, ingredient_groups
-from pantry_nutrition import render_reference_nutrition
+from pantry_nutrition import render_reference_nutrition, NUTRIENTS
 from pantry_product_nutrition import render_product_nutrition, render_recipe_nutrition_totals, recipe_nutrition_totals
 
 # Hand-reviewed, simple recipes using the existing categories. No invented
@@ -119,6 +121,83 @@ RECIPE_STYLES = {
 }
 
 
+def scale_extra_quantity(quantity, servings):
+    """Scale explicit quantities only; never invent a weight for vague amounts."""
+    match = re.fullmatch(r"(\d+(?:\.\d+)?|1/2)(g|ml|個|本|玉|枚|パック|食|袋)", quantity)
+    if match:
+        raw, unit = match.groups()
+        value = (Decimal("0.5") if raw == "1/2" else Decimal(raw)) * servings
+        return f"{value.normalize():f}{unit}"
+    match = re.fullmatch(r"(小さじ|大さじ)(\d+(?:\.\d+)?)", quantity)
+    if match:
+        unit, value = match.groups()
+        return f"{unit}{(Decimal(value) * servings).normalize():f}"
+    return quantity if servings == 1 else f"{quantity}（人数に合わせて調整）"
+
+
+def serving_estimate(plan, servings):
+    """Keep selected offers fixed; estimate new package counts, not a new ranking."""
+    if type(servings) is not int or not 1 <= servings <= 6:
+        raise ValueError("servings must be 1–6")
+    rows, packages = [], {}
+    complete = bool(plan["complete"]) and len(plan["ingredients"]) == len(plan["chosen"])
+    for spec, offer in zip(plan["ingredients"], plan["chosen"]):
+        _, label, key, amount, unit = spec
+        required = Decimal(amount) * servings
+        row = [label, f"{required.normalize():f}{unit}", "掲載商品の価格未確認"]
+        if offer:
+            item = offer["item"]
+            total = positive((item.get("quantity") or {}).get(key))
+            price = positive(offer["price"])
+            if total and price:
+                ident = str(item["id"])
+                if ident not in packages:
+                    packages[ident] = [key, total, price, required]
+                elif packages[ident][:3] == [key, total, price]:
+                    packages[ident][3] += required
+                else:
+                    complete = False
+                row[2] = f"使用分 {money(price * required / total)}"
+            else:
+                complete = False
+        else:
+            complete = False
+        rows.append(row)
+    rows.extend([label, scale_extra_quantity(quantity, servings), "別途用意・価格未確認"] for label, quantity, _ in plan["extras"])
+    used = purchase = None
+    if complete:
+        used = money(sum((price * required / total for _, total, price, required in packages.values()), Decimal(0)))
+        purchase = money(sum((price * (required / total).to_integral_value(rounding=ROUND_CEILING) for _, total, price, required in packages.values()), Decimal(0)))
+        shown = set()
+        for row, offer in zip(rows, plan["chosen"]):
+            ident = str(offer["item"]["id"])
+            if ident not in shown:
+                _, total, _, required = packages[ident]
+                sets = (required / total).to_integral_value(rounding=ROUND_CEILING)
+                row[2] += f"／必要 {sets:f}セット"
+                shown.add(ident)
+    totals = recipe_nutrition_totals(plan)
+    nutrients = []
+    if totals:
+        for field, label, unit, places in NUTRIENTS:
+            value = totals[field]
+            nutrients.append([label, "未確認" if value is None else f"{(value * servings).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)} {unit}"])
+    return {"rows": rows, "used": used, "purchase": purchase, "nutrients": nutrients}
+
+
+def render_serving_calculator(plan):
+    payload = escape(json.dumps([serving_estimate(plan, n) for n in range(1, 7)], ensure_ascii=False, separators=(",", ":")), quote=True)
+    options = "".join(f'<option value="{n}">{n}人前</option>' for n in range(1, 7))
+    return (f'<details class="recipe-servings" data-recipe-servings="{payload}" hidden>'
+            '<summary>人数に合わせて材料・費用を計算</summary>'
+            f'<label>何人前作る？<select data-serving-count>{options}</select></label>'
+            '<p class="recipe-serving-note">下記は選択人数分。元のレシピ・栄養検索は1人前です。'
+            '調理時間・加熱方法は単純に倍にせず、器具や商品表示に合わせて調整してください。</p>'
+            '<div data-serving-output aria-live="polite"></div>'
+            '<p class="recipe-serving-note">掲載食材の購入額は同じ商品を必要セット数だけ購入する場合の参考値。'
+            '手持ち在庫・追加食材の価格・配送先別送料は含みません。栄養合計は登録材料の参考値です。</p></details>')
+
+
 def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_items=3):
     plans = select_recipes(results, updated.date())
     cards = []
@@ -184,7 +263,7 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
                      f'<p class="recipe-family">{family}</p><h3>{escape(p["title"])}</h3>'
                      f'<div class="recipe-meta"><span>{p["duration"]}</span><span>1人前</span></div></div>'
                      f'<button type="button" class="recipe-save" data-recipe-save="{p["slug"]}" aria-pressed="false" hidden>＋ 届いたら作る</button>'
-                     f'{cost}{nutrition}{render_recipe_nutrition_totals(p)}{render_reference_nutrition(p["ingredients"], p["extras"])}<details class="recipe-ingredients-panel"{featured}>'
+                     f'{cost}{render_serving_calculator(p)}{nutrition}{render_recipe_nutrition_totals(p)}{render_reference_nutrition(p["ingredients"], p["extras"])}<details class="recipe-ingredients-panel"{featured}>'
                      f'<summary>材料と購入先 <span>{ingredient_count}項目</span></summary>'
                      f'<div class="recipe-ingredients">{"".join(rows)}</div></details>'
                      f'<details class="recipe-method"><summary>作り方を見る</summary><p>{p["steps"]}</p><small>{p["note"]}</small></details></article>')
