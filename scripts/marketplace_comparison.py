@@ -73,6 +73,20 @@ ADDITIONAL_PAIR_SPECS = {
          "1食", "per_serving", "rakuten24:11284050", "soukai_4562403554567"),
         "https://item.rakuten.co.jp/rakuten24/4562403554567/",
     ),
+    # Exact retail destinations reviewed against JAN and 12L case quantities.
+    # Suntory shares this JAN across water sources; the display discloses this.
+    "suntory-natural-water-2l-6": (
+        "mineral-water",
+        ("サントリー 天然水 2L×6本（採水地指定なし）", "6本・12Lセット", 12,
+         "1L", "per_liter", "rakutensokuhaimart:10020882", "shimiz_882953"),
+        "https://item.rakuten.co.jp/rakutensokuhaimart/4901777062702/",
+    ),
+    "iris-natural-water-label-free-500ml-24": (
+        "mineral-water",
+        ("アイリス 富士山の天然水 ラベルレス 500ml×24本", "24本・12Lセット", 12,
+         "1L", "per_liter", "rakutensokuhaimart:10018617", "sundrugec_4562403563002"),
+        "https://item.rakuten.co.jp/rakutensokuhaimart/4562403563002/",
+    ),
 }
 # These are alternate reviewed offers for the same physical case, not new
 # product groups. Both are evaluated using the original single JAN response.
@@ -92,8 +106,18 @@ ADDITIONAL_COLLECTION_SPECS = {
         r"玄米|もち麦|雑穀|大盛り|小盛り|糖質オフ|選べる|選択|アソート|詰め合わせ|訳あり|賞味期限間近|定期|初回|予約|会員限定|配送不可",
         (180, 4320, None, None, 24),
     ),
+    "suntory-natural-water-2l-6": (
+        "4901777062702", r"サントリー|suntory", r"天然水", r"天然水",
+        r"南アルプス|北アルプス|奥大山|阿蘇|ラベルレス|炭酸|フレーバー|選べる|選択|アソート|詰め合わせ|訳あり|定期|初回|予約|会員限定|配送不可",
+        (None, None, 2000, 12000, 6),
+    ),
+    "iris-natural-water-label-free-500ml-24": (
+        "4562403563002", r"アイリス|iris", r"富士山の天然水", r"ラベルレス",
+        r"炭酸|フレーバー|選べる|選択|アソート|詰め合わせ|訳あり|定期|初回|予約|会員限定|配送不可",
+        (None, None, 500, 12000, 24),
+    ),
 }
-ADDITIONAL_QUERY_LIMIT = 2
+ADDITIONAL_QUERY_LIMIT = 4
 
 
 def collect_additional_pair(listing_key, rows, checked_at, app_id="", affiliate_id="", *, approved=False, request=fetch, now=None):
@@ -104,6 +128,7 @@ def collect_additional_pair(listing_key, rows, checked_at, app_id="", affiliate_
         from yahoo_pack_rice_probe import normalize, discovery_signature
         from build_site import parse_quantity
         from product_quality import category_rejection, quantity_conflict
+        from new_food import RULES, rejection as new_rejection
         category, spec, rtarget = ADDITIONAL_PAIR_SPECS[listing_key]
         jan, brand, variant, label, excluded, quantity = ADDITIONAL_COLLECTION_SPECS[listing_key]
         prefix, sid, pid = affiliate_config(affiliate_id)
@@ -133,7 +158,8 @@ def collect_additional_pair(listing_key, rows, checked_at, app_id="", affiliate_
                 # exactly that redundant expression from the conflict check.
                 title = re.sub(r"(?<!\d)3\s*食(?:入り|入)?\s*[×x*]\s*8\s*セット", "", title, count=1)
                 q = parse_quantity(title, category)
-            return (not category_rejection(category, title) and q
+            rejected = new_rejection(category, title) if category in RULES else category_rejection(category, title)
+            return (not rejected and q
                     and discovery_signature(q) == quantity
                     and not quantity_conflict(title, category, q))
         candidates = []
@@ -350,6 +376,9 @@ def render_pair(pair, now=None):
     if pair.listing_key:
         regional_note = '<p class="fine">同一規格の商品掲載価格を比較します。配送先別の送料込み総額は未確定です。</p>'
         heading = "同じ商品を楽天・Yahoo!で商品価格比較（送料要確認）"
+        if pair.listing_key == "suntory-natural-water-2l-6":
+            heading = "同一ブランド・同一規格の商品価格比較（送料要確認）"
+            regional_note = '<p class="fine">同一JAN・容量・本数の比較です。採水地によって硬度等が異なり、届く採水地は確定していません。送料込み総額は未確定です。</p>'
     basis_note = "税込商品価格のみ。送料は未確定です。" if shipping_basis == "extra_or_unknown" else "税込掲載価格・送料無料フラグで比較。"
     return (f'<section class="section explain" id="{section_id}" data-marketplace-pair data-price-expiry="{esc(expiry)}">'
             f'<h2>{heading}</h2><p>{esc(product)}</p>'
