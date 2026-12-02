@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T19:18:22.770584+09:00",
+  "generated_at": "2026-12-02T20:07:16.045409+09:00",
   "site_id": "food_cost_jp",
   "inventory": {
     "pack-rice": {
@@ -82,18 +82,18 @@
         "fetch_errors": 0,
         "queries": 2,
         "fetched": 60,
-        "normalized": 29,
+        "normalized": 30,
         "exact_duplicates": 6,
         "practical_duplicates": 0,
-        "accepted_unique": 23,
+        "accepted_unique": 24,
         "included_available": 12,
-        "shipping_unknown_available": 11,
+        "shipping_unknown_available": 12,
         "displayed_included": 12,
-        "displayed_shipping_unknown": 11,
+        "displayed_shipping_unknown": 12,
         "reasons": {
           "wrong_product_type": 2,
           "ambiguous_quantity": 24,
-          "set_count_conflict": 2,
+          "set_count_conflict": 1,
           "limited_purchase": 3
         },
         "cleaned_examples": [
@@ -142,8 +142,8 @@
             "after": "新米 令和8年産 北海道産 ななつぼし 5kg ＜白米＞ 【北海道米 送料込み 米 お米 真空パック選択可】"
           },
           {
-            "before": "楽天ランキング受賞 お米 10kg 送料無料 家計応援まんぷく米 5kg×2袋 安い 米 10キロ コメ 白米",
-            "after": "お米 10kg 家計応援まんぷく米 5kg×2袋 安い 米 10キロ コメ 白米"
+            "before": "【令和8年産 新米】福岡県産ヒノヒカリ 10kg（5kg×2袋） 送料無料【沖縄・北海道は別途送料プラス500円】",
+            "after": "【令和8年産 新米】福岡県産ヒノヒカリ 10kg（5kg×2袋） 【沖縄・北海道は別途送料プラス500円】"
           }
         ],
         "rejection_samples": {
@@ -157,7 +157,6 @@
             "「楽天モバイル利用者限定！最大3,000円OFFクーポン配布中！」「2026年 楽天年間ランキング1位」 令和8年産 70％以上使用 国産 ブレンド米 極味精米 5kg 10kg 20kg (こめ お米 米 白米 全国 送料無料 （北海道 沖縄 離島含む) 安い 生活応援米 10キロ 5キロ ) 山川食糧"
           ],
           "set_count_conflict": [
-            "【1kgあたり291円から！】新米8年産入り 生活応援米 送料無料",
             "【1kgあたり291円から！】新米8年産入り 生活応援米 送料無料"
           ],
           "limited_purchase": [
@@ -168,7 +167,7 @@
         }
       },
       "included_count": 12,
-      "shipping_unknown_count": 11,
+      "shipping_unknown_count": 12,
       "history_ready_count": 12,
       "history_ready_rate": 1.0
     },
@@ -233,16 +232,16 @@
             "after": "炭酸水 500ml 24本 選べるラベルレス 強炭酸水 アイリスオーヤマ 無糖 プレーン レモン フレーバー 天然水 ソーダ カロリーゼロ 割り材 まとめ買い 炭酸飲料 クリスタルスパーク CRYSTALSPARK 富士山の強炭酸水 * 【代引き不可】"
           },
           {
-            "before": "《1本当たり59.2円～！》炭酸水 500ml 48本 (24本入×2ケース) 選べるラベルレス 強炭酸水 アイリスオーヤマ 無糖 プレーン レモン フレーバー 天然水 ソーダ カロリーゼロ 割り材 まとめ買い クリスタルスパーク CRYSTALSPARK 富士山の強炭酸水 *",
-            "after": "炭酸水 500ml 48本 (24本入×2ケース) 選べるラベルレス 強炭酸水 アイリスオーヤマ 無糖 プレーン レモン フレーバー 天然水 ソーダ カロリーゼロ 割り材 まとめ買い クリスタルスパーク CRYSTALSPARK 富士山の強炭酸水 *"
-          },
-          {
             "before": "ゲロルシュタイナー 500ml 48本 送料無料 天然炭酸水 GEROLSTEINER『送料無料（一部地域除く）』",
             "after": "ゲロルシュタイナー 500ml 48本 天然炭酸水 GEROLSTEINER『送料無料（一部地域除く）』"
           },
           {
             "before": "【特売】炭酸水 サンガリア 伊賀の天然水 強炭酸水 500ml×24本×2ケース (48本) 飲料【送料無料※一部地域は除く】 ペットボトル まとめ買い 割り材 ケース",
             "after": "炭酸水 サンガリア 伊賀の天然水 強炭酸水 500ml×24本×2ケース (48本) 飲料【送料無料※一部地域は除く】 ペットボトル まとめ買い 割り材 ケース"
+          },
+          {
+            "before": "《1本当たり59.2円～！》炭酸水 500ml 48本 (24本入×2ケース) 選べるラベルレス 強炭酸水 アイリスオーヤマ 無糖 プレーン レモン フレーバー 天然水 ソーダ カロリーゼロ 割り材 まとめ買い クリスタルスパーク CRYSTALSPARK 富士山の強炭酸水 *",
+            "after": "炭酸水 500ml 48本 (24本入×2ケース) 選べるラベルレス 強炭酸水 アイリスオーヤマ 無糖 プレーン レモン フレーバー 天然水 ソーダ カロリーゼロ 割り材 まとめ買い クリスタルスパーク CRYSTALSPARK 富士山の強炭酸水 *"
           }
         ],
         "rejection_samples": {
@@ -383,9 +382,9 @@
         "displayed_included": 9,
         "displayed_shipping_unknown": 5,
         "reasons": {
-          "ambiguous_quantity": 45,
+          "ambiguous_quantity": 44,
           "wrong_product_type": 16,
-          "restricted_or_selectable_product": 6,
+          "restricted_or_selectable_product": 7,
           "limited_purchase": 4,
           "missing_category_evidence": 1
         },
@@ -450,17 +449,17 @@
         "fetch_errors": 0,
         "queries": 3,
         "fetched": 90,
-        "normalized": 57,
+        "normalized": 58,
         "exact_duplicates": 1,
         "practical_duplicates": 0,
-        "accepted_unique": 56,
+        "accepted_unique": 57,
         "included_available": 16,
-        "shipping_unknown_available": 40,
+        "shipping_unknown_available": 41,
         "displayed_included": 16,
         "displayed_shipping_unknown": 20,
         "reasons": {
           "wrong_product_type": 15,
-          "ambiguous_quantity": 11,
+          "ambiguous_quantity": 10,
           "restricted_or_selectable_product": 3,
           "missing_category_evidence": 4
         },
@@ -494,12 +493,12 @@
             "after": "ラ・モリサーナ 有機スパゲッティ1.7mm(No.15) 500g × 6袋 [モンテ物産] 【 まとめ買い 】"
           },
           {
-            "before": "【送料一律540円】オーサワの有機スパゲッティ　500g×6袋",
-            "after": "【送料一律540円】オーサワの有機スパゲッティ 500g×6袋"
-          },
-          {
             "before": "【 スーパーSALE エントリーでP10倍 】明治屋 ガロファロ ヴェルミチェッリ 500g × 6袋 スパゲッティ 2.2mm 【 まとめ買い 】",
             "after": "明治屋 ガロファロ ヴェルミチェッリ 500g × 6袋 スパゲッティ 2.2mm 【 まとめ買い 】"
+          },
+          {
+            "before": "【送料一律540円】オーサワの有機スパゲッティ　500g×6袋",
+            "after": "【送料一律540円】オーサワの有機スパゲッティ 500g×6袋"
           },
           {
             "before": "昭和産業 (SHOWA) スパゲッティ1.6mm 1kg×15袋入｜ 送料無料 パスタ スパゲティ スパゲッティ 乾麺 麺",
@@ -562,17 +561,17 @@
           "wrong_product_type": 21,
           "ambiguous_quantity": 26,
           "restricted_or_selectable_product": 9,
-          "missing_category_evidence": 2,
-          "limited_purchase": 2
+          "limited_purchase": 2,
+          "missing_category_evidence": 2
         },
         "cleaned_examples": [
           {
-            "before": "ケロッグ グラノーラ フルーツ グラノラ 脂質70％オフ 1kg 訳あり 賞味期限2026年12月31日 アウトレット コストコ 通販 送料無料",
-            "after": "ケロッグ グラノーラ フルーツ グラノラ 脂質70％オフ 1kg 訳あり 賞味期限2026年12月31日 アウトレット コストコ 通販"
-          },
-          {
             "before": "フルーツグラノラ グラノーラ 脂質70％オフ ケロッグ 1kg×2袋 訳あり 賞味期限2026年12月31日 アウトレットコストコ 通販 送料無料 関連商品 フルグラ フルーツグラノーラ",
             "after": "フルーツグラノラ グラノーラ 脂質70％オフ ケロッグ 1kg×2袋 訳あり 賞味期限2026年12月31日 アウトレットコストコ 通販 関連商品 フルグラ フルーツグラノーラ"
+          },
+          {
+            "before": "ケロッグ グラノーラ フルーツ グラノラ 脂質70％オフ 1kg 訳あり 賞味期限2026年12月31日 アウトレット コストコ 通販 送料無料",
+            "after": "ケロッグ グラノーラ フルーツ グラノラ 脂質70％オフ 1kg 訳あり 賞味期限2026年12月31日 アウトレット コストコ 通販"
           },
           {
             "before": "【COSTCO】コストコ【Natures Path Foods】 ラブクランチ　オーガニックグラノーラ（ダークチョコレート&レッドベリー ） 750g【送料無料】",
@@ -631,13 +630,13 @@
             "【ふるさと納税】≪個数が選べる≫ 創業明治二十年 こうじやの甘糀グラノーラ 1個/2個/3個 【森田麹・味噌店】 無添加 グルテンフリー ドライフルーツ 手作り こうじ 糀 麹 セット ビーガン ヴィーガン ヘルシー 健康 お取り寄せ 青森県 南部町 F21U-526var",
             "【1種類を選べる】カルビー フルグラ／マイグラ(6袋)"
           ],
-          "missing_category_evidence": [
-            "カントリーF フルーツナッツミューズリー 750g",
-            "カントリーF フルーツミューズリー 750g"
-          ],
           "limited_purchase": [
             "【ふるさと納税】＜定期便3回＞無添加 フルーツグラノーラ 250g×3袋 750g（計2.25kg）自家製 フルーツグラノーラ ／ 着色料不使用 オーガニック 果物 ヨーグルト 牛乳 シリアル 朝食 国産 ドライフルーツ ミックス クランベリー レーズン ナッツ きび砂糖 小分け グラノラ",
             "【ふるさと納税】＜定期便6回＞ 無添加 フルーツグラノーラ 250g×3袋 750g（計4.5kg）自家製 フルーツグラノーラ ／ 着色料不使用 オーガニック 果物 ヨーグルト 牛乳 シリアル 朝食 国産 ドライフルーツ ミックス クランベリー レーズン ナッツ きび砂糖 小分け グラノラ"
+          ],
+          "missing_category_evidence": [
+            "カントリーF フルーツナッツミューズリー 750g",
+            "カントリーF フルーツミューズリー 750g"
           ]
         }
       },
@@ -654,18 +653,18 @@
         "fetch_errors": 0,
         "queries": 5,
         "fetched": 150,
-        "normalized": 53,
-        "exact_duplicates": 3,
+        "normalized": 51,
+        "exact_duplicates": 4,
         "practical_duplicates": 0,
-        "accepted_unique": 50,
+        "accepted_unique": 47,
         "included_available": 13,
-        "shipping_unknown_available": 37,
+        "shipping_unknown_available": 34,
         "displayed_included": 13,
         "displayed_shipping_unknown": 20,
         "reasons": {
-          "restricted_or_selectable_product": 47,
+          "restricted_or_selectable_product": 48,
           "ambiguous_quantity": 27,
-          "wrong_product_type": 14,
+          "wrong_product_type": 15,
           "limited_purchase": 3,
           "missing_category_evidence": 6
         },
@@ -683,6 +682,10 @@
             "after": "ハチ食品 スパイシーカレー お徳用 中辛 (180g×10袋)×4個入｜ Hachi レトルトカレー 10P 中辛"
           },
           {
+            "before": "カゴメ 大豆ミートのキーマカレー 180g×30個入｜ 送料無料 カレー レトルト 野菜 レトルトカレー ヴィーガン",
+            "after": "カゴメ 大豆ミートのキーマカレー 180g×30個入｜ カレー レトルト 野菜 レトルトカレー ヴィーガン"
+          },
+          {
             "before": "ハウス食品 カレーマルシェ 甘口 180g×30個入｜ 送料無料 カレー レトルト カレーマルシェ レトルトカレー",
             "after": "ハウス食品 カレーマルシェ 甘口 180g×30個入｜ カレー レトルト カレーマルシェ レトルトカレー"
           },
@@ -693,10 +696,6 @@
           {
             "before": "神戸アールティー チキンココナッツカレー 180g×10箱 ≪パッケージ版≫ 送料無料 Chicken Coconut Curry レトルトカレー マイルド 鶏肉 長期保存 常温保存 ギフト まとめ買い セット商品",
             "after": "神戸アールティー チキンココナッツカレー 180g×10箱 ≪パッケージ版≫ Chicken Coconut Curry レトルトカレー マイルド 鶏肉 長期保存 常温保存 ギフト まとめ買い セット商品"
-          },
-          {
-            "before": "カゴメ 大豆ミートのキーマカレー 180g×30個入｜ 送料無料 カレー レトルト 野菜 レトルトカレー ヴィーガン",
-            "after": "カゴメ 大豆ミートのキーマカレー 180g×30個入｜ カレー レトルト 野菜 レトルトカレー ヴィーガン"
           },
           {
             "before": "淡路島たまねぎと淡路牛のカレー200g×3個（中辛）＃淡路カレ－3食＃ たまねぎ カレー レトルトカレー 淡路島 玉ねぎ 送料無料 淡路牛 玉葱 今井ファーム セット 通販 ギフト プレゼント 自宅用 家庭用 お取り寄せ",
@@ -722,8 +721,8 @@
         "rejection_samples": {
           "restricted_or_selectable_product": [
             "【ふるさと納税】 カレー アサリカレー 10袋 180g×10 冷凍 無水カレー スパイス 11種類 豊富 和だし 香辛料 レトルトカレー 簡単 旨味 鰹 昆布 椎茸 出汁 薬膳 スパイスカレー 化学調味料不使用 175DENOカレー 北海道 札幌市",
-            "【ふるさと納税】 カレー 肉 グルテンフリー バターチキンカレー 180g×10袋 肉 牛 グルテンフリーカレー カレー ご当地カレー ビーフカレー 簡易包装 レトルトカレー 便利 奈良おおの農園 奈良県 奈良市 なら",
-            "【ふるさと納税】松屋 オリジナルカレーの具 180g 10袋 カレー レトルトカレー 辛口 スパイス カレギュウ レトルト 冷凍 時短 簡単 便利 手抜き レンチン おかず 保存食 備蓄 夜食 まとめ買い お取り寄せ グルメ 埼玉県 嵐山町"
+            "【ふるさと納税】松屋 オリジナルカレーの具 180g 10袋 カレー レトルトカレー 辛口 スパイス カレギュウ レトルト 冷凍 時短 簡単 便利 手抜き レンチン おかず 保存食 備蓄 夜食 まとめ買い お取り寄せ グルメ 埼玉県 嵐山町",
+            "【ふるさと納税】 カレー 肉 グルテンフリー バターチキンカレー 180g×10袋 肉 牛 グルテンフリーカレー カレー ご当地カレー ビーフカレー 簡易包装 レトルトカレー 便利 奈良おおの農園 奈良県 奈良市 なら"
           ],
           "ambiguous_quantity": [
             "てまごこちカレー 甘口(180g×1・2・5・10袋)【一部送料無料】宮崎県産 九州 国産 レトルトカレー レストラン フレンチカレー 野菜 ベジカレー チキンカレー 鶏肉 こども 子供カレー オムカレー 美味しい シェフ監修 取り寄せ プレゼント ギフト 入学 卒業祝い ホワイトデー",
@@ -731,9 +730,9 @@
             "江崎グリコ ビーフカレーLEE 辛さ×20倍 180g×10個入×(2ケース)｜ 送料無料 リー レトルトカレー スパイス"
           ],
           "wrong_product_type": [
-            "中村屋 純欧風ビーフカリー コク深いデミの芳醇リッチ 180g×5箱入｜ 送料無料 中辛 カレールー レトルトカレー",
             "大塚食品 ボンカレーゴールド 辛口 180g×30個入｜ 送料無料 カレー ルー レトルトカレー カレールウ 辛口",
-            "新宿中村屋 インドカリー 濃厚ビーフ 180g×5箱入｜ 送料無料 カレールー レトルトカレー インドカレー"
+            "中村屋 純欧風ビーフカリー コク深いデミの芳醇リッチ 180g×5箱入｜ 送料無料 中辛 カレールー レトルトカレー",
+            "大塚食品 ボンカレーゴールド 辛口 180g×30個入｜ 送料無料 カレー ルー レトルトカレー カレールウ 辛口"
           ],
           "limited_purchase": [
             "【ふるさと納税】 カレー レトルト レンジ グリコ 辛口 LEE リー 10食セット 選べる辛さ 3種類 10倍 20倍 30倍 ｜ 定期便 3ヶ月 6ヶ月 12ヶ月 ｜ glico 保存食 レトルト食品 時短 湯煎 備蓄 簡単調理 常温 レトルトカレー 激辛 スパイスカレー ビーフカレー 生活応援",
@@ -770,9 +769,9 @@
         "displayed_shipping_unknown": 20,
         "reasons": {
           "wrong_product_type": 31,
-          "set_count_conflict": 55,
+          "set_count_conflict": 56,
           "ambiguous_quantity": 38,
-          "restricted_or_selectable_product": 38,
+          "restricted_or_selectable_product": 37,
           "missing_category_evidence": 9
         },
         "cleaned_examples": [
@@ -785,16 +784,16 @@
             "after": "サッポロ一番 みそラーメン 5食×6袋入 30食"
           },
           {
+            "before": "【期間限定特売】サンヨー食品 サッポロ一番 みそラーメン 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん",
+            "after": "サンヨー食品 サッポロ一番 みそラーメン 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん"
+          },
+          {
             "before": "サッポロ一番　しょうゆ味　5食×6袋入　30食入",
             "after": "サッポロ一番 しょうゆ味 5食×6袋入 30食入"
           },
           {
             "before": "サッポロ一番　塩らーめん　5食×6袋入　30食",
             "after": "サッポロ一番 塩らーめん 5食×6袋入 30食"
-          },
-          {
-            "before": "【期間限定特売】サンヨー食品 サッポロ一番 みそラーメン 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん",
-            "after": "サンヨー食品 サッポロ一番 みそラーメン 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん"
           },
           {
             "before": "東洋水産　マルちゃん正麺　塩味5食×6袋入　30食",
@@ -842,8 +841,8 @@
             "サンヨー食品 サッポロ一番 塩らーめん 1箱5食入×6袋"
           ],
           "restricted_or_selectable_product": [
-            "【選べるセット】【サンヨー食品】サッポロ一番 袋麺5食パック＜4種から選べる 6袋セット(30食分)＞ (しょうゆ/しお/みそ/塩とんこつ)",
             "日清 サッポロ一番 マルちゃん 袋めん 5食パック 組み合わせ選べる6袋 (計30食) インスタントラーメン",
+            "【選べるセット】【サンヨー食品】サッポロ一番 袋麺5食パック＜4種から選べる 6袋セット(30食分)＞ (しょうゆ/しお/みそ/塩とんこつ)",
             "【選べるセット】【サンヨー食品】サッポロ一番 袋麺5食パック＜4種から選べる 6袋セット(30食分)＞ (しょうゆ/しお/みそ/塩とんこつ)"
           ],
           "missing_category_evidence": [
@@ -866,18 +865,18 @@
         "fetch_errors": 0,
         "queries": 3,
         "fetched": 90,
-        "normalized": 28,
+        "normalized": 26,
         "exact_duplicates": 0,
         "practical_duplicates": 0,
-        "accepted_unique": 28,
-        "included_available": 6,
-        "shipping_unknown_available": 22,
-        "displayed_included": 6,
+        "accepted_unique": 26,
+        "included_available": 5,
+        "shipping_unknown_available": 21,
+        "displayed_included": 5,
         "displayed_shipping_unknown": 20,
         "reasons": {
           "missing_category_evidence": 7,
           "wrong_product_type": 26,
-          "ambiguous_quantity": 18,
+          "ambiguous_quantity": 20,
           "restricted_or_selectable_product": 11
         },
         "cleaned_examples": [
@@ -949,15 +948,15 @@
           ]
         }
       },
-      "included_count": 6,
+      "included_count": 5,
       "shipping_unknown_count": 20,
-      "history_ready_count": 6,
+      "history_ready_count": 5,
       "history_ready_rate": 1.0
     }
   },
   "price_history": {
-    "ready_count": 131,
-    "included_count": 131,
+    "ready_count": 130,
+    "included_count": 130,
     "ready_rate": 1.0,
     "deal_count": 5
   },
