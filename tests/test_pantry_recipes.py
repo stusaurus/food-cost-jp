@@ -318,3 +318,26 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn('class="recipe-reference recipe-product-nutrition"', shelf)
         self.assertIn("259 kcal", shelf)
         self.assertNotIn("料理全体の合計 259", shelf)
+
+    def test_200g_pack_rice_label_is_not_reused_for_180g(self):
+        from pantry_product_nutrition import RECORDS, product_nutrition, render_product_nutrition
+        from copy import deepcopy
+        spec = ("pack-rice", "パックご飯", "count", 1, "食")
+        for ident in ("kurashikenkou:10219255", "rack-kan:10117025"):
+            with self.subTest(ident=ident):
+                record = RECORDS[ident]
+                item = self.offer("pack-rice", 1, 10000, "count", 80)
+                item.update(id=ident, shop=record["shop"], raw_name=record["raw_name"], name=record["raw_name"])
+                item["quantity"].update(unit_weight_g=200, total_weight_g=16000)
+                item["url"] = "https://hb.afl.rakuten.co.jp/hgc/test/?" + urlencode({"pc":"https://item.rakuten.co.jp"+record["path"]})
+                label = product_nutrition(item, spec)
+                self.assertEqual(label["values"]["energy"], Decimal("288"))
+                self.assertEqual(label["values"]["carbohydrate"], Decimal("65.4"))
+                self.assertIsNone(label["values"]["fiber"])
+                self.assertIn("1食200g", render_product_nutrition(item, spec))
+                self.assertIn("288 kcal", render_product_nutrition(item, spec))
+                self.assertNotIn("259 kcal", render_product_nutrition(item, spec))
+                changed = deepcopy(item)
+                changed["quantity"].update(unit_weight_g=180, total_weight_g=14400)
+                self.assertIsNone(product_nutrition(changed, spec))
+                self.assertIsNone(product_nutrition(dict(item, id="irisplaza-r:10000903"), spec))

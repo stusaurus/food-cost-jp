@@ -22,6 +22,32 @@ RECORDS = {
         "values": {"energy": "259", "protein": "4.1", "fat": "0.8",
                    "carbohydrate": "58.9", "fiber": None, "salt": "0"},
     },
+    "kurashikenkou:10219255": {
+        "category": "pack-rice",
+        "shop": "暮らし健康ネット館",
+        "raw_name": "米 パックご飯 200g ×80食 大容量 ご飯パック パックごはん レトルトご飯 パック米 パック 備蓄 米 ご飯 お米 白米 防災 保存食 仕送り 常温保存可 低温製法米のおいしいごはん アイリスオーヤマ アイリスフーズ こめ",
+        "path": "/kurashikenkou/1918346/",
+        "name": "低温製法米のおいしいごはん 200g",
+        "unit_weight_g": 200,
+        "count": 80,
+        "source": "https://www.irisplaza.co.jp/index.php?KB=SHOSAI&SID=1918346&target=shohin",
+        "checked": "2026-12-02",
+        "values": {"energy": "288", "protein": "4.6", "fat": "0.8",
+                   "carbohydrate": "65.4", "fiber": None, "salt": "0"},
+    },
+    "rack-kan:10117025": {
+        "category": "pack-rice",
+        "shop": "収納・家具・寝具の収納宅配館",
+        "raw_name": "パックご飯 200g ×80食 大容量 ご飯パック パックごはん レトルトご飯 パック米 パックライス パック ご飯 米 お米 白米 備蓄 非常食 防災 保存食 仕送り 常温保存可 低温製法米のおいしいごはん アイリスオーヤマ",
+        "path": "/rack-kan/1918346/",
+        "name": "低温製法米のおいしいごはん 200g",
+        "unit_weight_g": 200,
+        "count": 80,
+        "source": "https://www.irisplaza.co.jp/index.php?KB=SHOSAI&SID=1918346&target=shohin",
+        "checked": "2026-12-02",
+        "values": {"energy": "288", "protein": "4.6", "fat": "0.8",
+                   "carbohydrate": "65.4", "fiber": None, "salt": "0"},
+    },
 }
 
 def number(value):
@@ -83,4 +109,4 @@ def render_product_nutrition(item, spec):
             f'<p>{escape(row["name"])}・メーカー公表値。料理全体の栄養量ではありません。</p>'
             f'<dl class="recipe-reference-values">{"".join(cells)}</dl>'
             f'<small><a href="{escape(row["source"], quote=True)}" rel="noopener">メーカー公式の商品情報</a>（確認日 {row["checked"]}）。'
-            '未掲載成分は未確認と表示。製品変更の可能性があるため現物の表示を優先してください。</small></details>')
+            'メーカーの分析に基づく推定値を含みます。未掲載成分は未確認と表示。製品変更の可能性があるため現物の表示を優先してください。</small></details>')
