@@ -372,3 +372,39 @@ assert expansion_price_preview([row],[dict(hit,name=hit['name'].replace('3袋','
         self.assertEqual(result["pairs"][0]["yahoo_sku"],"other_abc")
         self.assertEqual(automatic_jan_report(data,"test-client",config,request,limit=0)["api_calls"],0)
         self.assertEqual(automatic_jan_report(data,"test-client",config.replace("3790012","3790024"),request)["api_calls"],0)
+
+
+    def test_automatic_jan_rotation_preserves_unsearched_and_failed_history(self):
+        from yahoo_pack_rice_probe import automatic_jan_report, load_jan_history
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import json
+        config="https://ck.jp.ap.valuecommerce.com/servlet/referral?sid=3790012&pid=456&vc_url="
+        def row(jan,idx,name,ml):
+            return {"id":f"shop:{idx}","name":name,"price":1200,"shipping_status":"included",
+                    "postage_included":True,"quantity":{"unit_volume_ml":ml,"total_volume_ml":ml*6,"count":6},
+                    "url":"https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp/shop/"+jan+"/"})}
+        older="4967576631877"
+        new="4901777062702"
+        data={"categories":{"mineral-water":{"included":[row(older,1,"アイリス 富士山の天然水 ラベルレス 2L×6本",2000),
+                                                             row(new,2,"サントリー 天然水 2L×6本",2000)]}}}
+        calls=[]
+        def request(jan,*args,**kwargs):
+            calls.append(jan)
+            raise RuntimeError("API unavailable")
+        with TemporaryDirectory() as tmp:
+            path=Path(tmp)/"history.json"
+            history=load_jan_history(path)
+            self.assertIn(older,history)
+            self.assertNotIn(new,history)
+            result=automatic_jan_report(data,"test-client",config,request,limit=1,pause=lambda n:None,history=history)
+            self.assertEqual(calls,[new])
+            self.assertEqual(result["unqueried_jan_hints"],[older])
+            self.assertEqual(history[new]["status"],"UNAVAILABLE")
+            self.assertFalse(result["publish_allowed"])
+            path.write_text(json.dumps(history),encoding="utf-8")
+            loaded=load_jan_history(path)
+            self.assertIn(new,loaded)
+            automatic_jan_report(data,"test-client",config,request,limit=1,pause=lambda n:None,history=loaded)
+            self.assertEqual(calls,[new,older])
+            self.assertEqual(loaded[older]["status"],"UNAVAILABLE")

@@ -36,8 +36,29 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Restore prior read-only JAN exploration metadata
+        uses: actions/cache/restore@v4
+        with:
+          path: .jan-discovery/history.json
+          key: food-jan-history-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            food-jan-history-v1-
       - name: Read candidate counts and merchant SKU checks
         env:
           YAHOO_APP_ID: ${{ secrets.YAHOO_APP_ID }}
           YAHOO_AFFILIATE_ID: ${{ secrets.YAHOO_AFFILIATE_ID }}
         run: python analytics/yahoo_pack_rice_probe.py
+      - name: Save non-price exploration metadata
+        if: always() && hashFiles('.jan-discovery/history.json') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: .jan-discovery/history.json
+          key: food-jan-history-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Preserve exploration metadata for review
+        if: always() && hashFiles('.jan-discovery/history.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: food-jan-discovery-history
+          path: .jan-discovery/history.json
+          include-hidden-files: true
+          retention-days: 30
