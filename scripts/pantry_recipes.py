@@ -148,8 +148,9 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
             cost += f'<p class="recipe-purchase">掲載食材を各1セット購入する場合 {money(p["purchase"])}<br>配送先別送料・最終決済額は販売店で確認。{(" 追加食材の費用は別途必要です。" if p["extras"] else "")}</p>'
         else:
             cost = '<p class="recipe-purchase">一部の価格が未確認のため、合計は表示しません。</p>'
-        cards.append(f'<article class="recipe-card" data-recipe="{p["slug"]}" data-recipe-deals="{p["deals"]}">'
+        cards.append(f'<article class="recipe-card" id="recipe-{p["slug"]}" data-recipe="{p["slug"]}" data-recipe-deals="{p["deals"]}">'
                      f'<div class="recipe-card-head"><span>{p["tag"]}</span><h3>{p["title"]}</h3><p>{p["duration"]} · 1人前</p></div>'
+                     f'<button type="button" class="recipe-save" data-recipe-save="{p["slug"]}" aria-pressed="false" hidden>＋ 届いたら作る</button>'
                      f'{cost}{nutrition}<div class="recipe-ingredients">{"".join(rows)}</div>'
                      f'<details class="recipe-method"><summary>作り方を見る</summary><p>{p["steps"]}</p><small>{p["note"]}</small></details></article>')
     any_deals = any(p["deals"] for p in plans)
@@ -157,10 +158,30 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
                else "現在、この食卓の候補に値下がりを確認できた食材はありません。ストック活用のヒントとしてご覧ください。")
     return (f'<section class="section recipe-shelf" id="pantry-recipes"><div class="section-kicker">FROM THE PANTRY</div>'
             f'<h2>お得な食材から、食卓を考える。</h2><p class="sub">通販で備えて、届いたら楽しむ一品。{message}</p>'
+            f'<div class="recipe-save-tools"><a href="{prefix}saved/#saved-recipes">届いたら作るリストを見る →</a><p role="status" data-recipe-status></p></div>'
             f'<div class="recipe-grid">{"".join(cards[:3])}</div>'
             f'<details class="recipe-library"><summary>ほかの料理 {max(0,len(cards)-3)}種類を見る</summary><div class="recipe-grid">{"".join(cards[3:])}</div></details>'
             f'<p class="fine recipe-note">価格確認：{updated:%Y-%m-%d %H:%M} JST。値下がりは同じ商品・数量の過去30日以内3日以上の取得価格中央値比5%以上。'
             f'過去送料は比較していません。使用分は購入額を内容量で按分した参考費用で、購入総額とは異なります。'
             f'掲載内最安の使用分費用から10%以内で値下がり候補を優先します。追加食材の価格・栄養量は未計算です。'
             f'食材の組み合わせは<a href="https://www.maff.go.jp/j/syokuiku/kenzensyokuseikatsu/about_b_guide.html" rel="noopener">食事バランスガイド</a>を参考にしています。'
-            f'実際の配送日・送料・調理方法・アレルギー情報は販売店や商品表示で確認してください。</p></section>')
+            f'地域・注文時刻・在庫で到着日は変わります。当日・翌日の到着を保証するものではありません。実際の配送日・送料・調理方法・アレルギー情報は販売店や商品表示で確認してください。</p></section>')
+
+
+def render_saved_recipes():
+    """Stable recipe identity only; saved prices and delivery dates never persisted."""
+    rows = []
+    for slug, tag, title, duration, steps, ingredients, note in RECIPES + recipe_specs():
+        rows.append(f'<li data-saved-recipe="{slug}" hidden><div><b>{escape(title)}</b>'
+                    f'<small>{escape(duration)} · 1人前</small>'
+                    f'<a href="../#recipe-{slug}">材料・作り方・現在の掲載価格を見る →</a></div>'
+                    f'<button type="button" data-recipe-remove="{slug}">削除</button></li>')
+    return ('<section class="section recipe-shelf" id="saved-recipes">'
+            '<div class="section-kicker">MY PANTRY TABLE</div><h2>届いたら作るリスト</h2>'
+            '<p class="sub">気になった料理をここに保存。食品が届いたら、材料と作り方を確認できます。</p>'
+            '<p data-saved-recipe-empty>まだ料理は保存されていません。</p>'
+            '<p role="status" data-recipe-status></p>'
+            '<ul class="saved-recipe-list" data-saved-recipe-list>'+"".join(rows)+'</ul>'
+            '<p class="fine">このブラウザに料理IDだけを保存します。価格・在庫・配送予定は保存しません。</p>'
+            '<a href="../#pantry-recipes" class="finder-go">食卓を探す →</a>'
+            '<noscript>保存にはJavaScriptを有効にしてください。</noscript></section>')
