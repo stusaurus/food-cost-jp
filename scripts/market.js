@@ -364,4 +364,4 @@ if((saved.length||compared.length)&&typeof fetch==='function')fetch('https://stu
 })();
 
 // Hide expired cross-market quotes and purchase links without changing the existing ranking.
-(()=>{const section=document.getElementById('marketplace-comparison');if(!section)return;const expiry=Date.parse(section.dataset.priceExpiry);const refresh=()=>{if(!Number.isFinite(expiry)||Date.now()>=expiry){section.replaceChildren();section.hidden=true;}};refresh();if(!section.hidden) setTimeout(refresh,Math.max(0,Math.min(expiry-Date.now(),172800000)));})();
+(()=>{for(const section of document.querySelectorAll('[data-marketplace-pair],#marketplace-comparison')){const expiry=Date.parse(section.dataset.priceExpiry);const refresh=()=>{if(!Number.isFinite(expiry)||Date.now()>=expiry){section.replaceChildren();section.hidden=true;}};refresh();if(!section.hidden) setTimeout(refresh,Math.max(0,Math.min(expiry-Date.now(),172800000)));}})();
