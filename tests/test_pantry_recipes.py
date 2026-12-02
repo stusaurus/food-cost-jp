@@ -219,7 +219,7 @@ class PantryRecipeTests(unittest.TestCase):
                 row = reference_extra((label, amount, "主菜"))
                 self.assertEqual(row["number"], number)
                 self.assertEqual(row["values"]["protein"], Decimal(protein))
-        for label in ("鶏肉", "鶏もも肉", "合いびき肉", "豆腐", "卵", "ツナ缶", "さば味噌煮缶"):
+        for label in ("鶏肉", "鶏もも肉", "合いびき肉", "豆腐", "ツナ缶", "さば味噌煮缶"):
             self.assertIsNone(reference_extra((label, "80g", "主菜")))
         html = render_reference_nutrition([], [(label, amount, "主菜") for label, amount, _, _ in cases])
         self.assertIn("皮なしの若どりを仮定", html)
@@ -227,3 +227,23 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn("油抜き前の重量・成分", html)
         self.assertIn("料理全体の合計でもありません", html)
         self.assertIn("推定値", html)
+
+    def test_egg_milk_and_vegetable_reference_conversions(self):
+        from pantry_nutrition import reference_extra, render_reference_nutrition
+        egg = reference_extra(("卵", "1個", "主菜"))
+        self.assertEqual(egg["grams"], Decimal("50"))
+        self.assertEqual(egg["values"]["energy"], Decimal("71"))
+        self.assertEqual(egg["values"]["protein"], Decimal("6.1"))
+        milk = reference_extra(("牛乳", "150ml", "牛乳・乳製品"))
+        self.assertEqual(milk["grams"], Decimal("154.8"))
+        self.assertEqual(milk["values"]["energy"], Decimal("94.428"))
+        self.assertEqual(reference_extra(("無糖ヨーグルト","150g","牛乳・乳製品"))["values"]["protein"], Decimal("5.4"))
+        self.assertEqual(reference_extra(("にんじん","40g","副菜"))["values"]["fiber"], Decimal("1.12"))
+        self.assertEqual(reference_extra(("ほうれん草","80g","副菜"))["values"]["protein"], Decimal("1.76"))
+        for extra in (("卵","2個","主菜"),("牛乳","0ml","牛乳・乳製品"),("低脂肪乳","150ml","牛乳・乳製品"),("豆腐","100g","主菜"),("無糖ヨーグルト","1個","牛乳・乳製品")):
+            self.assertIsNone(reference_extra(extra))
+        html = render_reference_nutrition([], [("卵","1個","主菜"),("牛乳","150ml","牛乳・乳製品"),("豆腐","100g","主菜")])
+        self.assertIn("50gと仮定", html)
+        self.assertIn("100mL＝103.2g", html)
+        self.assertIn("未計算の材料：豆腐", html)
+        self.assertIn("材料2 / 3項目", html)

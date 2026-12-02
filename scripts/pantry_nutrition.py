@@ -32,14 +32,33 @@ REFERENCE = {
     ("extra", "豚ひき肉"): ("11163", "豚ひき肉・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11163_7", ("209","17.7","17.2","0.1","0","0.1")),
     ("extra", "さば水煮缶"): ("10164", "さば類・缶詰・水煮", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10164_7", ("174","20.9","10.7","0.2","0","0.9")),
     ("extra", "油揚げ"): ("04040", "油揚げ・油抜き前", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04040_6", ("377","23.4","34.4","0.4","1.3","0")),
+    ("extra", "卵"): ("12004", "鶏卵・全卵・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=12_12004_7&MODE=0", ("142","12.2","10.2","0.4","0","0.4")),
+    ("extra", "牛乳"): ("13003", "普通牛乳", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13003_6&MODE=0", ("61","3.3","3.8","4.8","0","0.1")),
+    ("extra", "無糖ヨーグルト"): ("13025", "ヨーグルト・全脂無糖", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13025_7", ("56","3.6","3.0","4.9","0","0.1")),
+    ("extra", "にんじん"): ("06212", "にんじん・根・皮つき・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06212_7", ("35","0.7","0.2","9.3","2.8","0.1")),
+    ("extra", "ほうれん草"): ("06267", "ほうれんそう・葉・通年平均・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06267_7", ("18","2.2","0.4","3.1","2.8","0")),
 }
 
 def reference_extra(extra):
-    """Only curated standard-food matches with explicit gram amounts."""
+    """Only curated matches with explicit grams or narrowly supported conversions."""
     label, amount, _ = extra
-    if not isinstance(amount, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?g", amount):
+    if not isinstance(amount, str):
         return None
-    return reference_portion(("extra", label, "total_weight_g", amount[:-1], "g"))
+    note = ""
+    if re.fullmatch(r"[0-9]+(?:\.[0-9]+)?g", amount):
+        grams = Decimal(amount[:-1])
+    elif label == "卵" and amount == "1個":
+        grams = Decimal(50)
+        note = "卵1個の可食部を50gと仮定した参考値。実際の大きさで変わります。"
+    elif label == "牛乳" and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?ml", amount):
+        grams = Decimal(amount[:-2]) * Decimal("1.032")
+        note = f"普通牛乳{amount}を{grams.normalize():f}gに換算（成分表備考：100mL＝103.2g）。"
+    else:
+        return None
+    row = reference_portion(("extra", label, "total_weight_g", grams, "g"))
+    if row and note:
+        row["conversion_note"] = note
+    return row
 
 def reference_portion(spec):
     category, label, key, amount, unit = spec
@@ -90,10 +109,12 @@ def render_reference_nutrition(specs, extras=()):
             "11163": "ひき肉の脂肪割合は商品により異なります。",
             "10164": "標準的な水煮缶の可食部。汁の扱い・商品で値が異なります。",
             "04040": "油抜き前の重量・成分を仮定します。",
+            "13025": "全脂無糖の標準品を仮定。低脂肪・無脂肪では値が異なります。",
+            "06212": "皮つきの生にんじんを仮定します。",
         }
-        note = assumptions.get(row["number"], "")
+        note = " ".join(filter(None, (assumptions.get(row["number"], ""), row.get("conversion_note", ""))))
         assumption_html = f'<p>{escape(note)}</p>' if note else ""
-        sections.append(f'<div class="recipe-reference-item"><p>{escape(row["name"])} {row["grams"]:f}g を使う場合</p>'
+        sections.append(f'<div class="recipe-reference-item"><p>{escape(row["name"])} {row["grams"].normalize():f}g を使う場合</p>'
                         f'{assumption_html}<dl class="recipe-reference-values">{"".join(cells)}</dl>'
                         f'<small><a href="{escape(row["url"], quote=True)}" rel="noopener">食品番号 {row["number"]}・成分表を確認</a></small></div>')
     return ('<details class="recipe-reference"><summary>一部の食材の栄養参考値</summary>'
