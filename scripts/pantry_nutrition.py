@@ -27,10 +27,15 @@ REFERENCE = {
     ("extra", "キャベツ"): ("06061", "キャベツ（結球葉・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06061_7&MODE=0", ("23","1.2","0.1","5.2","1.8","0")),
     ("extra", "小松菜"): ("06086", "小松菜（葉・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06086_7", ("13","1.5","0.2","2.4","1.9","0")),
     ("extra", "トマト"): ("06182", "赤色トマト（果実・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06182_7&MODE=0", ("20","0.7","0.1","4.7","1.0","0")),
+    ("extra", "鶏むね肉"): ("11220", "若どり・むね・皮なし・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_11220_7&MODE=0", ("105","23.3","1.9","0.1","0","0.1")),
+    ("extra", "鶏ひき肉"): ("11230", "鶏ひき肉・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11230_7", ("171","17.5","12.0","0","0","0.1")),
+    ("extra", "豚ひき肉"): ("11163", "豚ひき肉・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11163_7", ("209","17.7","17.2","0.1","0","0.1")),
+    ("extra", "さば水煮缶"): ("10164", "さば類・缶詰・水煮", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10164_7", ("174","20.9","10.7","0.2","0","0.9")),
+    ("extra", "油揚げ"): ("04040", "油揚げ・油抜き前", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04040_6", ("377","23.4","34.4","0.4","1.3","0")),
 }
 
 def reference_extra(extra):
-    """Only exact, unambiguous raw vegetable labels with explicit gram amounts."""
+    """Only curated standard-food matches with explicit gram amounts."""
     label, amount, _ = extra
     if not isinstance(amount, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?g", amount):
         return None
@@ -79,10 +84,19 @@ def render_reference_nutrition(specs, extras=()):
         for field, label, unit, places in NUTRIENTS:
             value = row["values"][field].quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
             cells.append(f'<div><dt>{label}</dt><dd>{value} {unit}</dd></div>')
+        assumptions = {
+            "11220": "皮なしの若どりを仮定。皮つきでは値が異なります。",
+            "11230": "ひき肉の脂肪割合は商品により異なります。",
+            "11163": "ひき肉の脂肪割合は商品により異なります。",
+            "10164": "標準的な水煮缶の可食部。汁の扱い・商品で値が異なります。",
+            "04040": "油抜き前の重量・成分を仮定します。",
+        }
+        note = assumptions.get(row["number"], "")
+        assumption_html = f'<p>{escape(note)}</p>' if note else ""
         sections.append(f'<div class="recipe-reference-item"><p>{escape(row["name"])} {row["grams"]:f}g を使う場合</p>'
-                        f'<dl class="recipe-reference-values">{"".join(cells)}</dl>'
+                        f'{assumption_html}<dl class="recipe-reference-values">{"".join(cells)}</dl>'
                         f'<small><a href="{escape(row["url"], quote=True)}" rel="noopener">食品番号 {row["number"]}・成分表を確認</a></small></div>')
     return ('<details class="recipe-reference"><summary>一部の食材の栄養参考値</summary>'
             '<p>標準食品の調理前の使用量から計算。購入商品固有の値でも、料理全体の合計でもありません。</p>'
             + coverage + excluded + "".join(sections) +
-            f'<small>出典：文部科学省 {VERSION}（確認日 {CHECKED}）。調理による変化や未計算の材料は含みません。食塩相当量0は成分表の丸め値です。</small></details>')
+            f'<small>出典：文部科学省 {VERSION}（確認日 {CHECKED}）。調理による変化や未計算の材料は含みません。食塩相当量0は成分表の丸め値です。成分表の括弧付き数値（推定値）も参考値として使用します。</small></details>')

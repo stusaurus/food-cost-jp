@@ -206,3 +206,24 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn("30 kcal", html)
         self.assertIn("347 kcal", html)
         self.assertNotIn("377 kcal", html)
+
+    def test_protein_food_reference_assumptions(self):
+        from pantry_nutrition import reference_extra, render_reference_nutrition
+        cases = [("鶏むね肉", "80g", "11220", "18.64"),
+                 ("鶏ひき肉", "90g", "11230", "15.75"),
+                 ("豚ひき肉", "60g", "11163", "10.62"),
+                 ("さば水煮缶", "80g", "10164", "16.72"),
+                 ("油揚げ", "30g", "04040", "7.02")]
+        for label, amount, number, protein in cases:
+            with self.subTest(label=label):
+                row = reference_extra((label, amount, "主菜"))
+                self.assertEqual(row["number"], number)
+                self.assertEqual(row["values"]["protein"], Decimal(protein))
+        for label in ("鶏肉", "鶏もも肉", "合いびき肉", "豆腐", "卵", "ツナ缶", "さば味噌煮缶"):
+            self.assertIsNone(reference_extra((label, "80g", "主菜")))
+        html = render_reference_nutrition([], [(label, amount, "主菜") for label, amount, _, _ in cases])
+        self.assertIn("皮なしの若どりを仮定", html)
+        self.assertIn("汁の扱い・商品で値が異なります", html)
+        self.assertIn("油抜き前の重量・成分", html)
+        self.assertIn("料理全体の合計でもありません", html)
+        self.assertIn("推定値", html)
