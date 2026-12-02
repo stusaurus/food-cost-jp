@@ -40,6 +40,7 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn("¥200",html)
         self.assertIn("¥3,400",html)
         self.assertIn("過去30日中央値より20%安い",html)
+        self.assertIn('class="recipe-discount"', html)
         self.assertIn("配送先別送料",html)
         self.assertIn("一部の価格が未確認",html)
         self.assertIn('data-position="recipe_shelf"',html)
@@ -53,7 +54,10 @@ class PantryRecipeTests(unittest.TestCase):
         plans=select_recipes(data,self.now.date())
         self.assertFalse(any(p["deals"] for p in plans))
         self.assertIn("値下がりを確認できた食材はありません",render_recipe_shelf(data,self.now))
-        self.assertNotIn("recipe-discount",render_recipe_shelf(data,self.now))
+        html = render_recipe_shelf(data,self.now)
+        self.assertNotIn('class="recipe-discount"', html)
+        self.assertIn('data-recipe-discount-only', html)
+        self.assertEqual(html.count('data-recipe-deals="0"'), 50)
 
     def test_reject_unknown_shipping_destination_and_future_history(self):
         data=self.catalog()
