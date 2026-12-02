@@ -396,3 +396,51 @@ class MarketplaceComparisonTests(unittest.TestCase):
             self.assertEqual(render_category_pairs("pasta",[primary,secondary],self.now),"")
             page=category_page(next(c for c in CATEGORIES if c["id"]=="pack-rice"),[],[],self.now,marketplace_pair={"pack-rice":[primary,secondary]})
             self.assertIn('id="marketplace-comparison-test-iris-24"',page)
+
+
+    def test_collect_wilkinson_exact_case_price_only(self):
+        key = "wilkinson-label-free-500ml-24"
+        name = "ウィルキンソン タンサン ラベルレスボトル(500ml×24本入)【ウィルキンソン】[炭酸水 炭酸]"
+        row = dict(self.row,id="rakuten24:11109860",name=name,price=2307,
+                   quantity={"unit_volume_ml":500,"total_volume_ml":12000,"count":24},
+                   url="https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp/rakuten24/4514603420906/"}))
+        hit = dict(self.hit,code="soukai_4514603420906",janCode="4514603420906",
+                   name="ウィルキンソン タンサン ラベルレスボトル ( 500ml×24本入 )/ ウィルキンソン ( 炭酸水 炭酸 )",
+                   price=2280,shipping={"code":1,"name":"送料別"},
+                   url="https://ck.jp.ap.valuecommerce.com/servlet/referral?"+urlencode({"sid":"3790012","pid":"456","vc_url":"https://store.shopping.yahoo.co.jp/soukai/4514603420906.html"}))
+        calls=[]
+        def collect(rows=None,hits=None,**kwargs):
+            def request(jan,*args,**kw):
+                calls.append(jan)
+                return [hit] if hits is None else hits
+            return marketplace_comparison.collect_additional_pair(key,[row] if rows is None else rows,
+                kwargs.pop("checked_at",self.stamp),"test-client",kwargs.pop("config",self.config),
+                approved=kwargs.pop("approved",True),request=request,now=self.now,**kwargs)
+        pair=collect()
+        self.assertIsNotNone(pair)
+        self.assertEqual(calls,["4514603420906"])
+        output=render_pair(pair,self.now)
+        self.assertIn("2,307円",output)
+        self.assertIn("2,280円",output)
+        self.assertIn("1L 192.25円",output)
+        self.assertIn("1L 190.00円",output)
+        self.assertEqual(output.count('data-shipping="extra_or_unknown"'),2)
+        self.assertIn("送料は未確定",output)
+        audit=PageAudit();audit.feed(output)
+        self.assertFalse(audit.affiliate_errors)
+        for change in ({"janCode":"wrong"},{"name":hit["name"].replace("24本","48本")},
+                       {"name":hit["name"]+" レモン"},{"name":hit["name"].replace("ラベルレス","")},
+                       {"name":hit["name"]+" 2ケース"},{"name":hit["name"]+" 選べる"},
+                       {"inStock":False},{"condition":"used"},{"priceLabel":{"taxable":False}},
+                       {"description":"沖縄配送不可"},{"shipping":{"code":0}},
+                       {"url":hit["url"].replace("sid=3790012","sid=3790024")}):
+            with self.subTest(change=change):
+                self.assertIsNone(collect(hits=[dict(hit,**change)]))
+        self.assertIsNone(collect(hits=[hit,hit]))
+        calls.clear()
+        self.assertIsNone(collect(rows=[]))
+        self.assertIsNone(collect(rows=[dict(row,quantity={"unit_volume_ml":500,"total_volume_ml":6000,"count":12})]))
+        self.assertIsNone(collect(checked_at=(self.now-timedelta(hours=49)).isoformat()))
+        self.assertIsNone(collect(approved=False))
+        self.assertIsNone(collect(config=self.config.replace("3790012","3790024")))
+        self.assertEqual(calls,[])
