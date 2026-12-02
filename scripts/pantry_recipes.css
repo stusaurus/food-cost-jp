@@ -31,3 +31,8 @@
 .recipe-note{margin-top:16px;line-height:1.7}
 @media(max-width:950px){.recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.recipe-grid{grid-template-columns:minmax(0,1fr)}.recipe-shelf{padding:14px}.recipe-card-head{padding:16px}.recipe-cost strong{font-size:1.65rem}.recipe-product-photo{width:44px;height:44px}}
+
+.recipe-library{margin-top:20px}
+.recipe-library>summary{padding:15px 18px;border:1px solid #c8b99f;border-radius:12px;background:#fffdf8;color:#28563f;cursor:pointer;font-weight:700}
+.recipe-library>summary:focus-visible,.recipe-method>summary:focus-visible{outline:3px solid #28563f;outline-offset:3px}
+.recipe-library[open]>summary{margin-bottom:12px}
