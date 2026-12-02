@@ -4,7 +4,7 @@ from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from html import escape
 from statistics import median
 from urllib.parse import urlsplit, parse_qs
-import math
+from pantry_recipe_library import recipe_specs, extra_ingredients, ingredient_groups
 
 # Hand-reviewed, simple recipes using the existing categories. No invented
 # ingredients, nutritional or delivery claims. Water is a kitchen staple.
@@ -92,22 +92,23 @@ def pick_ingredient(results, spec, checked_day):
 
 def select_recipes(results, checked_day):
     plans = []
-    for slug, tag, title, duration, steps, ingredients, note in RECIPES:
+    for slug, tag, title, duration, steps, ingredients, note in RECIPES + recipe_specs():
         chosen = [pick_ingredient(results, spec, checked_day) for spec in ingredients]
         complete = all(v is not None for v in chosen)
         plans.append({"slug": slug, "tag": tag, "title": title, "duration": duration,
                       "steps": steps, "ingredients": ingredients, "note": note,
                       "chosen": chosen, "complete": complete,
+                      "extras": extra_ingredients(slug), "groups": ingredient_groups(slug),
                       "deals": sum(bool(v and v["percent"]) for v in chosen),
                       "used": sum((v["used"] for v in chosen if v), Decimal(0)),
                       "saving": sum((v["saving"] for v in chosen if v), Decimal(0)),
                       "purchase": sum((v["price"] for v in chosen if v), Decimal(0))})
-    return sorted(plans, key=lambda p: (not p["complete"], -p["deals"], -p["saving"], p["slug"]))
+    return sorted(plans, key=lambda p: (not p["complete"], -p["deals"], -p["saving"], bool(p["extras"]), p["slug"]))
 
 def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_items=3):
     plans = select_recipes(results, updated.date())
     cards = []
-    for p in plans:
+    for index, p in enumerate(plans):
         rows = []
         for spec, v in zip(p["ingredients"], p["chosen"]):
             category, label, _, amount, unit = spec
@@ -118,10 +119,11 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
                 rows.append(f'<div class="recipe-ingredient"><div><b>{label} {portion}</b><small>比較可能な掲載商品なし</small>{category_link}</div></div>')
                 continue
             item = v["item"]
-            image = image_html(item, "recipe-product-photo") if image_html else ""
+            image = image_html(item, "recipe-product-photo") if image_html and index < 3 else ""
             deal = (f'<span class="recipe-discount">過去30日中央値より{v["percent"]}%安い</span>'
                     f'<small>過去{v["days"]}日分の取得価格と比較</small>' if v["percent"] else "")
-            metric = "per_serving" if category in {"pack-rice", "retort-curry"} else "per_100g"
+            metric = ("per_serving" if category in {"pack-rice", "retort-curry", "bag-noodles", "cup-noodles"}
+                      else "per_kg" if category == "rice" else "per_100g")
             unit_price = positive(item.get("unit_prices", {}).get(metric))
             link = ""
             if unit_price:
@@ -133,23 +135,32 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
                         f'<small class="recipe-product-name">{escape(item["name"])}</small>{deal}'
                         f'<small>購入1セット {money(v["price"])}</small>{category_link}{link}</div>'
                         f'<strong class="recipe-portion">{money(v["used"])}</strong></div>')
+        for label, quantity, group in p["extras"]:
+            rows.append(f'<div class="recipe-ingredient"><div><b>{escape(label)} {escape(quantity)}</b>'
+                        '<small>別途用意する食材・価格未確認</small></div></div>')
+        groups = "・".join(p["groups"]) or "商品表示を確認"
+        nutrition = (f'<p class="recipe-purchase">食材の組み合わせ：{groups}。'
+                     '栄養量・充足度は未計算です。</p>')
         if p["complete"]:
             cost = f'<div class="recipe-cost"><span>掲載食材の使用分・1人前目安</span><strong>{money(p["used"])}</strong></div>'
             if p["deals"]:
                 cost += f'<p class="recipe-saving">値下がり確認食材 {p["deals"]}品・使用分の差額 約{money(p["saving"])}</p>'
-            cost += f'<p class="recipe-purchase">各商品1セット購入時の商品価格合計 {money(p["purchase"])}<br>配送先別送料・最終決済額は販売店で確認。</p>'
+            cost += f'<p class="recipe-purchase">掲載食材を各1セット購入する場合 {money(p["purchase"])}<br>配送先別送料・最終決済額は販売店で確認。{(" 追加食材の費用は別途必要です。" if p["extras"] else "")}</p>'
         else:
             cost = '<p class="recipe-purchase">一部の価格が未確認のため、合計は表示しません。</p>'
         cards.append(f'<article class="recipe-card" data-recipe="{p["slug"]}" data-recipe-deals="{p["deals"]}">'
                      f'<div class="recipe-card-head"><span>{p["tag"]}</span><h3>{p["title"]}</h3><p>{p["duration"]} · 1人前</p></div>'
-                     f'{cost}<div class="recipe-ingredients">{"".join(rows)}</div>'
+                     f'{cost}{nutrition}<div class="recipe-ingredients">{"".join(rows)}</div>'
                      f'<details class="recipe-method"><summary>作り方を見る</summary><p>{p["steps"]}</p><small>{p["note"]}</small></details></article>')
     any_deals = any(p["deals"] for p in plans)
     message = ("価格履歴から値下がりを確認できた食材のある料理を優先しています。" if any_deals
                else "現在、この食卓の候補に値下がりを確認できた食材はありません。ストック活用のヒントとしてご覧ください。")
     return (f'<section class="section recipe-shelf" id="pantry-recipes"><div class="section-kicker">FROM THE PANTRY</div>'
             f'<h2>お得な食材から、食卓を考える。</h2><p class="sub">通販で備えて、届いたら楽しむ一品。{message}</p>'
-            f'<div class="recipe-grid">{"".join(cards)}</div>'
+            f'<div class="recipe-grid">{"".join(cards[:3])}</div>'
+            f'<details class="recipe-library"><summary>ほかの料理 {max(0,len(cards)-3)}種類を見る</summary><div class="recipe-grid">{"".join(cards[3:])}</div></details>'
             f'<p class="fine recipe-note">価格確認：{updated:%Y-%m-%d %H:%M} JST。値下がりは同じ商品・数量の過去30日以内3日以上の取得価格中央値比5%以上。'
             f'過去送料は比較していません。使用分は購入額を内容量で按分した参考費用で、購入総額とは異なります。'
-            f'掲載内最安の使用分費用から10%以内で値下がり候補を優先します。実際の配送日・送料・調理方法は販売店や商品表示で確認してください。</p></section>')
+            f'掲載内最安の使用分費用から10%以内で値下がり候補を優先します。追加食材の価格・栄養量は未計算です。'
+            f'食材の組み合わせは<a href="https://www.maff.go.jp/j/syokuiku/kenzensyokuseikatsu/about_b_guide.html" rel="noopener">食事バランスガイド</a>を参考にしています。'
+            f'実際の配送日・送料・調理方法・アレルギー情報は販売店や商品表示で確認してください。</p></section>')
