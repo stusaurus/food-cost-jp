@@ -54,6 +54,11 @@ REFERENCE = {
     ("extra", "いわし水煮缶"): ("10060", "いわし類・缶詰・水煮", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10060_7", ("168","20.7","10.6","0.1","0","0.8")),
     ("extra", "鶏もも肉（皮なし）"): ("11224", "若どり・もも・皮なし・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11224_7", ("113","19.0","5.0","0","0","0.2")),
     ("extra", "かつお・昆布だし（無加塩）"): ("17021", "荒節・昆布だし", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17021_7", ("2","0.3",None,"0.3",None,"0.1")),
+    ("extra", "しょうが"): ("06103", "しょうが・根茎・皮なし・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06103_8&MODE=0", ("28","0.9","0.3","6.6","2.1","0")),
+    ("extra", "蒸し大豆"): ("04081", "黄大豆・蒸し大豆", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04081_7", ("186","16.6","9.8","13.8","10.6","0.6")),
+    ("extra", "さつまいも"): ("02045", "さつまいも・皮つき・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=2_02045_7", ("127","0.9","0.5","33.1","2.8","0.1")),
+    ("extra", "米みそ（淡色辛みそ）"): ("17045", "米みそ・淡色辛みそ", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17045_7", ("182","12.5","6.0","21.9","4.9","12.4")),
+    ("extra", "固形ブイヨン"): ("17027", "固形ブイヨン", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17027_7", ("233","7.0","4.3","42.1","0.3","43.2")),
 }
 
 def reference_extra(extra):
@@ -166,6 +171,10 @@ def render_reference_nutrition(specs, extras=()):
             "17007": "食物繊維は成分表で微量（Tr）のため数値を設定しません。",
             "17021": "食塩を加えていない天然抽出だしを使用。顆粒だし・濃縮つゆとは異なります。脂質は微量、食物繊維は数値未掲載です。",
             "10060": "標準的な水煮缶。汁の扱い・製品で値が異なります。",
+            "02045": "皮つきの可食部を仮定します。",
+            "04081": "黄大豆の蒸し大豆の標準値。商品によって食塩相当量が異なります。",
+            "17045": "淡色辛みその標準値。実際の商品表示を優先してください。",
+            "17027": "固形ブイヨン（乾燥コンソメ）の重量。商品ごとに塩分が異なるため現物表示を優先してください。",
         }
         note = " ".join(filter(None, (assumptions.get(row["number"], ""), row.get("conversion_note", ""))))
         assumption_html = f'<p>{escape(note)}</p>' if note else ""
