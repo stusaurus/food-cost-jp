@@ -1,0 +1,66 @@
+import sys
+import unittest
+from pathlib import Path
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlencode
+from decimal import Decimal
+sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
+from pantry_recipes import select_recipes, render_recipe_shelf, verified_offer, pick_ingredient
+
+class PantryRecipeTests(unittest.TestCase):
+    def setUp(self):
+        self.now = datetime(2026,12,2,10,tzinfo=timezone.utc)
+
+    def offer(self, cid, idx, price, total_key, total, historical=None):
+        name = f"{cid} test {idx}"
+        return {"id":f"shop:{idx}", "name":name, "price":price,
+                "shipping_status":"included","postage_included":True,
+                "quantity":{total_key:total},"unit_prices":{"per_serving":price/total,"per_100g":price/total*100},
+                "url":"https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":f"https://item.rakuten.co.jp/shop/{idx}/"}),
+                "price_history":{"series_30d":[{"date":(self.now.date()-timedelta(days=i+1)).isoformat(),"price":p} for i,p in enumerate(historical or [])]}}
+
+    def catalog(self):
+        rice=self.offer("rice",1,2400,"count",24,[3000,3000,3000])
+        curry=self.offer("curry",4,1000,"count",10,[1000,1000,1000])
+        pasta=self.offer("pasta",7,500,"total_weight_g",1000,[500,500,500])
+        return {"pack-rice":([rice,self.offer("rice",2,2500,"count",24),self.offer("rice",3,3500,"count",24)],[]),
+                "retort-curry":([curry,self.offer("curry",5,1100,"count",10),self.offer("curry",6,1300,"count",10)],[]),
+                "pasta":([pasta,self.offer("pasta",8,550,"total_weight_g",1000),self.offer("pasta",9,600,"total_weight_g",1000)],[])}
+
+    def test_recipe_cost_and_discount_are_separate_from_purchase(self):
+        data=self.catalog()
+        plans=select_recipes(data,self.now.date())
+        first=plans[0]
+        self.assertEqual(first["slug"],"curry-rice")
+        self.assertEqual(first["deals"],1)
+        self.assertEqual(first["used"],Decimal(200))
+        self.assertEqual(first["saving"],Decimal(25))
+        self.assertEqual(first["purchase"],Decimal(3400))
+        html=render_recipe_shelf(data,self.now)
+        self.assertIn("¥200",html)
+        self.assertIn("¥3,400",html)
+        self.assertIn("過去30日中央値より20%安い",html)
+        self.assertIn("配送先別送料",html)
+        self.assertIn("一部の価格が未確認",html)
+        self.assertIn('data-position="recipe_shelf"',html)
+        self.assertIn('href="../categories/pack-rice/"',render_recipe_shelf(data,self.now,prefix="../"))
+
+    def test_no_false_savings_and_no_high_price_discount(self):
+        data=self.catalog()
+        rice=data["pack-rice"][0]
+        rice[0]["price_history"]["series_30d"] = rice[0]["price_history"]["series_30d"][:2]
+        rice[2]["price_history"]["series_30d"]=[{"date":(self.now.date()-timedelta(days=i+1)).isoformat(),"price":6000} for i in range(3)]
+        plans=select_recipes(data,self.now.date())
+        self.assertFalse(any(p["deals"] for p in plans))
+        self.assertIn("値下がりを確認できた食材はありません",render_recipe_shelf(data,self.now))
+        self.assertNotIn("recipe-discount",render_recipe_shelf(data,self.now))
+
+    def test_reject_unknown_shipping_destination_and_future_history(self):
+        data=self.catalog()
+        rice=data["pack-rice"][0][0]
+        self.assertIsNone(verified_offer(dict(rice,postage_included=False),"count",1,self.now.date()))
+        self.assertIsNone(verified_offer(dict(rice,url="https://example.com"),"count",1,self.now.date()))
+        self.assertIsNone(verified_offer(dict(rice,quantity={"count":0}),"count",1,self.now.date()))
+        rice["price_history"]["series_30d"]=[{"date":(self.now.date()+timedelta(days=i)).isoformat(),"price":3000} for i in range(3)]
+        self.assertEqual(verified_offer(rice,"count",1,self.now.date())["percent"],0)
+        self.assertIsNone(pick_ingredient({},("pack-rice","ご飯","count",1,"食"),self.now.date()))
