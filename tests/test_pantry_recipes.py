@@ -341,3 +341,37 @@ class PantryRecipeTests(unittest.TestCase):
                 changed["quantity"].update(unit_weight_g=180, total_weight_g=14400)
                 self.assertIsNone(product_nutrition(changed, spec))
                 self.assertIsNone(product_nutrition(dict(item, id="irisplaza-r:10000903"), spec))
+
+
+    def test_hachi_curry_and_rice_nutrient_totals_fail_closed(self):
+        from pantry_product_nutrition import RECORDS, product_nutrition, recipe_nutrition_totals, render_recipe_nutrition_totals
+        from copy import deepcopy
+        def matched(ident):
+            record = RECORDS[ident]
+            item = self.offer(record["category"], 1, 4440, "count", record["count"])
+            item.update(id=ident, name=record.get("display_name",record["raw_name"]), raw_name=record["raw_name"], shop=record["shop"])
+            item["quantity"].update(unit_weight_g=record["unit_weight_g"], total_weight_g=record["count"] * record["unit_weight_g"])
+            item["url"] = "https://hb.afl.rakuten.co.jp/hgc/test/?" + urlencode({"pc":"https://item.rakuten.co.jp"+record["path"]})
+            return item
+        rice, curry = matched("irisplaza-r:10000903"), matched("misono-support:10200664")
+        specs = (("pack-rice", "パックご飯", "count", 1, "食"), ("retort-curry","レトルトカレー","count",1,"食"))
+        self.assertEqual(product_nutrition(curry,specs[1])["values"]["energy"], Decimal("135"))
+        self.assertIsNone(product_nutrition(curry,specs[0]))
+        plan = {"ingredients":specs,"chosen":[{"item":rice},{"item":curry}],"extras":[]}
+        totals = recipe_nutrition_totals(plan)
+        self.assertEqual(totals["energy"], Decimal("394"))
+        self.assertEqual(totals["protein"], Decimal("7.3"))
+        self.assertEqual(totals["salt"], Decimal("3.2"))
+        self.assertIsNone(totals["fiber"])
+        html = render_recipe_nutrition_totals(plan)
+        self.assertIn("394 kcal", html)
+        self.assertIn("食物繊維</dt><dd>未確認", html)
+        self.assertIn("登録材料の栄養合計参考値", html)
+        self.assertEqual(render_recipe_nutrition_totals(dict(plan,extras=[("油","適量","")])), "")
+        bad = deepcopy(curry)
+        bad["quantity"]["unit_weight_g"] = 200
+        self.assertIsNone(recipe_nutrition_totals(dict(plan,chosen=[{"item":rice},{"item":bad}])))
+        self.assertIsNone(recipe_nutrition_totals(dict(plan,chosen=[{"item":rice},None])))
+        self.assertIsNone(recipe_nutrition_totals(dict(plan,chosen=[])))
+        curry.update(postage_included=False, shipping_status="extra_or_unknown")
+        self.assertIsNone(verified_offer(curry,"count",1,self.now.date()))

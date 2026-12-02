@@ -6,7 +6,7 @@ from statistics import median
 from urllib.parse import urlsplit, parse_qs
 from pantry_recipe_library import recipe_specs, extra_ingredients, ingredient_groups
 from pantry_nutrition import render_reference_nutrition
-from pantry_product_nutrition import render_product_nutrition
+from pantry_product_nutrition import render_product_nutrition, render_recipe_nutrition_totals
 
 # Hand-reviewed, simple recipes using the existing categories. No invented
 # ingredients, nutritional or delivery claims. Water is a kitchen staple.
@@ -158,7 +158,7 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
         chips = "".join(f'<span>{escape(group)}</span>' for group in p["groups"])
         nutrition = (f'<div class="recipe-nutrition"><p>食材の組み合わせ</p>'
                      f'<div class="recipe-food-groups">{chips or "商品表示を確認"}</div>'
-                     '<small>栄養量・充足度は未計算です。</small></div>')
+                     '<small>栄養量・充足度は未計算の材料・項目があります。栄養充足度の判定は行いません。</small></div>')
         if p["complete"]:
             cost = f'<div class="recipe-cost"><span>掲載食材の使用分・1人前目安</span><strong>{money(p["used"])}</strong></div>'
             if p["deals"]:
@@ -178,7 +178,7 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
                      f'<p class="recipe-family">{family}</p><h3>{escape(p["title"])}</h3>'
                      f'<div class="recipe-meta"><span>{p["duration"]}</span><span>1人前</span></div></div>'
                      f'<button type="button" class="recipe-save" data-recipe-save="{p["slug"]}" aria-pressed="false" hidden>＋ 届いたら作る</button>'
-                     f'{cost}{nutrition}{render_reference_nutrition(p["ingredients"], p["extras"])}<details class="recipe-ingredients-panel"{featured}>'
+                     f'{cost}{nutrition}{render_recipe_nutrition_totals(p)}{render_reference_nutrition(p["ingredients"], p["extras"])}<details class="recipe-ingredients-panel"{featured}>'
                      f'<summary>材料と購入先 <span>{ingredient_count}項目</span></summary>'
                      f'<div class="recipe-ingredients">{"".join(rows)}</div></details>'
                      f'<details class="recipe-method"><summary>作り方を見る</summary><p>{p["steps"]}</p><small>{p["note"]}</small></details></article>')
@@ -211,7 +211,7 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
             f'<details class="recipe-library"><summary>ほかの料理 {max(0,len(cards)-3)}種類を見る</summary><div class="recipe-grid">{"".join(cards[3:])}</div></details>'
             f'<p class="fine recipe-note">価格確認：{updated:%Y-%m-%d %H:%M} JST。値下がりは同じ商品・数量の過去30日以内3日以上の取得価格中央値比5%以上。'
             f'過去送料は比較していません。使用分は購入額を内容量で按分した参考費用で、購入総額とは異なります。'
-            f'掲載内最安の使用分費用から10%以内で値下がり候補を優先します。追加食材の価格・料理全体の栄養量は未計算です。一部食材に成分表の参考値を表示します。'
+            f'掲載内最安の使用分費用から10%以内で値下がり候補を優先します。追加食材の価格は未計算です。栄養値は確認できた材料・成分に限り表示し、全登録材料の値がある成分のみ合計参考値を表示します。'
             f'食材の組み合わせは<a href="https://www.maff.go.jp/j/syokuiku/kenzensyokuseikatsu/about_b_guide.html" rel="noopener">食事バランスガイド</a>を参考にしています。'
             f'地域・注文時刻・在庫で到着日は変わります。当日・翌日の到着を保証するものではありません。実際の配送日・送料・調理方法・アレルギー情報は販売店や商品表示で確認してください。</p></section>')
 

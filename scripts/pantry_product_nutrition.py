@@ -6,7 +6,7 @@ A changed listing must be reviewed before its label is reused.
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from html import escape
 from urllib.parse import urlsplit, parse_qs
-from pantry_nutrition import NUTRIENTS
+from pantry_nutrition import NUTRIENTS, reference_portion, reference_extra
 
 RECORDS = {
     "irisplaza-r:10000903": {
@@ -48,6 +48,22 @@ RECORDS = {
         "values": {"energy": "288", "protein": "4.6", "fat": "0.8",
                    "carbohydrate": "65.4", "fiber": None, "salt": "0"},
     },
+    "misono-support:10200664": {
+        "category": "retort-curry",
+        "shop": "飲料 食品専門店 味園サポート",
+        "raw_name": "ハチ食品 スパイシーカレー お徳用 中辛 (180g×10袋)×4個入｜ 送料無料 Hachi レトルトカレー 10P 中辛",
+        "display_name": "ハチ食品 スパイシーカレー お徳用 中辛 (180g×10袋)×4個入｜ Hachi レトルトカレー 10P 中辛",
+        "path": "/misono-support/a334-253/",
+        "name": "ハチ食品 スパイシーカレーお得用 中辛",
+        "unit_weight_g": 180,
+        "count": 40,
+        "jan": "4902688242542",
+        "retail_evidence": "https://item.rakuten.co.jp/misono-support/a334-253/",
+        "source": "https://www.hachi-shokuhin.co.jp/products/prd202281/",
+        "checked": "2026-12-02",
+        "values": {"energy": "135", "protein": "3.2", "fat": "5.8",
+                   "carbohydrate": "17.6", "fiber": None, "salt": "3.2"},
+    },
 }
 
 def number(value):
@@ -66,7 +82,7 @@ def product_nutrition(item, spec):
         return None
     if key != "count" or unit != "食" or number(amount) != 1:
         return None
-    if item.get("shop") != record["shop"] or item.get("raw_name") != record["raw_name"] or item.get("name") != record["raw_name"]:
+    if item.get("shop") != record["shop"] or item.get("raw_name") != record["raw_name"] or item.get("name") != record.get("display_name", record["raw_name"]):
         return None
     q = item.get("quantity") or {}
     if not isinstance(q, dict):
@@ -110,3 +126,39 @@ def render_product_nutrition(item, spec):
             f'<dl class="recipe-reference-values">{"".join(cells)}</dl>'
             f'<small><a href="{escape(row["source"], quote=True)}" rel="noopener">メーカー公式の商品情報</a>（確認日 {row["checked"]}）。'
             'メーカーの分析に基づく推定値を含みます。未掲載成分は未確認と表示。製品変更の可能性があるため現物の表示を優先してください。</small></details>')
+
+
+def recipe_nutrition_totals(plan):
+    """Sum registered materials only, and each nutrient only when all are known."""
+    specs = plan["ingredients"]
+    chosen = plan["chosen"]
+    if len(specs) != len(chosen):
+        return None
+    rows = []
+    for spec, offer in zip(specs, chosen):
+        row = product_nutrition(offer["item"], spec) if offer else None
+        rows.append(row or reference_portion(spec))
+    rows.extend(reference_extra(extra) for extra in plan["extras"])
+    if not rows or any(row is None for row in rows):
+        return None
+    totals = {}
+    for field, _, _, _ in NUTRIENTS:
+        values = [row["values"].get(field) for row in rows]
+        totals[field] = sum(values, Decimal(0)) if all(v is not None for v in values) else None
+    return totals if any(v is not None for v in totals.values()) else None
+
+
+def render_recipe_nutrition_totals(plan):
+    totals = recipe_nutrition_totals(plan)
+    if totals is None:
+        return ""
+    cells = []
+    for field, label, unit, places in NUTRIENTS:
+        raw = totals[field]
+        value = "未確認" if raw is None else f"{raw.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)} {unit}"
+        cells.append(f'<div><dt>{label}</dt><dd>{value}</dd></div>')
+    return ('<details class="recipe-reference recipe-nutrition-total"><summary>登録材料の栄養合計参考値（1人前）</summary>'
+            '<p>登録した全材料について成分値のある項目のみ合計しています。'
+            'メーカー公表値・標準食品の使用量から計算した参考値です。調理による変化、登録外の調味料等は含みません。</p>'
+            f'<dl class="recipe-reference-values">{"".join(cells)}</dl>'
+            '<small>未確認成分がある項目は合計しません。個別材料の出典・仮定は各栄養表示を確認してください。</small></details>')
