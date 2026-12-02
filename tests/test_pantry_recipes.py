@@ -64,3 +64,28 @@ class PantryRecipeTests(unittest.TestCase):
         rice["price_history"]["series_30d"]=[{"date":(self.now.date()+timedelta(days=i)).isoformat(),"price":3000} for i in range(3)]
         self.assertEqual(verified_offer(rice,"count",1,self.now.date())["percent"],0)
         self.assertIsNone(pick_ingredient({},("pack-rice","ご飯","count",1,"食"),self.now.date()))
+
+
+    def test_library_diverse_anchors_and_unpriced_nutrition(self):
+        from pantry_recipe_library import IDEAS, recipe_specs
+        from pantry_recipes import RECIPES
+        self.assertEqual(len(IDEAS),30)
+        self.assertEqual(len(RECIPES)+len(recipe_specs()),33)
+        self.assertEqual(len({row[0] for row in IDEAS}),30)
+        self.assertEqual(len({row[1] for row in IDEAS}),30)
+        self.assertEqual(len({row[2] for row in IDEAS}),8)
+        plans=select_recipes(self.catalog(),self.now.date())
+        egg=next(p for p in plans if p["slug"]=="rice-egg")
+        self.assertEqual(egg["groups"],("主食","主菜","副菜"))
+        self.assertEqual(egg["used"],Decimal(100))
+        self.assertEqual(egg["purchase"],Decimal(2400))
+        self.assertTrue(egg["extras"])
+        self.assertEqual(egg["deals"],1)
+        html=render_recipe_shelf(self.catalog(),self.now)
+        self.assertEqual(html.count('data-recipe="'),33)
+        self.assertIn("ほかの料理 30種類を見る",html)
+        self.assertIn("別途用意する食材・価格未確認",html)
+        self.assertIn("追加食材の費用は別途必要",html)
+        self.assertIn("栄養量・充足度は未計算",html)
+        self.assertIn("食事バランスガイド",html)
+        self.assertNotIn("kcal",html)
