@@ -69,10 +69,10 @@ class PantryRecipeTests(unittest.TestCase):
     def test_library_diverse_anchors_and_unpriced_nutrition(self):
         from pantry_recipe_library import IDEAS, recipe_specs
         from pantry_recipes import RECIPES
-        self.assertEqual(len(IDEAS),30)
-        self.assertEqual(len(RECIPES)+len(recipe_specs()),33)
-        self.assertEqual(len({row[0] for row in IDEAS}),30)
-        self.assertEqual(len({row[1] for row in IDEAS}),30)
+        self.assertEqual(len(IDEAS),47)
+        self.assertEqual(len(RECIPES)+len(recipe_specs()),50)
+        self.assertEqual(len({row[0] for row in IDEAS}),47)
+        self.assertEqual(len({row[1] for row in IDEAS}),47)
         self.assertEqual(len({row[2] for row in IDEAS}),8)
         plans=select_recipes(self.catalog(),self.now.date())
         egg=next(p for p in plans if p["slug"]=="rice-egg")
@@ -82,8 +82,8 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertTrue(egg["extras"])
         self.assertEqual(egg["deals"],1)
         html=render_recipe_shelf(self.catalog(),self.now)
-        self.assertEqual(html.count('data-recipe="'),33)
-        self.assertIn("ほかの料理 30種類を見る",html)
+        self.assertEqual(html.count('data-recipe="'),50)
+        self.assertIn("ほかの料理 47種類を見る",html)
         self.assertIn("別途用意する食材・価格未確認",html)
         self.assertIn("追加食材の費用は別途必要",html)
         self.assertIn("栄養量・充足度は未計算",html)
@@ -95,12 +95,26 @@ class PantryRecipeTests(unittest.TestCase):
         from pantry_recipes import render_saved_recipes
         from build_site import saved_watch_page
         html=render_recipe_shelf(self.catalog(),self.now)
-        self.assertEqual(html.count('data-recipe-save="'),33)
+        self.assertEqual(html.count('data-recipe-save="'),50)
         self.assertIn('id="recipe-rice-egg"',html)
         self.assertIn('href="saved/#saved-recipes"',html)
         self.assertIn("当日・翌日の到着を保証",html)
         saved=render_saved_recipes()
-        self.assertEqual(saved.count('data-saved-recipe="'),33)
+        self.assertEqual(saved.count('data-saved-recipe="'),50)
         self.assertIn('href="../#recipe-rice-egg"',saved)
         self.assertNotIn('data-affiliate=',saved)
         self.assertIn('assets/pantry-recipes.js',saved_watch_page(self.now))
+
+    def test_expanded_library_integrity(self):
+        from pantry_recipe_library import IDEAS, ANCHORS
+        from pantry_recipes import RECIPES
+        slugs = [row[0] for row in IDEAS] + [row[0] for row in RECIPES]
+        self.assertEqual(len(slugs), len(set(slugs)))
+        for slug, title, category, extras, method, minutes in IDEAS:
+            self.assertRegex(slug, r'^[a-z0-9-]+$')
+            self.assertIn(category, ANCHORS)
+            self.assertTrue(extras and method and title)
+            self.assertGreater(minutes, 0)
+            for label, amount, group in extras:
+                self.assertTrue(label and amount)
+                self.assertIn(group, ('主食','主菜','副菜','牛乳・乳製品','果物',''))
