@@ -16,11 +16,11 @@ test('save and reload only recipe identity, then remove',()=>{
   dom.window.close();next.window.close();
 });
 test('saved list and deep link reveal cooking steps',()=>{
-  const dom=page('<p data-saved-recipe-empty></p><li hidden data-saved-recipe="rice-egg"><button data-recipe-remove="rice-egg"></button></li><li hidden data-saved-recipe="other"></li><details class="recipe-library"><article id="recipe-rice-egg" data-recipe="rice-egg"><details class="recipe-method"></details></article></details>','#recipe-rice-egg');
+  const dom=page('<p data-saved-recipe-empty></p><li hidden data-saved-recipe="rice-egg"><button data-recipe-remove="rice-egg"></button></li><li hidden data-saved-recipe="other"></li><details class="recipe-library"><article id="recipe-rice-egg" data-recipe="rice-egg"><details class="recipe-ingredients-panel"></details><details class="recipe-method"></details></article></details>','#recipe-rice-egg');
   const w=dom.window;w.localStorage.setItem(KEY,JSON.stringify(['rice-egg','rice-egg','<bad>']));w.eval(source);
   assert.equal(w.document.querySelector('[data-saved-recipe="rice-egg"]').hidden,false);
   assert.equal(w.document.querySelector('[data-saved-recipe="other"]').hidden,true);
-  assert.equal(w.document.querySelector('.recipe-library').open,true);assert.equal(w.document.querySelector('.recipe-method').open,true);
+  assert.equal(w.document.querySelector('.recipe-library').open,true);assert.equal(w.document.querySelector('.recipe-method').open,true);assert.equal(w.document.querySelector('.recipe-ingredients-panel').open,true);
   w.document.querySelector('button').click();assert.equal(w.document.querySelector('[data-saved-recipe="rice-egg"]').hidden,true);
   assert.equal(w.document.querySelector('[data-saved-recipe-empty]').hidden,false);dom.window.close();
 });

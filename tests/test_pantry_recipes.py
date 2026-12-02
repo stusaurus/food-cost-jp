@@ -132,3 +132,13 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn('data-recipe-discount-only', html)
         self.assertIn('data-recipe-no-results hidden', html)
         self.assertEqual(html.count('data-recipe-keywords='), 50)
+
+    def test_editorial_card_layout_preserves_price_and_ingredients(self):
+        html = render_recipe_shelf(self.catalog(), self.now)
+        self.assertEqual(html.count('data-recipe-theme='), 50)
+        self.assertEqual(html.count('class="recipe-ingredients-panel"'), 50)
+        self.assertEqual(html.count('class="recipe-ingredients-panel" open'), 3)
+        self.assertIn('class="recipe-food-groups"', html)
+        self.assertIn('材料と購入先', html)
+        self.assertIn('追加食材の費用は別途必要', html)
+        self.assertIn('栄養量・充足度は未計算', html)

@@ -5,8 +5,29 @@
 .recipe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
 .recipe-card{min-width:0;display:flex;flex-direction:column;border:1px solid #dbcdb6;background:#fffdf8;border-radius:16px;overflow:hidden;box-shadow:0 5px 14px #463b2110}
 .recipe-card-head{padding:20px 16px 16px;background:#e5eadb;border-bottom:1px solid #d6ddcb}
-.recipe-card:nth-child(2) .recipe-card-head{background:#f0dfca;border-color:#e5d0b6}
-.recipe-card:nth-child(3) .recipe-card-head{background:#f2e7cb;border-color:#e6d6af}
+/* Stable category palette, independent of dynamic price rank. */
+.recipe-card-head[data-recipe-theme=rice]{--recipe-accent:#526c48;--recipe-tint:#e9eedf}
+.recipe-card-head[data-recipe-theme=pasta]{--recipe-accent:#a04e32;--recipe-tint:#f6e6dc}
+.recipe-card-head[data-recipe-theme=curry]{--recipe-accent:#8b581e;--recipe-tint:#f4e5c6}
+.recipe-card-head[data-recipe-theme=oats]{--recipe-accent:#736249;--recipe-tint:#eee7db}
+.recipe-card-head[data-recipe-theme=granola]{--recipe-accent:#80516d;--recipe-tint:#f3e5ed}
+.recipe-card-head[data-recipe-theme=noodles]{--recipe-accent:#3f6b70;--recipe-tint:#e3eef0}
+.recipe-card-head[data-recipe-theme]{background:var(--recipe-tint);border-top:5px solid var(--recipe-accent);border-bottom:1px solid #ded6c8}
+.recipe-card-head .recipe-family{font-size:.76rem;font-weight:700;color:var(--recipe-accent,#526c48);letter-spacing:.06em}
+.recipe-card-head .recipe-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.recipe-card-head .recipe-meta span{padding:4px 9px;border:1px solid #77695433;border-radius:20px;background:#fffdf8;color:#453d31;font-size:.76rem}
+.recipe-nutrition{margin:12px 16px;padding:12px 0;border-top:1px solid #e8e0d3}
+.recipe-nutrition p{font-size:.78rem;font-weight:700;margin:0 0 7px;color:#514b40}
+.recipe-food-groups{display:flex;flex-wrap:wrap;gap:5px;font-size:.78rem;color:#514b40}
+.recipe-food-groups span{border:1px solid #c6cdbd;background:#f2f5ed;border-radius:5px;padding:3px 7px;color:#345440}
+.recipe-nutrition small{display:block;margin-top:6px;font-size:.74rem;color:#655c50}
+.recipe-ingredients-panel{margin:0 16px 10px;border:1px solid #ded6c8;border-radius:9px;min-width:0}
+.recipe-ingredients-panel>summary{cursor:pointer;min-height:44px;padding:12px 10px;box-sizing:border-box;color:#28563f;font-weight:700;font-size:.88rem}
+.recipe-ingredients-panel>summary span{float:right;font-size:.75rem;font-weight:400;color:#655c50}
+.recipe-ingredients-panel .recipe-ingredients{padding:0 10px}
+.recipe-ingredients-panel>summary:focus-visible{outline:3px solid #28563f;outline-offset:2px}
+.recipe-method summary{min-height:44px;box-sizing:border-box}
+@media(prefers-reduced-motion:no-preference){.recipe-card{transition:box-shadow .15s ease}.recipe-card:hover{box-shadow:0 7px 18px #463b211a}}
 .recipe-card-head span{font-size:.78rem;color:#594c36;font-weight:700}
 .recipe-card-head h3{font-size:1.25rem;line-height:1.4;margin:7px 0;color:#302a21}
 .recipe-card-head p{font-size:.85rem;margin:0;color:#534d40}

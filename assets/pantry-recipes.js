@@ -97,6 +97,8 @@ function reveal(){
   if(card.hidden&&filtering)clearFilters();
   const library=card.closest('details.recipe-library');
   if(library)library.open=true;
+  const ingredients=card.querySelector('details.recipe-ingredients-panel');
+  if(ingredients)ingredients.open=true;
   const method=card.querySelector('details.recipe-method');
   if(method)method.open=true;
   card.scrollIntoView?.({block:'start'});

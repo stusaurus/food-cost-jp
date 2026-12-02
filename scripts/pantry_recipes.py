@@ -105,6 +105,18 @@ def select_recipes(results, checked_day):
                       "purchase": sum((v["price"] for v in chosen if v), Decimal(0))})
     return sorted(plans, key=lambda p: (not p["complete"], -p["deals"], -p["saving"], bool(p["extras"]), p["slug"]))
 
+RECIPE_STYLES = {
+    "pack-rice": ("rice", "ごはん料理"),
+    "rice": ("rice", "米から作る料理"),
+    "pasta": ("pasta", "パスタ料理"),
+    "retort-curry": ("curry", "カレーのアレンジ"),
+    "oatmeal": ("oats", "オートミール料理"),
+    "granola": ("granola", "グラノーラ"),
+    "bag-noodles": ("noodles", "袋麺のアレンジ"),
+    "cup-noodles": ("noodles", "カップ麺と一品"),
+}
+
+
 def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_items=3):
     plans = select_recipes(results, updated.date())
     cards = []
@@ -138,9 +150,10 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
         for label, quantity, group in p["extras"]:
             rows.append(f'<div class="recipe-ingredient"><div><b>{escape(label)} {escape(quantity)}</b>'
                         '<small>別途用意する食材・価格未確認</small></div></div>')
-        groups = "・".join(p["groups"]) or "商品表示を確認"
-        nutrition = (f'<p class="recipe-purchase">食材の組み合わせ：{groups}。'
-                     '栄養量・充足度は未計算です。</p>')
+        chips = "".join(f'<span>{escape(group)}</span>' for group in p["groups"])
+        nutrition = (f'<div class="recipe-nutrition"><p>食材の組み合わせ</p>'
+                     f'<div class="recipe-food-groups">{chips or "商品表示を確認"}</div>'
+                     '<small>栄養量・充足度は未計算です。</small></div>')
         if p["complete"]:
             cost = f'<div class="recipe-cost"><span>掲載食材の使用分・1人前目安</span><strong>{money(p["used"])}</strong></div>'
             if p["deals"]:
@@ -149,13 +162,20 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
         else:
             cost = '<p class="recipe-purchase">一部の価格が未確認のため、合計は表示しません。</p>'
         categories = " ".join(spec[0] for spec in p["ingredients"])
+        theme, family = RECIPE_STYLES[p["ingredients"][0][0]]
+        featured = " open" if index < 3 else ""
+        ingredient_count = len(p["ingredients"]) + len(p["extras"])
         keywords = " ".join([p["title"], *(spec[1] for spec in p["ingredients"]), *(extra[0] for extra in p["extras"])])
         minutes = "".join(c for c in p["duration"] if c.isdigit())
         cards.append(f'<article class="recipe-card" id="recipe-{p["slug"]}" data-recipe="{p["slug"]}" data-recipe-deals="{p["deals"]}"'
                      f' data-recipe-categories="{escape(categories, quote=True)}" data-recipe-minutes="{minutes}" data-recipe-keywords="{escape(keywords, quote=True)}">'
-                     f'<div class="recipe-card-head"><span>{p["tag"]}</span><h3>{p["title"]}</h3><p>{p["duration"]} · 1人前</p></div>'
+                     f'<div class="recipe-card-head" data-recipe-theme="{theme}">'
+                     f'<p class="recipe-family">{family}</p><h3>{escape(p["title"])}</h3>'
+                     f'<div class="recipe-meta"><span>{p["duration"]}</span><span>1人前</span></div></div>'
                      f'<button type="button" class="recipe-save" data-recipe-save="{p["slug"]}" aria-pressed="false" hidden>＋ 届いたら作る</button>'
-                     f'{cost}{nutrition}<div class="recipe-ingredients">{"".join(rows)}</div>'
+                     f'{cost}{nutrition}<details class="recipe-ingredients-panel"{featured}>'
+                     f'<summary>材料と購入先 <span>{ingredient_count}項目</span></summary>'
+                     f'<div class="recipe-ingredients">{"".join(rows)}</div></details>'
                      f'<details class="recipe-method"><summary>作り方を見る</summary><p>{p["steps"]}</p><small>{p["note"]}</small></details></article>')
     options = (
         ("pack-rice", "パックご飯"), ("rice", "米"), ("pasta", "パスタ"),
