@@ -473,3 +473,37 @@ class MarketplaceComparisonTests(unittest.TestCase):
         self.assertIsNone(collect([alt,alt]))
         audit=PageAudit();audit.feed(render_pair(pair,self.now))
         self.assertFalse(audit.affiliate_errors)
+
+
+    def test_iris_exact_3_by_8_case(self):
+        key = "iris-low-temperature-180g-24"
+        name = "低温製法米のおいしいごはん(3食入×8セット(1食180g))[パックご飯 180g 24食 パック米 レトルト 米]"
+        yahoo_name = "低温製法米のおいしいごはん ( 3食入×8セット(1食180g) ) ( パックご飯 180g 24食 パック米 レトルト 米 )"
+        row = dict(self.row,id="rakuten24:11284050",name=name,price=5436,
+                   quantity={"unit_weight_g":180,"total_weight_g":4320,"count":24},
+                   url="https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp/rakuten24/4562403554567/"}))
+        hit = dict(self.hit,code="soukai_4562403554567",janCode="4562403554567",name=yahoo_name,price=5436,
+                   url="https://ck.jp.ap.valuecommerce.com/servlet/referral?"+urlencode({"sid":"3790012","pid":"456","vc_url":"https://store.shopping.yahoo.co.jp/soukai/4562403554567.html"}))
+        calls=[]
+        def collect(rows=None,hits=None):
+            return marketplace_comparison.collect_additional_pair(key,[row] if rows is None else rows,
+                self.stamp,"test-client",self.config,approved=True,
+                request=lambda jan,*a,**kw:(calls.append(jan) or ([hit] if hits is None else hits)),now=self.now)
+        pair=collect()
+        self.assertIsNotNone(pair)
+        self.assertEqual(calls,["4562403554567"])
+        output=render_pair(pair,self.now)
+        self.assertIn("3食×8セット",output)
+        self.assertIn("1食 226.50円",output)
+        self.assertIn("両モールの掲載価格は同額",output)
+        self.assertEqual(output.count('data-shipping="extra_or_unknown"'),2)
+        audit=PageAudit();audit.feed(output)
+        self.assertFalse(audit.affiliate_errors)
+        for title in (yahoo_name.replace("3食入×8セット","6食入×4セット"),
+                      yahoo_name.replace("3食入×8セット(1食180g)","180g×24食"),
+                      yahoo_name.replace("180g","200g"),yahoo_name+" 玄米",
+                      yahoo_name+" 選べる",yahoo_name+" 2ケース"):
+            self.assertIsNone(collect(hits=[dict(hit,name=title)]),title)
+        self.assertIsNone(collect(hits=[dict(hit,janCode="4562403572691")]))
+        self.assertIsNone(collect(hits=[hit,hit]))
+        self.assertEqual(marketplace_comparison.ADDITIONAL_QUERY_LIMIT,2)
