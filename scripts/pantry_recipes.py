@@ -1,0 +1,155 @@
+"""A small, transparent recipe shelf from verified pantry offers, no new API calls."""
+from datetime import date, timedelta
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from html import escape
+from statistics import median
+from urllib.parse import urlsplit, parse_qs
+import math
+
+# Hand-reviewed, simple recipes using the existing categories. No invented
+# ingredients, nutritional or delivery claims. Water is a kitchen staple.
+RECIPES = (
+    ("curry-rice", "ストックで楽しむ", "おうちカレーライス", "10分以内目安",
+     "ごはんとカレーを温め、器に盛り付けます。加熱方法は各商品の表示に従ってください。",
+     (("pack-rice", "パックご飯", "count", 1, "食"), ("retort-curry", "レトルトカレー", "count", 1, "食")),
+     "調理時間は商品によって異なります。"),
+    ("curry-spaghetti", "パスタのアレンジ", "カレースパゲッティ", "15分目安",
+     "スパゲッティ100gを袋の表示どおりゆで、温めたレトルトカレー1食分を絡めます。",
+     (("pasta", "乾燥スパゲッティ", "total_weight_g", 100, "g"), ("retort-curry", "レトルトカレー", "count", 1, "食")),
+     "ゆで水は費用に含みません。"),
+    ("oat-granola", "朝のストック活用", "グラノーラのせオートミール", "10分以内目安",
+     "オートミール30gを商品表示に従って水で加熱し、グラノーラ30gをのせます。",
+     (("oatmeal", "オートミール", "total_weight_g", 30, "g"), ("granola", "グラノーラ", "total_weight_g", 30, "g")),
+     "水は費用に含みません。"),
+)
+
+def money(n):
+    return f"¥{int(n.quantize(Decimal('1'), rounding=ROUND_HALF_UP)):,}"
+
+def positive(value):
+    if isinstance(value, bool):
+        return None
+    try:
+        number = Decimal(str(value))
+        return number if number.is_finite() and number > 0 else None
+    except (InvalidOperation, TypeError, ValueError):
+        return None
+
+def verified_offer(item, key, amount, checked_day):
+    """Use exact current SKU, same package history and current free-shipping flag."""
+    if item.get("postage_included") is not True or item.get("shipping_status") != "included":
+        return None
+    price = positive(item.get("price"))
+    total = positive((item.get("quantity") or {}).get(key))
+    if not price or not total or total < amount or not item.get("id") or not item.get("name"):
+        return None
+    try:
+        url = urlsplit(item.get("url") or "")
+        dests = parse_qs(url.query).get("pc", [])
+        dest = urlsplit(dests[0]) if len(dests) == 1 else None
+        if (url.scheme != "https" or url.netloc != "hb.afl.rakuten.co.jp" or not dest
+                or dest.scheme != "https" or dest.netloc != "item.rakuten.co.jp"
+                or dest.path.split("/")[1:2] != [str(item["id"]).split(":")[0]]):
+            return None
+    except (ValueError, TypeError):
+        return None
+    used = price * Decimal(amount) / total
+    history = item.get("price_history") or {}
+    # The existing history resets on a quantity change. Use distinct prior
+    # days only and compare listed prices; historic postage is not recorded.
+    prior = {}
+    for point in history.get("series_30d", []):
+        try:
+            day = date.fromisoformat(point["date"])
+            past_price = positive(point["price"])
+            if past_price and checked_day - timedelta(days=30) <= day < checked_day:
+                prior[day] = past_price
+        except (KeyError, TypeError, ValueError):
+            continue
+    baseline = median(prior.values()) if len(prior) >= 3 else None
+    if baseline and price <= baseline * Decimal("0.95"):
+        saving = (baseline - price) * Decimal(amount) / total
+        percent = int((baseline - price) * 100 / baseline)
+    else:
+        saving, percent = Decimal(0), 0
+    return {"item": item, "used": used, "saving": saving, "percent": percent,
+            "days": len(prior), "baseline": baseline, "price": price}
+
+def pick_ingredient(results, spec, checked_day):
+    category, label, key, amount, unit = spec
+    included = results.get(category, ([], []))[0]
+    if len(included) < 3:  # Same active-aisle gate as the rest of the site.
+        return None
+    candidates = [v for item in included if (v := verified_offer(item, key, amount, checked_day))]
+    if not candidates:
+        return None
+    cheapest = min(v["used"] for v in candidates)
+    # A discount must not induce choosing an expensive SKU: only consider
+    # items within 10% of the lowest verified usage cost for this ingredient.
+    nearby = [v for v in candidates if v["used"] <= cheapest * Decimal("1.10")]
+    choice = min(nearby, key=lambda v: (not bool(v["percent"]), v["used"], -v["percent"], v["item"]["id"]))
+    return dict(choice, category=category, label=label, amount=amount, unit=unit)
+
+def select_recipes(results, checked_day):
+    plans = []
+    for slug, tag, title, duration, steps, ingredients, note in RECIPES:
+        chosen = [pick_ingredient(results, spec, checked_day) for spec in ingredients]
+        complete = all(v is not None for v in chosen)
+        plans.append({"slug": slug, "tag": tag, "title": title, "duration": duration,
+                      "steps": steps, "ingredients": ingredients, "note": note,
+                      "chosen": chosen, "complete": complete,
+                      "deals": sum(bool(v and v["percent"]) for v in chosen),
+                      "used": sum((v["used"] for v in chosen if v), Decimal(0)),
+                      "saving": sum((v["saving"] for v in chosen if v), Decimal(0)),
+                      "purchase": sum((v["price"] for v in chosen if v), Decimal(0))})
+    return sorted(plans, key=lambda p: (not p["complete"], -p["deals"], -p["saving"], p["slug"]))
+
+def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_items=3):
+    plans = select_recipes(results, updated.date())
+    cards = []
+    for p in plans:
+        rows = []
+        for spec, v in zip(p["ingredients"], p["chosen"]):
+            category, label, _, amount, unit = spec
+            portion = f"{amount}{unit}"
+            category_link = (f'<a class="recipe-category" href="{prefix}categories/{category}/">売り場で比較 →</a>'
+                             if len(results.get(category, ([], []))[0]) >= min_items else "")
+            if not v:
+                rows.append(f'<div class="recipe-ingredient"><div><b>{label} {portion}</b><small>比較可能な掲載商品なし</small>{category_link}</div></div>')
+                continue
+            item = v["item"]
+            image = image_html(item, "recipe-product-photo") if image_html else ""
+            deal = (f'<span class="recipe-discount">過去30日中央値より{v["percent"]}%安い</span>'
+                    f'<small>過去{v["days"]}日分の取得価格と比較</small>' if v["percent"] else "")
+            metric = "per_serving" if category in {"pack-rice", "retort-curry"} else "per_100g"
+            unit_price = positive(item.get("unit_prices", {}).get(metric))
+            link = ""
+            if unit_price:
+                link = (f'<a class="recipe-buy" href="{escape(item["url"], quote=True)}" target="_blank" rel="nofollow sponsored noopener" '
+                        f'data-affiliate="rakuten" data-position="recipe_shelf" data-category="{category}" '
+                        f'data-product-id="{escape(str(item["id"]), quote=True)}" data-product-name="{escape(item["name"], quote=True)}" '
+                        f'data-metric="{metric}" data-unit-price="{unit_price:.6f}" data-shipping="included">商品を確認（広告） →</a>')
+            rows.append(f'<div class="recipe-ingredient">{image}<div><b>{label} {portion}</b>'
+                        f'<small class="recipe-product-name">{escape(item["name"])}</small>{deal}'
+                        f'<small>購入1セット {money(v["price"])}</small>{category_link}{link}</div>'
+                        f'<strong class="recipe-portion">{money(v["used"])}</strong></div>')
+        if p["complete"]:
+            cost = f'<div class="recipe-cost"><span>掲載食材の使用分・1人前目安</span><strong>{money(p["used"])}</strong></div>'
+            if p["deals"]:
+                cost += f'<p class="recipe-saving">値下がり確認食材 {p["deals"]}品・使用分の差額 約{money(p["saving"])}</p>'
+            cost += f'<p class="recipe-purchase">各商品1セット購入時の商品価格合計 {money(p["purchase"])}<br>配送先別送料・最終決済額は販売店で確認。</p>'
+        else:
+            cost = '<p class="recipe-purchase">一部の価格が未確認のため、合計は表示しません。</p>'
+        cards.append(f'<article class="recipe-card" data-recipe="{p["slug"]}" data-recipe-deals="{p["deals"]}">'
+                     f'<div class="recipe-card-head"><span>{p["tag"]}</span><h3>{p["title"]}</h3><p>{p["duration"]} · 1人前</p></div>'
+                     f'{cost}<div class="recipe-ingredients">{"".join(rows)}</div>'
+                     f'<details class="recipe-method"><summary>作り方を見る</summary><p>{p["steps"]}</p><small>{p["note"]}</small></details></article>')
+    any_deals = any(p["deals"] for p in plans)
+    message = ("価格履歴から値下がりを確認できた食材のある料理を優先しています。" if any_deals
+               else "現在、この食卓の候補に値下がりを確認できた食材はありません。ストック活用のヒントとしてご覧ください。")
+    return (f'<section class="section recipe-shelf" id="pantry-recipes"><div class="section-kicker">FROM THE PANTRY</div>'
+            f'<h2>お得な食材から、食卓を考える。</h2><p class="sub">通販で備えて、届いたら楽しむ一品。{message}</p>'
+            f'<div class="recipe-grid">{"".join(cards)}</div>'
+            f'<p class="fine recipe-note">価格確認：{updated:%Y-%m-%d %H:%M} JST。値下がりは同じ商品・数量の過去30日以内3日以上の取得価格中央値比5%以上。'
+            f'過去送料は比較していません。使用分は購入額を内容量で按分した参考費用で、購入総額とは異なります。'
+            f'掲載内最安の使用分費用から10%以内で値下がり候補を優先します。実際の配送日・送料・調理方法は販売店や商品表示で確認してください。</p></section>')
