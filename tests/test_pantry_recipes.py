@@ -282,10 +282,10 @@ class PantryRecipeTests(unittest.TestCase):
     def test_library_reference_coverage_snapshot(self):
         from pantry_nutrition import coverage_summary
         summary = coverage_summary(select_recipes({}, self.now.date()))
-        self.assertEqual(summary["ingredients"], 408)
-        self.assertEqual(summary["mapped_ingredients"], 160)
-        self.assertEqual(summary["recipes_with_reference"], 87)
-        self.assertEqual(summary["fully_mapped_recipes"], 2)
+        self.assertEqual(summary["ingredients"], 413)
+        self.assertEqual(summary["mapped_ingredients"], 206)
+        self.assertEqual(summary["recipes_with_reference"], 96)
+        self.assertEqual(summary["fully_mapped_recipes"], 8)
 
     def test_exact_product_nutrition_label_and_missing_fiber(self):
         from pantry_product_nutrition import RECORDS, product_nutrition, render_product_nutrition
@@ -395,3 +395,19 @@ class PantryRecipeTests(unittest.TestCase):
                 else:
                     self.assertIn(f'{attribute}="{totals[key]:f}"', match.group(0))
         self.assertTrue(any(recipe_nutrition_totals(plan) for plan in plans))
+
+    def test_quantified_seasonings_and_new_reference_coverage(self):
+        from pantry_nutrition import reference_extra, render_reference_nutrition
+        from pantry_product_nutrition import recipe_nutrition_totals
+        oil = reference_extra(("なたね油", "5g", ""))
+        self.assertEqual(oil["values"]["energy"], Decimal("44.35"))
+        soy = reference_extra(("こいくちしょうゆ", "5g", ""))
+        self.assertEqual(soy["values"]["salt"], Decimal("0.725"))
+        self.assertIsNone(soy["values"]["fiber"])
+        self.assertIn("微量・数値未確定", render_reference_nutrition([], [("こいくちしょうゆ","5g","")]))
+        self.assertIsNone(reference_extra(("ツナ缶", "50g", "主菜")))
+        plans = {p["slug"]: p for p in select_recipes({}, self.now.date())}
+        self.assertEqual(recipe_nutrition_totals(plans["pasta-mushroom"])["salt"], Decimal("0.725"))
+        self.assertIsNone(recipe_nutrition_totals(plans["pasta-mushroom"])["fiber"])
+        self.assertIsNotNone(recipe_nutrition_totals(plans["pasta-broccoli"]))
+        self.assertIsNotNone(recipe_nutrition_totals(plans["oat-pumpkin"]))

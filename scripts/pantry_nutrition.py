@@ -43,6 +43,13 @@ REFERENCE = {
     ("extra", "りんご"): ("07176", "りんご・皮つき・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_07176_7", ("56","0.2","0.3","16.2","1.9","0")),
     ("extra", "木綿豆腐"): ("04032", "木綿豆腐", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04032_7", ("73","7.0","4.9","1.5","1.1","0")),
     ("extra", "絹ごし豆腐"): ("04033", "絹ごし豆腐", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04033_7", ("56","5.3","3.5","2.0","0.9","0")),
+    ("extra", "かぼちゃ"): ("06048", "西洋かぼちゃ・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06048_7", ("78","1.9","0.3","20.6","3.5","0")),
+    ("extra", "玉ねぎ"): ("06153", "たまねぎ・りん茎・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06153_7", ("33","1.0","0.1","8.4","1.5","0")),
+    ("extra", "ブロッコリー"): ("06263", "ブロッコリー・花序・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06263_7", ("37","5.4","0.6","6.6","5.1","0")),
+    ("extra", "ツナ水煮缶（ライト）"): ("10260", "まぐろ類・水煮缶・ライトフレーク", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10260_7", ("70","16.0","0.7","0.2","0","0.5")),
+    ("extra", "プロセスチーズ"): ("13040", "プロセスチーズ", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13040_8", ("313","22.7","26.0","1.3","0","2.8")),
+    ("extra", "なたね油"): ("14008", "なたね油", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=14_14008_7", ("887","0","100","0","0","0")),
+    ("extra", "こいくちしょうゆ"): ("17007", "こいくちしょうゆ", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17007_7", ("76","7.7","0","7.9",None,"14.5")),
 }
 
 def reference_extra(extra):
@@ -83,7 +90,11 @@ def reference_portion(spec):
     number, name, url, values = row
     result = {}
     for (field, _, _, _), raw in zip(NUTRIENTS, values):
-        # Unknown values are not zero; reject incomplete or nonnumeric reference rows.
+        # Trace-only values have no numeric quantity; do not round them to zero.
+        if raw is None:
+            result[field] = None
+            continue
+        # Reject invalid numeric reference rows.
         try:
             value = Decimal(raw)
         except (InvalidOperation, ValueError, TypeError):
@@ -91,7 +102,7 @@ def reference_portion(spec):
         if not value.is_finite() or value < 0:
             return None
         result[field] = value * grams / Decimal(100)
-    if len(result) != len(NUTRIENTS):
+    if len(result) != len(NUTRIENTS) or all(v is None for v in result.values()):
         return None
     return {"number": number, "name": name, "url": url, "grams": grams, "values": result}
 
@@ -133,8 +144,9 @@ def render_reference_nutrition(specs, extras=()):
     for row in references:
         cells = []
         for field, label, unit, places in NUTRIENTS:
-            value = row["values"][field].quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)
-            cells.append(f'<div><dt>{label}</dt><dd>{value} {unit}</dd></div>')
+            raw = row["values"][field]
+            value = "微量・数値未確定" if raw is None else f"{raw.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)} {unit}"
+            cells.append(f'<div><dt>{label}</dt><dd>{value}</dd></div>')
         assumptions = {
             "11220": "皮なしの若どりを仮定。皮つきでは値が異なります。",
             "11230": "ひき肉の脂肪割合は商品により異なります。",
@@ -145,6 +157,9 @@ def render_reference_nutrition(specs, extras=()):
             "06212": "皮つきの生にんじんを仮定します。",
             "08016": "しめじはぶなしめじを仮定します。",
             "07176": "芯を除いた皮つきのりんごを仮定します。",
+            "06048": "西洋かぼちゃの生の可食部を仮定します。",
+            "10260": "ライトフレークの水煮を使用。油漬け・汁の扱いで値が異なります。",
+            "17007": "食物繊維は成分表で微量（Tr）のため数値を設定しません。",
         }
         note = " ".join(filter(None, (assumptions.get(row["number"], ""), row.get("conversion_note", ""))))
         assumption_html = f'<p>{escape(note)}</p>' if note else ""
