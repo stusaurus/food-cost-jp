@@ -118,3 +118,13 @@ class PantryRecipeTests(unittest.TestCase):
             for label, amount, group in extras:
                 self.assertTrue(label and amount)
                 self.assertIn(group, ('主食','主菜','副菜','牛乳・乳製品','果物',''))
+
+    def test_recipe_filter_metadata_and_controls(self):
+        html = render_recipe_shelf(self.catalog(), self.now)
+        self.assertIn('data-recipe-filters hidden', html)
+        self.assertIn('data-recipe-categories="pack-rice retort-curry"', html)
+        self.assertIn('data-recipe-minutes="10"', html)
+        self.assertIn('data-recipe-keywords="ツナとトマトのパスタ', html)
+        self.assertIn('data-recipe-discount-only', html)
+        self.assertIn('data-recipe-no-results hidden', html)
+        self.assertEqual(html.count('data-recipe-keywords='), 50)

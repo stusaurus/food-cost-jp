@@ -148,18 +148,41 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
             cost += f'<p class="recipe-purchase">掲載食材を各1セット購入する場合 {money(p["purchase"])}<br>配送先別送料・最終決済額は販売店で確認。{(" 追加食材の費用は別途必要です。" if p["extras"] else "")}</p>'
         else:
             cost = '<p class="recipe-purchase">一部の価格が未確認のため、合計は表示しません。</p>'
-        cards.append(f'<article class="recipe-card" id="recipe-{p["slug"]}" data-recipe="{p["slug"]}" data-recipe-deals="{p["deals"]}">'
+        categories = " ".join(spec[0] for spec in p["ingredients"])
+        keywords = " ".join([p["title"], *(spec[1] for spec in p["ingredients"]), *(extra[0] for extra in p["extras"])])
+        minutes = "".join(c for c in p["duration"] if c.isdigit())
+        cards.append(f'<article class="recipe-card" id="recipe-{p["slug"]}" data-recipe="{p["slug"]}" data-recipe-deals="{p["deals"]}"'
+                     f' data-recipe-categories="{escape(categories, quote=True)}" data-recipe-minutes="{minutes}" data-recipe-keywords="{escape(keywords, quote=True)}">'
                      f'<div class="recipe-card-head"><span>{p["tag"]}</span><h3>{p["title"]}</h3><p>{p["duration"]} · 1人前</p></div>'
                      f'<button type="button" class="recipe-save" data-recipe-save="{p["slug"]}" aria-pressed="false" hidden>＋ 届いたら作る</button>'
                      f'{cost}{nutrition}<div class="recipe-ingredients">{"".join(rows)}</div>'
                      f'<details class="recipe-method"><summary>作り方を見る</summary><p>{p["steps"]}</p><small>{p["note"]}</small></details></article>')
+    options = (
+        ("pack-rice", "パックご飯"), ("rice", "米"), ("pasta", "パスタ"),
+        ("retort-curry", "レトルトカレー"), ("oatmeal", "オートミール"),
+        ("granola", "グラノーラ"), ("bag-noodles", "袋麺"), ("cup-noodles", "カップ麺"),
+    )
+    category_options = "".join(f'<option value="{key}">{label}</option>' for key, label in options)
+    filters = (
+        '<div class="recipe-filters" data-recipe-filters hidden>'
+        '<label>料理名・食材で探す<input type="search" data-recipe-query placeholder="例：ツナ、卵、パスタ" maxlength="80"></label>'
+        '<label>掲載食材<select data-recipe-category><option value="">すべての食材</option>'
+        + category_options + '</select></label>'
+        '<label>調理時間の目安<select data-recipe-time><option value="">指定なし</option>'
+        '<option value="10">10分以内</option><option value="15">15分以内</option>'
+        '<option value="20">20分以内</option><option value="30">30分以内</option></select></label>'
+        '<label class="recipe-filter-check"><input type="checkbox" data-recipe-discount-only>値下がり確認食材がある料理</label>'
+        '<button type="button" data-recipe-reset>条件をクリア</button>'
+        '<p class="recipe-filter-count" role="status" aria-live="polite" data-recipe-count></p>'
+        '</div><p data-recipe-no-results hidden>条件に合う料理がありません。食材や時間の条件を変えてみてください。</p>'
+    )
     any_deals = any(p["deals"] for p in plans)
     message = ("価格履歴から値下がりを確認できた食材のある料理を優先しています。" if any_deals
                else "現在、この食卓の候補に値下がりを確認できた食材はありません。ストック活用のヒントとしてご覧ください。")
     return (f'<section class="section recipe-shelf" id="pantry-recipes"><div class="section-kicker">FROM THE PANTRY</div>'
             f'<h2>お得な食材から、食卓を考える。</h2><p class="sub">通販で備えて、届いたら楽しむ一品。{message}</p>'
             f'<div class="recipe-save-tools"><a href="{prefix}saved/#saved-recipes">届いたら作るリストを見る →</a><p role="status" data-recipe-status></p></div>'
-            f'<div class="recipe-grid">{"".join(cards[:3])}</div>'
+            f'{filters}<div class="recipe-grid">{"".join(cards[:3])}</div>'
             f'<details class="recipe-library"><summary>ほかの料理 {max(0,len(cards)-3)}種類を見る</summary><div class="recipe-grid">{"".join(cards[3:])}</div></details>'
             f'<p class="fine recipe-note">価格確認：{updated:%Y-%m-%d %H:%M} JST。値下がりは同じ商品・数量の過去30日以内3日以上の取得価格中央値比5%以上。'
             f'過去送料は比較していません。使用分は購入額を内容量で按分した参考費用で、購入総額とは異なります。'

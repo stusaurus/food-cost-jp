@@ -30,3 +30,18 @@ test('storage failure never reports successful save',()=>{
   assert.equal(w.document.querySelector('button').getAttribute('aria-pressed'),'false');
   assert.match(w.document.querySelector('[data-recipe-status]').textContent,/保存できません/);dom.window.close();
 });
+
+const finderMarkup='<section id="pantry-recipes"><div data-recipe-filters hidden><input data-recipe-query><select data-recipe-category><option value=""></option><option value="pasta">パスタ</option><option value="pack-rice">ご飯</option></select><select data-recipe-time><option value=""></option><option value="10">10</option></select><input type="checkbox" data-recipe-discount-only><button data-recipe-reset></button><p data-recipe-count></p></div><p data-recipe-no-results hidden></p><article id="recipe-rice-egg" data-recipe="rice-egg" data-recipe-categories="pack-rice" data-recipe-keywords="卵 ごはん" data-recipe-minutes="10" data-recipe-deals="1"></article><details class="recipe-library"><article id="recipe-pasta-tuna" data-recipe="pasta-tuna" data-recipe-categories="pasta" data-recipe-keywords="ツナとトマトのパスタ" data-recipe-minutes="20" data-recipe-deals="0"><details class="recipe-method"></details></article></details></section>';
+test('recipe search opens hidden library, combines filters and restores defaults',()=>{
+  const dom=page(finderMarkup),w=dom.window,d=w.document;w.eval(source);
+  const q=d.querySelector('[data-recipe-query]'),cat=d.querySelector('[data-recipe-category]'),time=d.querySelector('[data-recipe-time]'),check=d.querySelector('[data-recipe-discount-only]');
+  const change=(el,type='change')=>el.dispatchEvent(new w.Event(type));
+  const rice=d.getElementById('recipe-rice-egg'),pasta=d.getElementById('recipe-pasta-tuna'),library=d.querySelector('.recipe-library');
+  assert.equal(d.querySelector('[data-recipe-filters]').hidden,false);
+  q.value='ﾂﾅ、トマト';change(q,'input');assert.equal(rice.hidden,true);assert.equal(pasta.hidden,false);assert.equal(library.open,true);
+  cat.value='pasta';change(cat);time.value='10';change(time);assert.equal(pasta.hidden,true);assert.equal(d.querySelector('[data-recipe-no-results]').hidden,false);
+  d.querySelector('[data-recipe-reset]').click();assert.equal(rice.hidden,false);assert.equal(pasta.hidden,false);assert.equal(library.open,false);
+  check.checked=true;change(check);assert.equal(rice.hidden,false);assert.equal(pasta.hidden,true);assert.equal(library.hidden,true);
+  w.location.hash='#recipe-pasta-tuna';w.dispatchEvent(new w.Event('hashchange'));assert.equal(check.checked,false);assert.equal(pasta.hidden,false);assert.equal(library.open,true);assert.equal(pasta.querySelector('details').open,true);
+  dom.window.close();
+});

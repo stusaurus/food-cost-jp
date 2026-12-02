@@ -39,11 +39,62 @@ function toggle(id,remove=false){
 buttons.forEach(b=>b.addEventListener('click',()=>toggle(b.dataset.recipeSave)));
 document.querySelectorAll('[data-recipe-remove]').forEach(b=>b.addEventListener('click',()=>toggle(b.dataset.recipeRemove,true)));
 window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null){saved=read();render()}});
+// Progressive enhancement: the complete recipe library remains available without JS.
+const shelf=document.querySelector('#pantry-recipes');
+const filters=shelf?.querySelector('[data-recipe-filters]');
+const cards=filters?[...shelf.querySelectorAll('[data-recipe]')]:[];
+const library=shelf?.querySelector('details.recipe-library');
+const query=filters?.querySelector('[data-recipe-query]');
+const category=filters?.querySelector('[data-recipe-category]');
+const time=filters?.querySelector('[data-recipe-time]');
+const discount=filters?.querySelector('[data-recipe-discount-only]');
+const count=filters?.querySelector('[data-recipe-count]');
+const noResults=shelf?.querySelector('[data-recipe-no-results]');
+let filtering=false,previousLibraryOpen=false;
+const normalize=value=>String(value||'').normalize('NFKC').toLowerCase().trim();
+function filterRecipes(){
+  if(!filters)return;
+  const terms=normalize(query.value).split(/[\s、,]+/).filter(Boolean);
+  const active=!!(terms.length||category.value||time.value||discount.checked);
+  if(active&&!filtering)previousLibraryOpen=!!library?.open;
+  let matches=0,libraryMatches=0;
+  for(const card of cards){
+    const haystack=normalize(card.dataset.recipeKeywords);
+    const minutes=Number(card.dataset.recipeMinutes);
+    const visible=terms.every(term=>haystack.includes(term))
+      &&(!category.value||(card.dataset.recipeCategories||'').split(' ').includes(category.value))
+      &&(!time.value||(minutes>0&&minutes<=Number(time.value)))
+      &&(!discount.checked||Number(card.dataset.recipeDeals)>0);
+    card.hidden=!visible;
+    if(visible){matches++;if(library?.contains(card))libraryMatches++}
+  }
+  if(library){
+    library.hidden=active&&libraryMatches===0;
+    if(active)library.open=libraryMatches>0;
+    else if(filtering)library.open=previousLibraryOpen;
+  }
+  filtering=active;
+  if(count)count.textContent=active?`${matches} / ${cards.length}種類`:`全${cards.length}種類`;
+  if(noResults)noResults.hidden=matches!==0;
+}
+function clearFilters(){
+  if(!filters)return;
+  query.value='';category.value='';time.value='';discount.checked=false;
+  filterRecipes();
+}
+if(filters&&query&&category&&time&&discount){
+  filters.hidden=false;
+  query.addEventListener('input',filterRecipes);
+  for(const control of [category,time,discount])control.addEventListener('change',filterRecipes);
+  filters.querySelector('[data-recipe-reset]')?.addEventListener('click',clearFilters);
+  filterRecipes();
+}
 function reveal(){
   const hash=location.hash.slice(1);
   if(!hash.startsWith('recipe-')||!valid(hash.slice(7)))return;
   const card=document.getElementById(hash);
   if(!card||!card.matches('[data-recipe]'))return;
+  if(card.hidden&&filtering)clearFilters();
   const library=card.closest('details.recipe-library');
   if(library)library.open=true;
   const method=card.querySelector('details.recipe-method');
