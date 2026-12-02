@@ -811,7 +811,44 @@ def merchant_jan_hint(sku):
     return next(iter(valid)) if len(valid) == 1 else None
 
 
-def automatic_jan_report(catalog, app_id, affiliate_id, request=fetch, *, limit=AUTO_JAN_LIMIT, pause=time.sleep):
+# Baseline from completed read-only probe run 46759400471; no historical
+# price is imported or eligible for publication.
+AUTO_JAN_BASELINE = {
+    jan: {"attempted_at": "2026-12-02T00:00:00+00:00", "status": "OK",
+          "pair_candidates": count}
+    for jan, count in (("4562403554567", 2), ("4562403562999", 7),
+                       ("4967576631877", 0), ("4970842032421", 0),
+                       ("4902105242414", 10), ("4514603420906", 1))
+}
+
+
+def load_jan_history(path):
+    """Only bounded public diagnostic metadata; never credentials or prices."""
+    history = dict(AUTO_JAN_BASELINE)
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        if not isinstance(data, dict):
+            return history
+        for jan, entry in data.items():
+            if merchant_jan_hint(jan) != jan or not isinstance(entry, dict):
+                continue
+            stamp = datetime.fromisoformat(entry.get("attempted_at", ""))
+            if stamp.tzinfo is None or stamp > datetime.now(timezone.utc)+timedelta(hours=1):
+                continue
+            status = entry.get("status")
+            count = entry.get("pair_candidates")
+            if status not in ("OK", "UNAVAILABLE") or type(count) is not int or count < 0:
+                continue
+            previous = history.get(jan, {})
+            if previous and stamp < datetime.fromisoformat(previous["attempted_at"]):
+                continue
+            history[jan] = {"attempted_at": stamp.isoformat(), "status": status, "pair_candidates": count}
+    except (OSError, ValueError, TypeError):
+        pass
+    return history
+
+
+def automatic_jan_report(catalog, app_id, affiliate_id, request=fetch, *, limit=AUTO_JAN_LIMIT, pause=time.sleep, history=None):
     """Discover unregistered JAN hints; require independent identity review before publishing."""
     if not app_id or not affiliate_id:
         return {"status":"NOT_CONFIGURED","api_calls":0,"publish_allowed":False}
@@ -828,7 +865,9 @@ def automatic_jan_report(catalog, app_id, affiliate_id, request=fetch, *, limit=
     from build_site import parse_quantity
     from product_quality import category_rejection, quantity_conflict
     from new_food import RULES, rejection as new_rejection
-    known = {s[1] for s in JAN_SEEDS} | set(EXPANSION_YAHOO_JAN.values()) | {p[1] for p in PRODUCTS}
+    from marketplace_comparison import ADDITIONAL_COLLECTION_SPECS
+    known = ({s[1] for s in JAN_SEEDS} | set(EXPANSION_YAHOO_JAN.values()) | {p[1] for p in PRODUCTS}
+             | {s[0] for s in ADDITIONAL_COLLECTION_SPECS.values()})
     def signature(category, title):
         if not isinstance(title,str) or re.search(EXCLUDE+r"|選択|アソート|予約|配送不可",normalize(title)):
             return None
@@ -859,6 +898,16 @@ def automatic_jan_report(catalog, app_id, affiliate_id, request=fetch, *, limit=
         queue.extend(v[i] for v in by_category.values() if i < len(v))
     result = {"status":"OK","publish_allowed":False,"eligible_new_jan_hints":len(groups),
               "unqueried_jan_hints":[], "api_calls":0,"seeds":{}}
+    history = history if isinstance(history, dict) else {}
+    # Stable ordering preserves the category round robin for equally fresh
+    # candidates. Never-searched hints precede previously attempted hints.
+    def priority(jan):
+        previous = history.get(jan)
+        if not previous:
+            return (0, "")
+        return (1, previous.get("attempted_at", ""))
+    queue.sort(key=priority)
+    result["previously_attempted_hints"] = sum(jan in history for jan in queue)
     cap = max(0,min(int(limit),AUTO_JAN_LIMIT))
     result["unqueried_jan_hints"] = queue[cap:]
     for jan in queue[:cap]:
@@ -910,6 +959,12 @@ def automatic_jan_report(catalog, app_id, affiliate_id, request=fetch, *, limit=
             detail["pairs"] = list(best.values())[:12]
         except Exception:
             detail["status"] = "UNAVAILABLE"
+        # Failed requests consume budget but never erase an earlier positive
+        # count. This is discovery history, not a live offer or cache of price.
+        prior = history.get(jan, {})
+        history[jan] = {"attempted_at":datetime.now(timezone.utc).isoformat(),
+                        "status":detail["status"],
+                        "pair_candidates":detail.get("pair_candidates",prior.get("pair_candidates",0))}
     return result
 
 
@@ -987,7 +1042,12 @@ if __name__ == "__main__":
         result["jan_discovery"] = jan_discovery_report(catalog, app_id, affiliate_id)
     if affiliate_id and result["status"] == "OK":
         time.sleep(2.5)
-        result["automatic_jan_discovery"] = automatic_jan_report(catalog, app_id, affiliate_id)
+        history_path = Path(os.getenv("FOOD_JAN_HISTORY_PATH", ".jan-discovery/history.json"))
+        history = load_jan_history(history_path)
+        result["automatic_jan_discovery"] = automatic_jan_report(catalog, app_id, affiliate_id, history=history)
+        history_path.parent.mkdir(parents=True, exist_ok=True)
+        retained = dict(sorted(history.items(),key=lambda x:x[1]["attempted_at"],reverse=True)[:1000])
+        history_path.write_text(json.dumps(retained,ensure_ascii=False,indent=2),encoding="utf-8")
     if affiliate_id and result["status"] == "OK":
         time.sleep(2.5)
         # The expansion report now performs the same exact SKU query.
