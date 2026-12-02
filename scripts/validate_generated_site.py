@@ -39,10 +39,10 @@ class PageAudit(HTMLParser):
                 url = urlparse(a['href'])
                 if url.hostname == 'ck.jp.ap.valuecommerce.com':
                     from yahoo_pack_rice_probe import product_target
-                    from marketplace_comparison import FOOD_SITE_ID, PAIR_SPECS
+                    from marketplace_comparison import FOOD_SITE_ID, pair_display_spec
                     params = parse_qs(url.query, keep_blank_values=True)
                     targets = params.get('vc_url', [])
-                    spec = PAIR_SPECS.get(a.get('data-category'))
+                    spec = pair_display_spec(a.get('data-category'), a.get('data-pair-key', ''))
                     expected = spec[6] if spec else None
                     if (url.scheme != 'https' or url.netloc != url.hostname or url.path != '/servlet/referral'
                             or a.get('data-affiliate') != 'yahoo' or a.get('data-position') != 'marketplace_comparison'
