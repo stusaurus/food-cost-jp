@@ -1,0 +1,32 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {JSDOM}=require('jsdom');
+const {readFileSync}=require('node:fs');
+const source=readFileSync('assets/pantry-recipes.js','utf8');
+const KEY='food_cost_recipes_v1';
+const page=(html,hash='')=>new JSDOM(html,{url:'https://stusaurus.github.io/food-cost-jp/'+hash,runScripts:'outside-only'});
+const markup='<button hidden data-recipe-save="rice-egg"></button><p data-recipe-status></p>';
+test('save and reload only recipe identity, then remove',()=>{
+  const dom=page(markup),w=dom.window;
+  w.eval(source);const button=w.document.querySelector('button');assert.equal(button.hidden,false);
+  button.click();assert.deepEqual(JSON.parse(w.localStorage.getItem(KEY)),['rice-egg']);assert.equal(button.getAttribute('aria-pressed'),'true');
+  const next=page(markup);next.window.localStorage.setItem(KEY,w.localStorage.getItem(KEY));next.window.eval(source);
+  assert.equal(next.window.document.querySelector('button').getAttribute('aria-pressed'),'true');
+  next.window.document.querySelector('button').click();assert.deepEqual(JSON.parse(next.window.localStorage.getItem(KEY)),[]);
+  dom.window.close();next.window.close();
+});
+test('saved list and deep link reveal cooking steps',()=>{
+  const dom=page('<p data-saved-recipe-empty></p><li hidden data-saved-recipe="rice-egg"><button data-recipe-remove="rice-egg"></button></li><li hidden data-saved-recipe="other"></li><details class="recipe-library"><article id="recipe-rice-egg" data-recipe="rice-egg"><details class="recipe-method"></details></article></details>','#recipe-rice-egg');
+  const w=dom.window;w.localStorage.setItem(KEY,JSON.stringify(['rice-egg','rice-egg','<bad>']));w.eval(source);
+  assert.equal(w.document.querySelector('[data-saved-recipe="rice-egg"]').hidden,false);
+  assert.equal(w.document.querySelector('[data-saved-recipe="other"]').hidden,true);
+  assert.equal(w.document.querySelector('.recipe-library').open,true);assert.equal(w.document.querySelector('.recipe-method').open,true);
+  w.document.querySelector('button').click();assert.equal(w.document.querySelector('[data-saved-recipe="rice-egg"]').hidden,true);
+  assert.equal(w.document.querySelector('[data-saved-recipe-empty]').hidden,false);dom.window.close();
+});
+test('storage failure never reports successful save',()=>{
+  const dom=page(markup),w=dom.window;Object.defineProperty(w.Storage.prototype,'setItem',{value(){throw Error('disabled')}});
+  w.eval(source);w.document.querySelector('button').click();
+  assert.equal(w.document.querySelector('button').getAttribute('aria-pressed'),'false');
+  assert.match(w.document.querySelector('[data-recipe-status]').textContent,/保存できません/);dom.window.close();
+});
