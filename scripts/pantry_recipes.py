@@ -312,8 +312,15 @@ def render_saved_recipes():
     """Stable recipe identity only; saved prices and delivery dates never persisted."""
     rows = []
     for slug, tag, title, duration, steps, ingredients, note in RECIPES + recipe_specs():
-        rows.append(f'<li data-saved-recipe="{slug}" hidden><div><b>{escape(title)}</b>'
-                    f'<small>{escape(duration)} · 1人前</small>'
+        materials = [[spec[1], f"{spec[3]}{spec[4]}", "掲載食材"] for spec in ingredients]
+        materials.extend([label, quantity, "別途用意"] for label, quantity, _ in extra_ingredients(slug))
+        payload = escape(json.dumps(materials, ensure_ascii=False, separators=(",", ":")), quote=True)
+        options = "".join(f'<option value="{n}">{n}人前</option>' for n in range(1, 7))
+        rows.append(f'<li data-saved-recipe="{slug}" data-shopping-materials="{payload}" hidden><div><b>{escape(title)}</b>'
+                    f'<small>{escape(duration)} · 1人前が基準</small>'
+                    f'<div class="recipe-shopping-choice" data-shopping-choice hidden>'
+                    f'<label><input type="checkbox" data-shopping-include checked> 買い物リストに含める</label>'
+                    f'<label>人数<select data-shopping-servings>{options}</select></label></div>'
                     f'<a href="../#recipe-{slug}">材料・作り方・現在の掲載価格を見る →</a></div>'
                     f'<button type="button" data-recipe-remove="{slug}">削除</button></li>')
     return ('<section class="section recipe-shelf" id="saved-recipes">'
@@ -322,6 +329,13 @@ def render_saved_recipes():
             '<p data-saved-recipe-empty>まだ料理は保存されていません。</p>'
             '<p role="status" data-recipe-status></p>'
             '<ul class="saved-recipe-list" data-saved-recipe-list>'+"".join(rows)+'</ul>'
+            '<section class="recipe-shopping" data-shopping-panel hidden aria-labelledby="recipe-shopping-heading">'
+            '<h3 id="recipe-shopping-heading">まとめて買い物リスト</h3>'
+            '<p>選んだ料理の人数分をまとめます。同名・同単位の材料だけを合算し、適量や少量は料理別に表示します。</p>'
+            '<p data-shopping-status role="status" aria-live="polite"></p>'
+            '<ul data-shopping-list></ul>'
+            '<p class="fine">チェックはこの画面内だけで有効です。料理・人数を変更すると解除されます。'
+            '商品規格・購入セット数・価格・手持ち在庫は集計していません。</p></section>'
             '<p class="fine">このブラウザに料理IDだけを保存します。価格・在庫・配送予定は保存しません。</p>'
             '<a href="../#pantry-recipes" class="finder-go">食卓を探す →</a>'
             '<noscript>保存にはJavaScriptを有効にしてください。</noscript></section>')

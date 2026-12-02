@@ -15,6 +15,68 @@ const rows=[...document.querySelectorAll('[data-saved-recipe]')];
 const statuses=[...document.querySelectorAll('[data-recipe-status]')];
 const status=message=>statuses.forEach(el=>el.textContent=message);
 let saved=read();
+const shoppingPanel=document.querySelector('[data-shopping-panel]');
+const shoppingList=shoppingPanel?.querySelector('[data-shopping-list]');
+const shoppingStatus=shoppingPanel?.querySelector('[data-shopping-status]');
+const shoppingRows=rows.filter(row=>row.hasAttribute('data-shopping-materials'));
+function parseShoppingQuantity(raw){
+  // Exact decimal tenths or half units; refuse vague quantities and unlike units.
+  let match=/^(\d+(?:\.\d)?|1\/2)(g|ml|個|本|玉|枚|パック|食|袋)$/.exec(raw);
+  if(match){
+    const value=match[1]==='1/2'?5:Math.round(Number(match[1])*10);
+    if(Number.isSafeInteger(value)&&value>0&&value<=1000000)return {value,unit:match[2],prefix:false};
+  }
+  match=/^(小さじ|大さじ)(\d+(?:\.\d)?)$/.exec(raw);
+  if(match){
+    const value=Math.round(Number(match[2])*10);
+    if(Number.isSafeInteger(value)&&value>0&&value<=1000000)return {value,unit:match[1],prefix:true};
+  }
+  return null;
+}
+function renderShopping(){
+  if(!shoppingPanel||!shoppingList||!shoppingStatus)return;
+  const visible=shoppingRows.filter(row=>!row.hidden);
+  shoppingPanel.hidden=visible.length===0;
+  shoppingList.replaceChildren();
+  const combined=new Map(),vague=[];
+  let chosen=0,skipped=0;
+  for(const row of visible){
+    const include=row.querySelector('[data-shopping-include]');
+    const n=Number(row.querySelector('[data-shopping-servings]')?.value);
+    if(!include?.checked||!Number.isInteger(n)||n<1||n>6)continue;
+    chosen++;
+    let materials;
+    try{materials=JSON.parse(row.dataset.shoppingMaterials)}catch(_){skipped++;continue}
+    if(!Array.isArray(materials)){skipped++;continue}
+    const title=row.querySelector('b')?.textContent||row.dataset.savedRecipe;
+    for(const item of materials){
+      if(!Array.isArray(item)||item.length!==3||item.some(v=>typeof v!=='string')){skipped++;continue}
+      const [label,quantity,kind]=item;
+      const parsed=parseShoppingQuantity(quantity);
+      if(!parsed){vague.push({label,quantity,kind,detail:title+'・'+n+'人前（人数に合わせて調整）'});continue}
+      // Preserve acquisition type as well as the explicit food and unit.
+      const key=JSON.stringify([label,parsed.unit,kind,parsed.prefix]);
+      if(!combined.has(key))combined.set(key,{label,kind,unit:parsed.unit,prefix:parsed.prefix,value:0});
+      combined.get(key).value+=parsed.value*n;
+    }
+  }
+  const append=(label,quantity,kind,detail)=>{
+    const li=document.createElement('li'),wrap=document.createElement('label'),check=document.createElement('input'),body=document.createElement('span'),meta=document.createElement('small');
+    check.type='checkbox';check.setAttribute('aria-label',label+' '+quantity+' '+kind+(detail?' '+detail:'')+'を確認済みにする');
+    body.textContent=label+' '+quantity;meta.textContent=kind+(detail?'｜'+detail:'');body.appendChild(meta);
+    wrap.append(check,body);li.appendChild(wrap);shoppingList.appendChild(li);
+  };
+  for(const item of combined.values()){
+    const amount=String(item.value/10);
+    append(item.label,item.prefix?item.unit+amount:amount+item.unit,item.kind,'');
+  }
+  for(const item of vague)append(item.label,item.quantity,item.kind,item.detail);
+  shoppingStatus.textContent=chosen?chosen+'料理・'+(combined.size+vague.length)+'材料項目'+(skipped?'（一部の材料データを読み込めませんでした）':''):'買い物リストに含める料理を選んでください。';
+}
+for(const row of shoppingRows){
+  const choice=row.querySelector('[data-shopping-choice]');
+  if(choice){choice.hidden=false;choice.addEventListener('change',renderShopping)}
+}
 function render(){
   buttons.forEach(b=>{
     const active=saved.includes(b.dataset.recipeSave);
@@ -22,6 +84,7 @@ function render(){
     b.textContent=active?'✓ 届いたら作るリストに保存済み':'＋ 届いたら作る';
   });
   rows.forEach(row=>row.hidden=!saved.includes(row.dataset.savedRecipe));
+  renderShopping();
   const empty=document.querySelector('[data-saved-recipe-empty]');
   if(empty){empty.hidden=rows.some(r=>!r.hidden);empty.textContent=saved.length?'保存した料理は現在のレシピ一覧にありません。':'まだ料理は保存されていません。'}
 }

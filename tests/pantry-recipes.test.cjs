@@ -70,3 +70,20 @@ test('serving calculator uses supplied estimates, isolates cards and preserves u
   assert.equal(panels[0].hidden,false);const select=panels[0].querySelector('select');select.value='4';select.dispatchEvent(new w.Event('change'));
   assert.match(panels[0].textContent,/4人前の材料/);assert.match(panels[0].textContent,/購入総額 ¥2,400/);assert.match(panels[0].textContent,/食物繊維未確認/);assert.match(panels[1].textContent,/1人前の材料/);dom.window.close();
 });
+
+test('shopping list combines exact saved ingredients, scales portions, and keeps vague amounts separate',()=>{
+  const row=id=>'<li data-saved-recipe="'+id+'" data-shopping-materials hidden><b>'+id+'</b><div data-shopping-choice hidden><input type="checkbox" data-shopping-include checked><select data-shopping-servings><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div><button data-recipe-remove="'+id+'">削除</button></li>';
+  const dom=page(row('a')+row('b')+row('c')+'<section data-shopping-panel hidden><p data-shopping-status></p><ul data-shopping-list></ul></section>'),w=dom.window,d=w.document;
+  const [a,b,c]=d.querySelectorAll('[data-saved-recipe]');
+  a.dataset.shoppingMaterials=JSON.stringify([['卵','1個','別途用意'],['牛乳','150ml','別途用意'],['バナナ','1/2本','別途用意'],['塩','適量','別途用意']]);
+  b.dataset.shoppingMaterials=JSON.stringify([['卵','2個','別途用意'],['牛乳','50g','別途用意'],['バナナ','1本','別途用意'],['塩','少量','別途用意']]);
+  c.dataset.shoppingMaterials=JSON.stringify([['卵','99個','別途用意']]);
+  w.localStorage.setItem(KEY,JSON.stringify(['a','b']));w.eval(source);
+  const list=d.querySelector('[data-shopping-list]'),panel=d.querySelector('[data-shopping-panel]');
+  assert.equal(panel.hidden,false);assert.match(list.textContent,/卵 3個/);assert.match(list.textContent,/バナナ 1.5本/);
+  assert.match(list.textContent,/牛乳 150ml/);assert.match(list.textContent,/牛乳 50g/);assert.match(list.textContent,/塩 適量/);assert.match(list.textContent,/塩 少量/);assert.equal(list.children.length,6);
+  list.querySelector('input').checked=true;const select=a.querySelector('select');select.value='3';select.dispatchEvent(new w.Event('change',{bubbles:true}));
+  assert.match(list.textContent,/卵 5個/);assert.match(list.textContent,/バナナ 2.5本/);assert.equal(list.querySelector('input').checked,false);
+  const include=b.querySelector('input');include.checked=false;include.dispatchEvent(new w.Event('change',{bubbles:true}));assert.match(list.textContent,/卵 3個/);assert.doesNotMatch(list.textContent,/塩 少量/);
+  a.querySelector('button').click();b.querySelector('button').click();assert.equal(panel.hidden,true);assert.equal(list.children.length,0);dom.window.close();
+});

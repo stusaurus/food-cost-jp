@@ -503,3 +503,29 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn("kcal", one["エネルギー"])
         self.assertTrue(Decimal(four["エネルギー"].split()[0]) > Decimal(one["エネルギー"].split()[0]))
         self.assertIn('data-recipe-servings=', render_recipe_shelf(self.catalog(), self.now))
+
+    def test_saved_recipe_shopping_metadata_is_complete_and_price_free(self):
+        from pantry_recipes import render_saved_recipes
+        from html.parser import HTMLParser
+        import json
+        class Parser(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.materials = {}
+            def handle_starttag(self, tag, attrs):
+                attributes = dict(attrs)
+                if tag == "li" and "data-saved-recipe" in attributes:
+                    self.materials[attributes["data-saved-recipe"]] = json.loads(attributes["data-shopping-materials"])
+        parser = Parser()
+        html = render_saved_recipes()
+        parser.feed(html)
+        self.assertEqual(len(parser.materials), 100)
+        plans = select_recipes({}, self.now.date())
+        for plan in plans:
+            rows = parser.materials[plan["slug"]]
+            self.assertEqual(len(rows), len(plan["ingredients"]) + len(plan["extras"]))
+            self.assertTrue(all(len(row) == 3 for row in rows))
+        self.assertEqual(parser.materials["curry-rice"], [["パックご飯","1食","掲載食材"],["レトルトカレー","1食","掲載食材"]])
+        self.assertIn('data-shopping-panel hidden', html)
+        self.assertEqual(html.count('data-shopping-servings'), 100)
+        self.assertNotIn('https://hb.afl.rakuten.co.jp', html)
