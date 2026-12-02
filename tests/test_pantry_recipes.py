@@ -92,7 +92,8 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn("追加食材の費用は別途必要",html)
         self.assertIn("栄養量・充足度は未計算",html)
         self.assertIn("食事バランスガイド",html)
-        self.assertNotIn("kcal",html)
+        self.assertIn("一部の食材の栄養参考値", html)
+        self.assertIn("料理全体の合計でもありません", html)
 
 
     def test_saved_recipe_identity_and_delivery_disclosure(self):
@@ -163,3 +164,26 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertEqual(len(plans), 100)
         self.assertTrue(all(not p["complete"] and not p["deals"] for p in plans))
         self.assertEqual(len({p["title"] for p in plans}), 100)
+
+    def test_reference_nutrition_uses_standard_food_and_not_offer(self):
+        from pantry_nutrition import reference_portion, render_reference_nutrition
+        oats = ("oatmeal", "オートミール", "total_weight_g", 40, "g")
+        row = reference_portion(oats)
+        self.assertEqual(row["number"], "01004")
+        self.assertEqual(row["values"]["energy"], Decimal("140"))
+        self.assertEqual(row["values"]["protein"], Decimal("5.48"))
+        self.assertEqual(row["values"]["fiber"], Decimal("3.76"))
+        rice = reference_portion(("rice", "米（生米）", "total_weight_g", 75, "g"))
+        self.assertEqual(rice["values"]["energy"], Decimal("256.5"))
+        self.assertIsNone(reference_portion(("pack-rice","パックご飯","count",1,"食")))
+        self.assertIsNone(reference_portion(("oatmeal","オートミール","count",1,"食")))
+        self.assertIsNone(reference_portion(("oatmeal","オートミール","total_weight_g",0,"g")))
+        self.assertIsNone(reference_portion(("oatmeal","加糖オーツ","total_weight_g",40,"g")))
+        self.assertEqual(render_reference_nutrition([("granola","グラノーラ","total_weight_g",40,"g")]), "")
+        html = render_reference_nutrition([oats])
+        self.assertIn("140 kcal", html)
+        self.assertIn("5.5 g", html)
+        self.assertIn("3.8 g", html)
+        self.assertIn("料理全体の合計でもありません", html)
+        self.assertIn("01004", html)
+        self.assertIn("成分表の丸め値", html)
