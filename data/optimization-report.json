@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-02T18:46:57.638857+09:00",
+  "generated_at": "2026-12-02T19:13:27.976464+09:00",
   "site_id": "food_cost_jp",
   "inventory": {
     "pack-rice": {
@@ -37,6 +37,10 @@
           {
             "before": "お歳暮 プレゼント ギフト 福島県 浜通り 被災12市町村米使用 パックご飯 180g×36食 ふくふくご飯 国産米100％ 送料無料 （沖縄除く） パック飯 パックごはん レトルト ご飯 米 無菌化包装米飯 常温保存 保存食 一人暮らし 仕送り OKOME",
             "after": "お歳暮 プレゼント ギフト 福島県 浜通り 被災12市町村米使用 パックご飯 180g×36食 ふくふくご飯 国産米100％ （沖縄除く） パック飯 パックごはん レトルト ご飯 米 無菌化包装米飯 常温保存 保存食 一人暮らし 仕送り OKOME"
+          },
+          {
+            "before": "パックご飯 180g×80食パック アイリスオーヤマ 送料無料 国産米 レトルトご飯 パックごはんレトルトごはん 備蓄用 防災 常温保存可 保存食 非常食 一人暮らし 仕送り 低温製法米のおいしいごはん アイリスフーズ",
+            "after": "パックご飯 180g×80食パック アイリスオーヤマ 国産米 レトルトご飯 パックごはんレトルトごはん 備蓄用 防災 常温保存可 保存食 非常食 一人暮らし 仕送り 低温製法米のおいしいごはん アイリスフーズ"
           }
         ],
         "rejection_samples": {
@@ -82,10 +86,10 @@
         "exact_duplicates": 6,
         "practical_duplicates": 0,
         "accepted_unique": 23,
-        "included_available": 13,
-        "shipping_unknown_available": 10,
-        "displayed_included": 13,
-        "displayed_shipping_unknown": 10,
+        "included_available": 12,
+        "shipping_unknown_available": 11,
+        "displayed_included": 12,
+        "displayed_shipping_unknown": 11,
         "reasons": {
           "wrong_product_type": 2,
           "ambiguous_quantity": 24,
@@ -163,9 +167,9 @@
           ]
         }
       },
-      "included_count": 13,
-      "shipping_unknown_count": 10,
-      "history_ready_count": 13,
+      "included_count": 12,
+      "shipping_unknown_count": 11,
+      "history_ready_count": 12,
       "history_ready_rate": 1.0
     },
     "carbonated-water": {
@@ -186,8 +190,8 @@
         "displayed_shipping_unknown": 20,
         "reasons": {
           "set_count_conflict": 15,
-          "missing_category_evidence": 17,
-          "ambiguous_quantity": 12,
+          "missing_category_evidence": 16,
+          "ambiguous_quantity": 13,
           "wrong_product_type": 3,
           "limited_purchase": 1
         },
@@ -249,13 +253,13 @@
           ],
           "missing_category_evidence": [
             "【食フェスクーポンあり♪12/3まで】国産ミネラルウォーター 彩水-あやみず- やさしい軟水 500ml×24本 送料無料※一部地域除く ライフドリンクカンパニー LIFEDRINK 水 ラベルレス 天然水 飲料水 軟水 備蓄水 非常用（※採水地指定不可）",
-            "＼1本当たり49.2円〜！／水 天然水 500ml 48本 ラベルレス 備蓄水 お茶 緑茶 ミネラルウォーター 富士山の天然水 富士山 ケース バナジウム バナジウム天然水 バナジウム含有 アイリスオーヤマ 飲料水 送料無料 【代引き不可】",
-            "＼1本約49.2円〜／【公式】水 500ml 48本 送料無料 天然水 ミネラルウォーター ラベルレス 48本 富士山の天然水 まとめ買い 水 ストック 軟水 【代引不可】"
+            "＼1本約49.2円〜／【公式】水 500ml 48本 送料無料 天然水 ミネラルウォーター ラベルレス 48本 富士山の天然水 まとめ買い 水 ストック 軟水 【代引不可】",
+            "＼1本当たり49.2円〜！／水 天然水 500ml 48本 ラベルレス 備蓄水 お茶 緑茶 ミネラルウォーター 富士山の天然水 富士山 ケース バナジウム バナジウム天然水 バナジウム含有 アイリスオーヤマ 飲料水 送料無料 【代引き不可】"
           ],
           "ambiguous_quantity": [
             "【最安値挑戦中】炭酸水 500ml 送料無料 (一部地域を除く) 24本 SURF VOLT 公式 強炭酸水 炭酸飲料 無糖 プレーン レモン 強炭酸 スパークリングウォーター 箱買い ケース買い 割材 ハイボール レモンサワー 長期保存 サーフボルト さーふ ぼると ボルト",
             "［飲料］★送料無料★※2ケースセット　ウィルキンソン　タンサン　【ラベルレス】　（24本＋24本）500PETセット　（48本）（タンサン水、炭酸水、ソーダ水、スパークリングウォーター）（強炭酸）（500ml）アサヒ飲料",
-            "ウィルキンソン タンサン レモン 他 490ml 500ml ペットボトル 選べる 48本 (24本×2 まとめ買い) アサヒ よりどり 機能性表示食品 ダブルピーチ クラフトグレープ マスカットスカッシュ 炭酸水 無糖 強炭酸 エクストラ ラベルレス"
+            "［飲料］★送料無料★※2ケースセット　ウィルキンソン　タンサン　【ラベルレス】　（24本＋24本）500PETセット　（48本）（タンサン水、炭酸水、ソーダ水、スパークリングウォーター）（強炭酸）（500ml）アサヒ飲料"
           ],
           "wrong_product_type": [
             "【ふるさと納税】＼35本カートン／ 新登場！シリカ ふるさと納税限定 すぐ届く VOX 強炭酸水 35本 500ml ラベルレス 選べる フレーバー ストレート レモン シリカ 1箱 2箱 70本 3箱 105本 大容量 炭酸水 ハイボール 割り材 高評価 6000円以内（クラウドファンディング対象）",
@@ -370,16 +374,16 @@
         "fetch_errors": 0,
         "queries": 3,
         "fetched": 90,
-        "normalized": 19,
+        "normalized": 18,
         "exact_duplicates": 4,
         "practical_duplicates": 0,
-        "accepted_unique": 15,
-        "included_available": 10,
+        "accepted_unique": 14,
+        "included_available": 9,
         "shipping_unknown_available": 5,
-        "displayed_included": 10,
+        "displayed_included": 9,
         "displayed_shipping_unknown": 5,
         "reasons": {
-          "ambiguous_quantity": 44,
+          "ambiguous_quantity": 45,
           "wrong_product_type": 16,
           "restricted_or_selectable_product": 6,
           "limited_purchase": 4,
@@ -410,7 +414,7 @@
         "rejection_samples": {
           "ambiguous_quantity": [
             "＼1本約49.2円〜／【公式】水 500ml 48本 送料無料 天然水 ミネラルウォーター ラベルレス 48本 富士山の天然水 まとめ買い 水 ストック 軟水 【代引不可】",
-            "『送料無料！』（地域限定）エスオーシー 温泉水99 500mlペットボトル（24本入り1ケース）SOC ミネラルウォーター 天然水 お水 アルカリイオン水",
+            "国産 ミネラルウォーター ピュアの森 水 500ml 24本 2箱【 計48本 】 軟水 ファスティング 水断食 断食 【 楽天グルメ大賞2020受賞 】【 送料無料 】 硝酸態窒素 亜硝酸態窒素 PFOS PFOA PFAS 検出限界以下",
             "国産 ミネラルウォーター ピュアの森 水 500ml 24本 2箱【 計48本 】 軟水 ファスティング 水断食 断食 【 楽天グルメ大賞2020受賞 】【 送料無料 】 硝酸態窒素 亜硝酸態窒素 PFOS PFOA PFAS 検出限界以下"
           ],
           "wrong_product_type": [
@@ -433,9 +437,9 @@
           ]
         }
       },
-      "included_count": 10,
+      "included_count": 9,
       "shipping_unknown_count": 5,
-      "history_ready_count": 10,
+      "history_ready_count": 9,
       "history_ready_rate": 1.0
     },
     "pasta": {
@@ -446,16 +450,16 @@
         "fetch_errors": 0,
         "queries": 3,
         "fetched": 90,
-        "normalized": 58,
+        "normalized": 57,
         "exact_duplicates": 1,
         "practical_duplicates": 0,
-        "accepted_unique": 57,
+        "accepted_unique": 56,
         "included_available": 16,
-        "shipping_unknown_available": 41,
+        "shipping_unknown_available": 40,
         "displayed_included": 16,
         "displayed_shipping_unknown": 20,
         "reasons": {
-          "wrong_product_type": 15,
+          "wrong_product_type": 16,
           "ambiguous_quantity": 10,
           "restricted_or_selectable_product": 3,
           "missing_category_evidence": 4
@@ -494,10 +498,6 @@
             "after": "【送料一律540円】オーサワの有機スパゲッティ 500g×6袋"
           },
           {
-            "before": "【 スーパーSALE エントリーでP10倍 】明治屋 ガロファロ ヴェルミチェッリ 500g × 6袋 スパゲッティ 2.2mm 【 まとめ買い 】",
-            "after": "明治屋 ガロファロ ヴェルミチェッリ 500g × 6袋 スパゲッティ 2.2mm 【 まとめ買い 】"
-          },
-          {
             "before": "昭和産業 (SHOWA) スパゲッティ1.6mm 1kg×15袋入｜ 送料無料 パスタ スパゲティ スパゲッティ 乾麺 麺",
             "after": "昭和産業 (SHOWA) スパゲッティ1.6mm 1kg×15袋入｜ パスタ スパゲティ スパゲッティ 乾麺 麺"
           },
@@ -508,13 +508,17 @@
           {
             "before": "昭和産業 (SHOWA) スパゲッティ1.6mm 1kg×15袋入｜ 送料無料 パスタ スパゲティ スパゲッティ 乾麺 麺",
             "after": "昭和産業 (SHOWA) スパゲッティ1.6mm 1kg×15袋入｜ パスタ スパゲティ スパゲッティ 乾麺 麺"
+          },
+          {
+            "before": "GRANFIRO　グランフィーロ/スパゲッティ　No.5　(1.45mm)/大容量/業務用/3kg×5袋",
+            "after": "GRANFIRO グランフィーロ/スパゲッティ No.5 (1.45mm)/大容量/業務用/3kg×5袋"
           }
         ],
         "rejection_samples": {
           "wrong_product_type": [
             "カロリ ブロンズ パスタ 3kg スパゲッティ 1.9mm 500g x 6袋セット イタリア産 パスタ 手打ち風 生パスタ風 ブロンズ仕上げ 低温乾燥 乾麺 pasta caroli spaghetti 太め 太麺 買い置き 手土産 送料無料 ssbpd24",
-            "【並行輸入品】【6袋セット】 パスタ ディチェコ スパゲッティーニ No.11 500g スパゲッティ 約1.6mm イタリア産 イタリア 豊かな歯ごたえ たしかなのどごし パスタソースが絡みやすい 麺 乾麺 ロングパスタ パスタ麺 まとめ買い *[2612SX]",
-            "【並行輸入品】【6袋セット】 パスタ ディチェコ スパゲッティーニ No.11 500g スパゲッティ 約1.6mm イタリア産 イタリア 豊かな歯ごたえ たしかなのどごし パスタソースが絡みやすい 麺 乾麺 ロングパスタ パスタ麺 まとめ買い *【wkn】[2612SE]"
+            "【並行輸入品】【6袋セット】 パスタ ディチェコ スパゲッティーニ No.11 500g スパゲッティ 約1.6mm イタリア産 イタリア 豊かな歯ごたえ たしかなのどごし パスタソースが絡みやすい 麺 乾麺 ロングパスタ パスタ麺 まとめ買い *【wkn】[2612SE]",
+            "【並行輸入品】【6袋セット】 パスタ ディチェコ スパゲッティーニ No.11 500g スパゲッティ 約1.6mm イタリア産 イタリア 豊かな歯ごたえ たしかなのどごし パスタソースが絡みやすい 麺 乾麺 ロングパスタ パスタ麺 まとめ買い *[2612SX]"
           ],
           "ambiguous_quantity": [
             "【送料無料】【6袋】ダル・クオーレ スパゲティ　1.4mm 6袋×500g　イタリア産 ロングパスタ 南イタリア スパゲティ 1.4mm パスタ　イタリアン　有名レストラン　ダルクオーレ　DAL CUORE",
@@ -528,8 +532,8 @@
           ],
           "missing_category_evidence": [
             "【 スーパーSALE エントリーでP10倍 】雪和食品 デュラム小麦粉セモリナ 1kg × 5袋【まとめ買い】",
-            "【 スーパーSALE エントリーでP10倍 】雪和食品 デュラム小麦粉セモリナ 1kg × 3袋【まとめ買い】",
-            "【 スーパーSALE エントリーでP10倍 】雪和食品 デュラム小麦粉セモリナ 1kg"
+            "【 スーパーSALE エントリーでP10倍 】雪和食品 デュラム小麦粉セモリナ 1kg",
+            "【 スーパーSALE エントリーでP10倍 】雪和食品 デュラム小麦粉セモリナ 1kg × 3袋【まとめ買い】"
           ]
         }
       },
@@ -546,29 +550,29 @@
         "fetch_errors": 0,
         "queries": 3,
         "fetched": 90,
-        "normalized": 29,
+        "normalized": 30,
         "exact_duplicates": 0,
         "practical_duplicates": 0,
-        "accepted_unique": 29,
-        "included_available": 13,
+        "accepted_unique": 30,
+        "included_available": 14,
         "shipping_unknown_available": 16,
-        "displayed_included": 13,
+        "displayed_included": 14,
         "displayed_shipping_unknown": 16,
         "reasons": {
           "wrong_product_type": 21,
-          "ambiguous_quantity": 27,
+          "ambiguous_quantity": 26,
           "restricted_or_selectable_product": 9,
-          "limited_purchase": 2,
-          "missing_category_evidence": 2
+          "missing_category_evidence": 2,
+          "limited_purchase": 2
         },
         "cleaned_examples": [
           {
-            "before": "フルーツグラノラ グラノーラ 脂質70％オフ ケロッグ 1kg×2袋 訳あり 賞味期限2026年12月31日 アウトレットコストコ 通販 送料無料 関連商品 フルグラ フルーツグラノーラ",
-            "after": "フルーツグラノラ グラノーラ 脂質70％オフ ケロッグ 1kg×2袋 訳あり 賞味期限2026年12月31日 アウトレットコストコ 通販 関連商品 フルグラ フルーツグラノーラ"
-          },
-          {
             "before": "ケロッグ グラノーラ フルーツ グラノラ 脂質70％オフ 1kg 訳あり 賞味期限2026年12月31日 アウトレット コストコ 通販 送料無料",
             "after": "ケロッグ グラノーラ フルーツ グラノラ 脂質70％オフ 1kg 訳あり 賞味期限2026年12月31日 アウトレット コストコ 通販"
+          },
+          {
+            "before": "フルーツグラノラ グラノーラ 脂質70％オフ ケロッグ 1kg×2袋 訳あり 賞味期限2026年12月31日 アウトレットコストコ 通販 送料無料 関連商品 フルグラ フルーツグラノーラ",
+            "after": "フルーツグラノラ グラノーラ 脂質70％オフ ケロッグ 1kg×2袋 訳あり 賞味期限2026年12月31日 アウトレットコストコ 通販 関連商品 フルグラ フルーツグラノーラ"
           },
           {
             "before": "【COSTCO】コストコ【Natures Path Foods】 ラブクランチ　オーガニックグラノーラ（ダークチョコレート&レッドベリー ） 750g【送料無料】",
@@ -587,8 +591,8 @@
             "after": "フルーツグラノラ グラノーラ 脂質70％オフ ケロッグ 1kg×4袋 訳あり 賞味期限2026年12月31日 アウトレットコストコ 通販 関連商品 フルグラ フルーツグラノーラ"
           },
           {
-            "before": "【 スーパーSALE エントリーでP10倍 】アルカン マイベストグラノーラ オリジナル 200g",
-            "after": "アルカン マイベストグラノーラ オリジナル 200g"
+            "before": "ラブクランチ オーガニックグラノーラ チョコ ベリー 907gx1袋 ネイチャーズパス コストコ 通販 送料無料",
+            "after": "ラブクランチ オーガニックグラノーラ チョコ ベリー 907gx1袋 ネイチャーズパス コストコ 通販"
           },
           {
             "before": "カルビー フルグラ 700g×6袋入｜ 送料無料 フルーツグラノーラ 食物繊維 オリゴ糖 ビタミン",
@@ -627,19 +631,19 @@
             "【ふるさと納税】≪個数が選べる≫ 創業明治二十年 こうじやの甘糀グラノーラ 1個/2個/3個 【森田麹・味噌店】 無添加 グルテンフリー ドライフルーツ 手作り こうじ 糀 麹 セット ビーガン ヴィーガン ヘルシー 健康 お取り寄せ 青森県 南部町 F21U-526var",
             "【1種類を選べる】カルビー フルグラ／マイグラ(6袋)"
           ],
-          "limited_purchase": [
-            "【ふるさと納税】＜定期便3回＞無添加 フルーツグラノーラ 250g×3袋 750g（計2.25kg）自家製 フルーツグラノーラ ／ 着色料不使用 オーガニック 果物 ヨーグルト 牛乳 シリアル 朝食 国産 ドライフルーツ ミックス クランベリー レーズン ナッツ きび砂糖 小分け グラノラ",
-            "【ふるさと納税】＜定期便6回＞ 無添加 フルーツグラノーラ 250g×3袋 750g（計4.5kg）自家製 フルーツグラノーラ ／ 着色料不使用 オーガニック 果物 ヨーグルト 牛乳 シリアル 朝食 国産 ドライフルーツ ミックス クランベリー レーズン ナッツ きび砂糖 小分け グラノラ"
-          ],
           "missing_category_evidence": [
             "カントリーF フルーツナッツミューズリー 750g",
             "カントリーF フルーツミューズリー 750g"
+          ],
+          "limited_purchase": [
+            "【ふるさと納税】＜定期便3回＞無添加 フルーツグラノーラ 250g×3袋 750g（計2.25kg）自家製 フルーツグラノーラ ／ 着色料不使用 オーガニック 果物 ヨーグルト 牛乳 シリアル 朝食 国産 ドライフルーツ ミックス クランベリー レーズン ナッツ きび砂糖 小分け グラノラ",
+            "【ふるさと納税】＜定期便6回＞ 無添加 フルーツグラノーラ 250g×3袋 750g（計4.5kg）自家製 フルーツグラノーラ ／ 着色料不使用 オーガニック 果物 ヨーグルト 牛乳 シリアル 朝食 国産 ドライフルーツ ミックス クランベリー レーズン ナッツ きび砂糖 小分け グラノラ"
           ]
         }
       },
-      "included_count": 13,
+      "included_count": 14,
       "shipping_unknown_count": 16,
-      "history_ready_count": 13,
+      "history_ready_count": 14,
       "history_ready_rate": 1.0
     },
     "retort-curry": {
@@ -651,17 +655,17 @@
         "queries": 5,
         "fetched": 150,
         "normalized": 53,
-        "exact_duplicates": 4,
+        "exact_duplicates": 3,
         "practical_duplicates": 0,
-        "accepted_unique": 49,
+        "accepted_unique": 50,
         "included_available": 13,
-        "shipping_unknown_available": 36,
+        "shipping_unknown_available": 37,
         "displayed_included": 13,
         "displayed_shipping_unknown": 20,
         "reasons": {
           "restricted_or_selectable_product": 46,
-          "ambiguous_quantity": 24,
-          "wrong_product_type": 18,
+          "ambiguous_quantity": 26,
+          "wrong_product_type": 16,
           "limited_purchase": 3,
           "missing_category_evidence": 6
         },
@@ -679,16 +683,16 @@
             "after": "ハチ食品 スパイシーカレー お徳用 中辛 (180g×10袋)×4個入｜ Hachi レトルトカレー 10P 中辛"
           },
           {
-            "before": "ハウス食品 カレーマルシェ 中辛 180g×30個入｜ 送料無料 カレー レトルト カレーマルシェ レトルトカレー",
-            "after": "ハウス食品 カレーマルシェ 中辛 180g×30個入｜ カレー レトルト カレーマルシェ レトルトカレー"
-          },
-          {
             "before": "ハウス食品 カレーマルシェ 甘口 180g×30個入｜ 送料無料 カレー レトルト カレーマルシェ レトルトカレー",
             "after": "ハウス食品 カレーマルシェ 甘口 180g×30個入｜ カレー レトルト カレーマルシェ レトルトカレー"
           },
           {
             "before": "神戸アールティー チキンココナッツカレー 180g×10箱 ≪パッケージ版≫ 送料無料 Chicken Coconut Curry レトルトカレー マイルド 鶏肉 長期保存 常温保存 ギフト まとめ買い セット商品",
             "after": "神戸アールティー チキンココナッツカレー 180g×10箱 ≪パッケージ版≫ Chicken Coconut Curry レトルトカレー マイルド 鶏肉 長期保存 常温保存 ギフト まとめ買い セット商品"
+          },
+          {
+            "before": "ハウス食品 カレーマルシェ 中辛 180g×30個入｜ 送料無料 カレー レトルト カレーマルシェ レトルトカレー",
+            "after": "ハウス食品 カレーマルシェ 中辛 180g×30個入｜ カレー レトルト カレーマルシェ レトルトカレー"
           },
           {
             "before": "カゴメ 大豆ミートのキーマカレー 180g×30個入｜ 送料無料 カレー レトルト 野菜 レトルトカレー ヴィーガン",
@@ -718,18 +722,18 @@
         "rejection_samples": {
           "restricted_or_selectable_product": [
             "【ふるさと納税】 カレー アサリカレー 10袋 180g×10 冷凍 無水カレー スパイス 11種類 豊富 和だし 香辛料 レトルトカレー 簡単 旨味 鰹 昆布 椎茸 出汁 薬膳 スパイスカレー 化学調味料不使用 175DENOカレー 北海道 札幌市",
-            "【ふるさと納税】松屋 オリジナルカレーの具 180g 10袋 カレー レトルトカレー 辛口 スパイス カレギュウ レトルト 冷凍 時短 簡単 便利 手抜き レンチン おかず 保存食 備蓄 夜食 まとめ買い お取り寄せ グルメ 埼玉県 嵐山町",
-            "【ふるさと納税】 カレー 肉 グルテンフリー バターチキンカレー 180g×10袋 肉 牛 グルテンフリーカレー カレー ご当地カレー ビーフカレー 簡易包装 レトルトカレー 便利 奈良おおの農園 奈良県 奈良市 なら"
+            "【ふるさと納税】 カレー 肉 グルテンフリー バターチキンカレー 180g×10袋 肉 牛 グルテンフリーカレー カレー ご当地カレー ビーフカレー 簡易包装 レトルトカレー 便利 奈良おおの農園 奈良県 奈良市 なら",
+            "【ふるさと納税】松屋 オリジナルカレーの具 180g 10袋 カレー レトルトカレー 辛口 スパイス カレギュウ レトルト 冷凍 時短 簡単 便利 手抜き レンチン おかず 保存食 備蓄 夜食 まとめ買い お取り寄せ グルメ 埼玉県 嵐山町"
           ],
           "ambiguous_quantity": [
             "てまごこちカレー 甘口(180g×1・2・5・10袋)【一部送料無料】宮崎県産 九州 国産 レトルトカレー レストラン フレンチカレー 野菜 ベジカレー チキンカレー 鶏肉 こども 子供カレー オムカレー 美味しい シェフ監修 取り寄せ プレゼント ギフト 入学 卒業祝い ホワイトデー",
-            "ニチレイ　ビーフカレー中辛200g 20食(5食入×4パック) レストランユース レトルトカレー 業務用◇保存食 非常食 キャンプ用にも 関東近県送料無料 ◎",
-            "デカ盛り ハンバーグカレー レトルトカレー 国産鶏肉 使用 200g 1人前 × 20食セット 中辛 ボリューム満点 電子レンジ 簡単調理"
+            "江崎グリコ ビーフカレーLEE 辛さ×10倍 180g×10個入｜ 送料無料 リー レトルトカレー スパイス",
+            "ニチレイ　ビーフカレー中辛200g 20食(5食入×4パック) レストランユース レトルトカレー 業務用◇保存食 非常食 キャンプ用にも 関東近県送料無料 ◎"
           ],
           "wrong_product_type": [
-            "大塚食品 ボンカレーゴールド 辛口 180g×30個入｜ 送料無料 カレー ルー レトルトカレー カレールウ 辛口",
+            "新宿中村屋 インドカリー 濃厚ビーフ 180g×5箱入｜ 送料無料 カレールー レトルトカレー インドカレー",
             "中村屋 純欧風ビーフカリー コク深いデミの芳醇リッチ 180g×5箱入｜ 送料無料 中辛 カレールー レトルトカレー",
-            "中村屋 純欧風ビーフカリー コク深いデミの芳醇リッチ 180g×5箱入×(2ケース)｜ 送料無料 中辛 カレールー レトルトカレー"
+            "大塚食品 ボンカレーゴールド 辛口 180g×30個入｜ 送料無料 カレー ルー レトルトカレー カレールウ 辛口"
           ],
           "limited_purchase": [
             "【ふるさと納税】 カレー レトルト レンジ グリコ 辛口 LEE リー 10食セット 選べる辛さ 3種類 10倍 20倍 30倍 ｜ 定期便 3ヶ月 6ヶ月 12ヶ月 ｜ glico 保存食 レトルト食品 時短 湯煎 備蓄 簡単調理 常温 レトルトカレー 激辛 スパイスカレー ビーフカレー 生活応援",
@@ -756,19 +760,19 @@
         "fetch_errors": 0,
         "queries": 9,
         "fetched": 245,
-        "normalized": 75,
+        "normalized": 74,
         "exact_duplicates": 8,
         "practical_duplicates": 0,
-        "accepted_unique": 67,
+        "accepted_unique": 66,
         "included_available": 5,
-        "shipping_unknown_available": 62,
+        "shipping_unknown_available": 61,
         "displayed_included": 5,
         "displayed_shipping_unknown": 20,
         "reasons": {
-          "wrong_product_type": 32,
-          "set_count_conflict": 54,
+          "wrong_product_type": 30,
+          "restricted_or_selectable_product": 38,
+          "set_count_conflict": 56,
           "ambiguous_quantity": 38,
-          "restricted_or_selectable_product": 37,
           "missing_category_evidence": 9
         },
         "cleaned_examples": [
@@ -781,6 +785,10 @@
             "after": "サッポロ一番 みそラーメン 5食×6袋入 30食"
           },
           {
+            "before": "【期間限定特売】サンヨー食品 サッポロ一番 みそラーメン 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん",
+            "after": "サンヨー食品 サッポロ一番 みそラーメン 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん"
+          },
+          {
             "before": "サッポロ一番　しょうゆ味　5食×6袋入　30食入",
             "after": "サッポロ一番 しょうゆ味 5食×6袋入 30食入"
           },
@@ -789,16 +797,12 @@
             "after": "サッポロ一番 塩らーめん 5食×6袋入 30食"
           },
           {
-            "before": "【期間限定特売】サンヨー食品 サッポロ一番 みそラーメン 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん",
-            "after": "サンヨー食品 サッポロ一番 みそラーメン 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん"
+            "before": "マルちゃん正麺　醤油味　5食×6袋入　30食",
+            "after": "マルちゃん正麺 醤油味 5食×6袋入 30食"
           },
           {
             "before": "東洋水産　マルちゃん正麺　塩味5食×6袋入　30食",
             "after": "東洋水産 マルちゃん正麺 塩味5食×6袋入 30食"
-          },
-          {
-            "before": "マルちゃん正麺　醤油味　5食×6袋入　30食",
-            "after": "マルちゃん正麺 醤油味 5食×6袋入 30食"
           },
           {
             "before": "日清　チキンラーメン5食入り×6袋(KT)",
@@ -827,6 +831,11 @@
             "サッポロ一番 アラビヤン焼そば 5食パック x 6袋 （計30食） 袋めん アラビヤン焼きそば アラビアン",
             "サッポロ一番 アラビヤン焼そば 5食パック x 6袋 （計30食） 袋めん アラビヤン焼きそば アラビアン"
           ],
+          "restricted_or_selectable_product": [
+            "日清 サッポロ一番 マルちゃん 袋めん 5食パック 組み合わせ選べる6袋 (計30食) インスタントラーメン",
+            "【選べるセット】【サンヨー食品】サッポロ一番 袋麺5食パック＜4種から選べる 6袋セット(30食分)＞ (しょうゆ/しお/みそ/塩とんこつ)",
+            "日清 サッポロ一番 マルちゃん 袋めん 5食パック 組み合わせ選べる6袋 (計30食) インスタントラーメン"
+          ],
           "set_count_conflict": [
             "サッポロ一番 塩ラーメン 袋麺 5食パック×6袋(30食)",
             "サッポロ一番 塩ラーメン 袋麺 5食パック×6袋(30食)",
@@ -836,11 +845,6 @@
             "サンヨー食品 サッポロ一番 みそラーメン 1箱5食入×6袋",
             "サンヨー食品 サッポロ一番 しょうゆ味 1箱5食入×6袋",
             "サンヨー食品 サッポロ一番 塩らーめん 1箱5食入×6袋"
-          ],
-          "restricted_or_selectable_product": [
-            "日清 サッポロ一番 マルちゃん 袋めん 5食パック 組み合わせ選べる6袋 (計30食) インスタントラーメン",
-            "【選べるセット】【サンヨー食品】サッポロ一番 袋麺5食パック＜4種から選べる 6袋セット(30食分)＞ (しょうゆ/しお/みそ/塩とんこつ)",
-            "【選べるセット】【サンヨー食品】サッポロ一番 袋麺5食パック＜4種から選べる 6袋セット(30食分)＞ (しょうゆ/しお/みそ/塩とんこつ)"
           ],
           "missing_category_evidence": [
             "【日清食品】 ミニーズ ＜西＞ 30食 (5食×6袋)",
@@ -866,9 +870,9 @@
         "exact_duplicates": 0,
         "practical_duplicates": 0,
         "accepted_unique": 28,
-        "included_available": 6,
-        "shipping_unknown_available": 22,
-        "displayed_included": 6,
+        "included_available": 5,
+        "shipping_unknown_available": 23,
+        "displayed_included": 5,
         "displayed_shipping_unknown": 20,
         "reasons": {
           "missing_category_evidence": 7,
@@ -945,21 +949,21 @@
           ]
         }
       },
-      "included_count": 6,
+      "included_count": 5,
       "shipping_unknown_count": 20,
-      "history_ready_count": 6,
+      "history_ready_count": 5,
       "history_ready_rate": 1.0
     }
   },
   "price_history": {
-    "ready_count": 132,
-    "included_count": 132,
+    "ready_count": 130,
+    "included_count": 130,
     "ready_rate": 1.0,
     "deal_count": 5
   },
   "auto_seo": {
     "minimum_products": 3,
-    "published_count": 13,
+    "published_count": 12,
     "pages": [
       {
         "slug": "pack-rice-24-servings-cost",
@@ -998,12 +1002,6 @@
         "title": "ロールドオーツのコスパ比較"
       },
       {
-        "slug": "mineral-water-500ml-24-cost",
-        "category_id": "mineral-water",
-        "matched_count": 3,
-        "title": "ミネラルウォーター500ml前後24本のコスパ比較"
-      },
-      {
         "slug": "mineral-water-2l-cost",
         "category_id": "mineral-water",
         "matched_count": 4,
@@ -1024,7 +1022,7 @@
       {
         "slug": "granola-500g-plus-cost",
         "category_id": "granola",
-        "matched_count": 13,
+        "matched_count": 14,
         "title": "グラノーラ500g以上のコスパ比較"
       },
       {
