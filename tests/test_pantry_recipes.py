@@ -282,10 +282,10 @@ class PantryRecipeTests(unittest.TestCase):
     def test_library_reference_coverage_snapshot(self):
         from pantry_nutrition import coverage_summary
         summary = coverage_summary(select_recipes({}, self.now.date()))
-        self.assertEqual(summary["ingredients"], 421)
-        self.assertEqual(summary["mapped_ingredients"], 239)
+        self.assertEqual(summary["ingredients"], 425)
+        self.assertEqual(summary["mapped_ingredients"], 254)
         self.assertEqual(summary["recipes_with_reference"], 96)
-        self.assertEqual(summary["fully_mapped_recipes"], 20)
+        self.assertEqual(summary["fully_mapped_recipes"], 25)
 
     def test_exact_product_nutrition_label_and_missing_fiber(self):
         from pantry_product_nutrition import RECORDS, product_nutrition, render_product_nutrition
@@ -443,3 +443,18 @@ class PantryRecipeTests(unittest.TestCase):
             self.assertIsNotNone(recipe_nutrition_totals(plans[slug]), slug)
         self.assertIsNone(recipe_nutrition_totals(plans["rice-ginger"])["fiber"])
         self.assertIsNone(recipe_nutrition_totals(plans["oat-porridge-miso"])["fat"])
+
+    def test_clam_kombu_and_measured_seasonings_unlock_five_recipes(self):
+        from pantry_nutrition import reference_extra
+        from pantry_product_nutrition import recipe_nutrition_totals
+        self.assertEqual(reference_extra(("あさり水煮缶","60g","主菜"))["values"]["protein"], Decimal("12.18"))
+        self.assertEqual(reference_extra(("塩昆布","5g","副菜"))["values"]["salt"], Decimal("0.9"))
+        self.assertEqual(reference_extra(("食塩","0.5g",""))["values"]["salt"], Decimal("0.4975"))
+        self.assertEqual(reference_extra(("ホールトマト缶（食塩無添加）","150g","副菜"))["values"]["fiber"], Decimal("1.95"))
+        self.assertIsNone(reference_extra(("カットトマト缶","150g","副菜")))
+        plans = {p["slug"]: p for p in select_recipes({}, self.now.date())}
+        for slug in ("rice-kabocha","rice-sweetpotato","rice-chirashi","pasta-clam","pasta-meat-sauce"):
+            totals = recipe_nutrition_totals(plans[slug])
+            self.assertIsNotNone(totals, slug)
+            self.assertIsNotNone(totals["energy"], slug)
+            self.assertIsNotNone(totals["salt"], slug)
