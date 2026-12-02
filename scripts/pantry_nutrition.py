@@ -37,6 +37,12 @@ REFERENCE = {
     ("extra", "無糖ヨーグルト"): ("13025", "ヨーグルト・全脂無糖", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13025_7", ("56","3.6","3.0","4.9","0","0.1")),
     ("extra", "にんじん"): ("06212", "にんじん・根・皮つき・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06212_7", ("35","0.7","0.2","9.3","2.8","0.1")),
     ("extra", "ほうれん草"): ("06267", "ほうれんそう・葉・通年平均・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06267_7", ("18","2.2","0.4","3.1","2.8","0")),
+    ("extra", "しめじ"): ("08016", "ぶなしめじ・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=8_08016_7", ("26","2.7","0.5","4.8","3.0","0")),
+    ("extra", "まいたけ"): ("08028", "まいたけ・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=08_08028_6", ("22","2.0","0.5","4.4","3.5","0")),
+    ("extra", "バナナ"): ("07107", "バナナ・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=07_07107_7", ("93","1.1","0.2","22.5","1.1","0")),
+    ("extra", "りんご"): ("07176", "りんご・皮つき・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_07176_7", ("56","0.2","0.3","16.2","1.9","0")),
+    ("extra", "木綿豆腐"): ("04032", "木綿豆腐", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04032_7", ("73","7.0","4.9","1.5","1.1","0")),
+    ("extra", "絹ごし豆腐"): ("04033", "絹ごし豆腐", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04033_7", ("56","5.3","3.5","2.0","0.9","0")),
 }
 
 def reference_extra(extra):
@@ -50,6 +56,9 @@ def reference_extra(extra):
     elif label == "卵" and amount == "1個":
         grams = Decimal(50)
         note = "卵1個の可食部を50gと仮定した参考値。実際の大きさで変わります。"
+    elif label == "バナナ" and amount in ("1本", "1/2本"):
+        grams = Decimal(100 if amount == "1本" else 50)
+        note = "バナナ1本の可食部を100gと仮定した参考値。実際の大きさで変わります。"
     elif label == "牛乳" and re.fullmatch(r"[0-9]+(?:\.[0-9]+)?ml", amount):
         grams = Decimal(amount[:-2]) * Decimal("1.032")
         note = f"普通牛乳{amount}を{grams.normalize():f}gに換算（成分表備考：100mL＝103.2g）。"
@@ -86,10 +95,33 @@ def reference_portion(spec):
         return None
     return {"number": number, "name": name, "url": url, "grams": grams, "values": result}
 
+def reference_candidates(specs, extras=()):
+    return [(spec[1], reference_portion(spec)) for spec in specs] + [
+        (extra[0], reference_extra(extra)) for extra in extras
+    ]
+
+def coverage_summary(recipes):
+    """Audit recipe and ingredient-line coverage, not nutrient completeness."""
+    summary = {"recipes": 0, "recipes_with_reference": 0, "fully_mapped_recipes": 0,
+               "ingredients": 0, "mapped_ingredients": 0}
+    missing = {}
+    for recipe in recipes:
+        candidates = reference_candidates(recipe["ingredients"], recipe["extras"])
+        n = sum(row is not None for _, row in candidates)
+        summary["recipes"] += 1
+        summary["recipes_with_reference"] += int(n > 0)
+        summary["fully_mapped_recipes"] += int(bool(candidates) and n == len(candidates))
+        summary["ingredients"] += len(candidates)
+        summary["mapped_ingredients"] += n
+        for label, row in candidates:
+            if row is None:
+                missing[label] = missing.get(label, 0) + 1
+    summary["missing"] = dict(sorted(missing.items(), key=lambda item: (-item[1], item[0])))
+    return summary
+
 def render_reference_nutrition(specs, extras=()):
     # Material-line counts, not percentage of nutrients or mass.
-    candidates = [(spec[1], reference_portion(spec)) for spec in specs]
-    candidates += [(extra[0], reference_extra(extra)) for extra in extras]
+    candidates = reference_candidates(specs, extras)
     references = [row for _, row in candidates if row is not None]
     missing = [label for label, row in candidates if row is None]
     if not references:
@@ -111,6 +143,8 @@ def render_reference_nutrition(specs, extras=()):
             "04040": "油抜き前の重量・成分を仮定します。",
             "13025": "全脂無糖の標準品を仮定。低脂肪・無脂肪では値が異なります。",
             "06212": "皮つきの生にんじんを仮定します。",
+            "08016": "しめじはぶなしめじを仮定します。",
+            "07176": "芯を除いた皮つきのりんごを仮定します。",
         }
         note = " ".join(filter(None, (assumptions.get(row["number"], ""), row.get("conversion_note", ""))))
         assumption_html = f'<p>{escape(note)}</p>' if note else ""

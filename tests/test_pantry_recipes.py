@@ -247,3 +247,42 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn("100mL＝103.2g", html)
         self.assertIn("未計算の材料：豆腐", html)
         self.assertIn("材料2 / 3項目", html)
+
+    def test_mushroom_fruit_and_explicit_tofu_references(self):
+        from pantry_nutrition import reference_extra, render_reference_nutrition, coverage_summary
+        from pantry_recipe_library import extra_ingredients
+        cases = [
+            ("しめじ", "70g", "08016", "18.2"),
+            ("まいたけ", "80g", "08028", "17.6"),
+            ("バナナ", "1/2本", "07107", "46.5"),
+            ("りんご", "80g", "07176", "44.8"),
+            ("木綿豆腐", "150g", "04032", "109.5"),
+            ("絹ごし豆腐", "120g", "04033", "67.2"),
+        ]
+        for label, amount, number, energy in cases:
+            with self.subTest(label=label):
+                row = reference_extra((label, amount, ""))
+                self.assertEqual(row["number"], number)
+                self.assertEqual(row["values"]["energy"], Decimal(energy))
+        self.assertIsNone(reference_extra(("豆腐", "100g", "主菜")))
+        self.assertIsNone(reference_extra(("バナナ", "2本", "果物")))
+        self.assertEqual(extra_ingredients("rice-mapotofu")[0][0], "木綿豆腐")
+        self.assertEqual(extra_ingredients("cup-tofu")[0][0], "絹ごし豆腐")
+        html = render_reference_nutrition([], [("バナナ","1/2本","果物"), ("りんご","80g","果物")])
+        self.assertIn("可食部を100gと仮定", html)
+        self.assertIn("皮つきのりんご", html)
+        plans = select_recipes({}, self.now.date())
+        summary = coverage_summary(plans)
+        self.assertEqual(summary["recipes"], 100)
+        self.assertGreater(summary["recipes_with_reference"], 0)
+        self.assertLessEqual(summary["mapped_ingredients"], summary["ingredients"])
+        self.assertNotIn("豆腐", summary["missing"])
+        self.assertIn("パックご飯", summary["missing"])
+
+    def test_library_reference_coverage_snapshot(self):
+        from pantry_nutrition import coverage_summary
+        summary = coverage_summary(select_recipes({}, self.now.date()))
+        self.assertEqual(summary["ingredients"], 408)
+        self.assertEqual(summary["mapped_ingredients"], 160)
+        self.assertEqual(summary["recipes_with_reference"], 87)
+        self.assertEqual(summary["fully_mapped_recipes"], 2)
