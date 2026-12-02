@@ -26,6 +26,7 @@ from product_quality import (
     quantity_signature,
 )
 from price_history import apply_price_history, load_price_history, save_price_history
+from pantry_recipes import render_recipe_shelf
 from pack_rice_planner import render_planner, render_quantity_only_planner, render_pack_size_comparison
 from marketplace_comparison import (collect_pair, collect_expansion_pair, render_category_pairs,
                                     ADDITIONAL_PAIR_SPECS, ADDITIONAL_COLLECTION_SPECS,
@@ -1033,6 +1034,7 @@ def deals_page(results: dict, updated: datetime) -> str:
 <div class="category-hero-art">{guide_mascot()}</div></div></header>
 {service_shortcuts_html()}
 <main class="wrap">{body}
+{render_recipe_shelf(results, updated, prefix="../", image_html=product_image_html)}
 <section class="section explain"><h2>「今は安め」の判定について</h2>
 <p>未来の価格を予測するものではありません。実測履歴だけを使い、値下がり・30日内最安水準・過去30日との差から表示します。</p>
 <p><a class="finder-go" href="../">トップへ戻る →</a></p></section>
@@ -1478,7 +1480,7 @@ def comparison_flow_html() -> str:
 </section>"""
 
 
-CSS = (Path(__file__).parent / "marche.css").read_text(encoding="utf-8") + (Path(__file__).parent / "market.css").read_text(encoding="utf-8")
+CSS = (Path(__file__).parent / "marche.css").read_text(encoding="utf-8") + (Path(__file__).parent / "market.css").read_text(encoding="utf-8") + (Path(__file__).parent / "pantry_recipes.css").read_text(encoding="utf-8")
 
 
 JS = Path(__file__).with_name('market.js').read_text(encoding='utf-8')
@@ -2463,7 +2465,7 @@ def home_page(results: dict, updated: datetime, guide_specs: list[dict] | None =
 <span class="brand">Welcome to your everyday marché.</span>
 <h1>いつもの食品を、<br>買う量まで比べて選ぶ。</h1>
 <p class="lead">1食・1本あたりの単価と、実際に払う金額。<br>条件をそろえた商品から、必要な分を選べます。</p>
-<div class="hero-actions"><a class="cta" href="#today-market" data-start-route="today">いま比べられる商品を見る →</a></div><div class="hero-last-choice" data-finder-last-choice hidden><span data-finder-last-choice-label></span><a href="#quick-finder" data-finder-resume>前回の条件で見る →</a><button type="button" data-finder-forget>記憶を消す</button></div><div class="hero-subroutes"><a href="#quick-finder" data-hero-primary data-start-route="finder">条件でさらに絞り込む</a><a href="#categories">売り場から選ぶ</a>{featured_24}</div>
+<div class="hero-actions"><a class="cta" href="#today-market" data-start-route="today">いま比べられる商品を見る →</a></div><div class="hero-last-choice" data-finder-last-choice hidden><span data-finder-last-choice-label></span><a href="#quick-finder" data-finder-resume>前回の条件で見る →</a><button type="button" data-finder-forget>記憶を消す</button></div><div class="hero-subroutes"><a href="#quick-finder" data-hero-primary data-start-route="finder">条件でさらに絞り込む</a><a href="#categories">売り場から選ぶ</a><a href="#pantry-recipes">食卓から選ぶ</a>{featured_24}</div>
 <div class="hero-proof"><span><strong>{active_count}</strong><small>売り場</small></span><span><strong>{included_count}</strong><small>送料込み確認商品</small></span><span><strong>毎日</strong><small>価格を更新</small></span></div>
 <p class="note">最終価格確認: {updated:%Y-%m-%d %H:%M} JST</p>
 </div>
@@ -2472,6 +2474,7 @@ def home_page(results: dict, updated: datetime, guide_specs: list[dict] | None =
 {service_shortcuts_html()}
 <main class="wrap">
 {today_market_html(results, updated)}
+{render_recipe_shelf(results, updated, image_html=product_image_html)}
 {choice_finder_html(results)}
 {discovery_shelves_html(results)}
 <section class="section" id="categories">
