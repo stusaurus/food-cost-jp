@@ -264,7 +264,7 @@ gtag('config','G-GFVSZ8YDQ5',{site_id:'food_cost_jp',operator_test:window.foodCo
 <h1>保存した商品の<br>値下がりだけ追う。</h1>
 <p class="lead">「あとで見る」に入れた商品を、最新の楽天取得データと照合して確認します。</p>
 <div class="hero-tags"><span class="hero-tag">現在価格</span><span class="hero-tag">前回比</span><span class="hero-tag">記録内最安</span></div>
-<p class="note">サイト最終更新: 2026-12-01 23:17 JST</p></div>
+<p class="note">サイト最終更新: 2026-12-02 18:22 JST</p></div>
 <div class="category-hero-art"><img class="guide-mascot" src="https://stusaurus.github.io/food-cost-jp/assets/marche-rice.webp" width="768" height="512" alt="" loading="lazy"></div></div></header>
 <nav class="service-shortcuts" aria-label="主要メニュー">
 <a href="https://stusaurus.github.io/food-cost-jp/"><span>⌂</span>トップ</a>
@@ -658,7 +658,7 @@ if((saved.length||compared.length)&&typeof fetch==='function')fetch('https://stu
 })();
 
 // Hide expired cross-market quotes and purchase links without changing the existing ranking.
-(()=>{const section=document.getElementById('marketplace-comparison');if(!section)return;const expiry=Date.parse(section.dataset.priceExpiry);const refresh=()=>{if(!Number.isFinite(expiry)||Date.now()>=expiry){section.replaceChildren();section.hidden=true;}};refresh();if(!section.hidden) setTimeout(refresh,Math.max(0,Math.min(expiry-Date.now(),172800000)));})();
+(()=>{for(const section of document.querySelectorAll('[data-marketplace-pair],#marketplace-comparison')){const expiry=Date.parse(section.dataset.priceExpiry);const refresh=()=>{if(!Number.isFinite(expiry)||Date.now()>=expiry){section.replaceChildren();section.hidden=true;}};refresh();if(!section.hidden) setTimeout(refresh,Math.max(0,Math.min(expiry-Date.now(),172800000)));}})();
 </script><script>
 (()=>{
 const KEY='food_cost_saved_v1';

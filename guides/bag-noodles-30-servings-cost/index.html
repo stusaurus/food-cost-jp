@@ -265,7 +265,7 @@ gtag('config','G-GFVSZ8YDQ5',{site_id:'food_cost_jp',operator_test:window.foodCo
 <h1>袋麺30食以上を1食あたりで比較</h1>
 <p class="lead">30食以上の箱買い・まとめ買い商品を、1食あたりの単価で比較します。</p>
 <div class="hero-tags"><span class="hero-tag">送料込みを優先</span><span class="hero-tag">実データ連動</span><span class="hero-tag">数量曖昧は除外</span></div>
-<p class="note">最終価格確認: 2026-12-01 23:17 JST</p></div>
+<p class="note">最終価格確認: 2026-12-02 18:22 JST</p></div>
 <div class="category-hero-art bag-noodles"><span class="category-symbol" aria-hidden="true"><b>🍜</b><small>袋麺</small></span></div>
 </div></header>
 <nav class="service-shortcuts" aria-label="主要メニュー">
@@ -301,7 +301,7 @@ gtag('config','G-GFVSZ8YDQ5',{site_id:'food_cost_jp',operator_test:window.foodCo
 <details class="product-extra" data-product-extra>
 <summary>価格のうごきを見る <span>＋</span></summary>
 <div class="product-extra-body"><div class="history-card" data-history-card>
-<div class="history-head"><strong>価格履歴</strong><span>2回取得</span></div>
+<div class="history-head"><strong>価格履歴</strong><span>3回取得</span></div>
 <div class="history-toolbar"><div class="history-tabs">
 <button type="button" class="selected" data-history-range="7日">7日</button>
 <button type="button" data-history-range="30日">30日</button>
@@ -315,7 +315,7 @@ gtag('config','G-GFVSZ8YDQ5',{site_id:'food_cost_jp',operator_test:window.foodCo
 </div>
 <svg class="sparkline neutral" viewBox="0 0 180 64" role="img" aria-label="7日価格推移">
 <line x1="6" y1="58" x2="174" y2="58" class="spark-grid"/>
-<polyline points="6.0,32.0 174.0,32.0" fill="none" vector-effect="non-scaling-stroke"/>
+<polyline points="6.0,32.0 90.0,32.0 174.0,32.0" fill="none" vector-effect="non-scaling-stroke"/>
 <circle cx="174.0" cy="32.0" r="3.2"/>
 </svg></div><div class="history-range-panel" data-history-panel="30日" hidden>
 <div class="history-stats history-stats-4">
@@ -326,7 +326,7 @@ gtag('config','G-GFVSZ8YDQ5',{site_id:'food_cost_jp',operator_test:window.foodCo
 </div>
 <svg class="sparkline neutral" viewBox="0 0 180 64" role="img" aria-label="30日価格推移">
 <line x1="6" y1="58" x2="174" y2="58" class="spark-grid"/>
-<polyline points="6.0,32.0 174.0,32.0" fill="none" vector-effect="non-scaling-stroke"/>
+<polyline points="6.0,32.0 90.0,32.0 174.0,32.0" fill="none" vector-effect="non-scaling-stroke"/>
 <circle cx="174.0" cy="32.0" r="3.2"/>
 </svg></div>
 </div><div class="buy-signal neutral">
@@ -737,7 +737,7 @@ if((saved.length||compared.length)&&typeof fetch==='function')fetch('https://stu
 })();
 
 // Hide expired cross-market quotes and purchase links without changing the existing ranking.
-(()=>{const section=document.getElementById('marketplace-comparison');if(!section)return;const expiry=Date.parse(section.dataset.priceExpiry);const refresh=()=>{if(!Number.isFinite(expiry)||Date.now()>=expiry){section.replaceChildren();section.hidden=true;}};refresh();if(!section.hidden) setTimeout(refresh,Math.max(0,Math.min(expiry-Date.now(),172800000)));})();
+(()=>{for(const section of document.querySelectorAll('[data-marketplace-pair],#marketplace-comparison')){const expiry=Date.parse(section.dataset.priceExpiry);const refresh=()=>{if(!Number.isFinite(expiry)||Date.now()>=expiry){section.replaceChildren();section.hidden=true;}};refresh();if(!section.hidden) setTimeout(refresh,Math.max(0,Math.min(expiry-Date.now(),172800000)));}})();
 </script>
 
 
