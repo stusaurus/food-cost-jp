@@ -1,0 +1,33 @@
+
+/* Pantry recipe discovery: editorial market labels, not an invented product image. */
+.recipe-shelf{padding:clamp(16px,3vw,30px);background:#f8f2e5;border:1px solid #dfd3bd;border-radius:22px;color:#302a21;scroll-margin-top:24px}
+.recipe-shelf h2{letter-spacing:.025em}
+.recipe-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+.recipe-card{min-width:0;display:flex;flex-direction:column;border:1px solid #dbcdb6;background:#fffdf8;border-radius:16px;overflow:hidden;box-shadow:0 5px 14px #463b2110}
+.recipe-card-head{padding:20px 16px 16px;background:#e5eadb;border-bottom:1px solid #d6ddcb}
+.recipe-card:nth-child(2) .recipe-card-head{background:#f0dfca;border-color:#e5d0b6}
+.recipe-card:nth-child(3) .recipe-card-head{background:#f2e7cb;border-color:#e6d6af}
+.recipe-card-head span{font-size:.78rem;color:#594c36;font-weight:700}
+.recipe-card-head h3{font-size:1.25rem;line-height:1.4;margin:7px 0;color:#302a21}
+.recipe-card-head p{font-size:.85rem;margin:0;color:#534d40}
+.recipe-cost{display:flex;flex-direction:column;gap:4px;padding:15px 16px 3px}
+.recipe-cost span,.recipe-purchase,.recipe-saving{font-size:.82rem}
+.recipe-cost strong{font-size:1.85rem;color:#28563f;line-height:1.2;font-variant-numeric:tabular-nums}
+.recipe-saving{color:#28563f;font-weight:700;margin:8px 16px 0}
+.recipe-purchase{margin:10px 16px;color:#655c50;line-height:1.6}
+.recipe-ingredients{padding:0 16px}
+.recipe-ingredient{display:flex;gap:10px;align-items:flex-start;padding:13px 0;border-top:1px solid #e8e0d3;min-width:0}
+.recipe-ingredient>div{flex:1;min-width:0}
+.recipe-product-photo{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:7px;flex:none}
+.recipe-ingredient b,.recipe-ingredient small{display:block;overflow-wrap:anywhere}
+.recipe-ingredient b{font-size:.9rem}
+.recipe-ingredient small{font-size:.75rem;color:#625a4e;line-height:1.5;margin:3px 0}
+.recipe-discount{display:inline-block;font-size:.75rem;font-weight:700;color:#28563f;background:#e5eedc;border-radius:5px;padding:4px 6px;margin:4px 0}
+.recipe-portion{font-size:.92rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.recipe-category,.recipe-buy{display:block;font-size:.78rem;line-height:1.5;padding:9px 0;color:#28563f;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}
+.recipe-method{margin:auto 16px 16px;padding-top:12px;border-top:1px solid #e8e0d3}
+.recipe-method summary{cursor:pointer;font-weight:700;padding:7px 0;color:#28563f}
+.recipe-method p,.recipe-method small{font-size:.85rem;line-height:1.65}
+.recipe-note{margin-top:16px;line-height:1.7}
+@media(max-width:950px){.recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.recipe-grid{grid-template-columns:minmax(0,1fr)}.recipe-shelf{padding:14px}.recipe-card-head{padding:16px}.recipe-cost strong{font-size:1.65rem}.recipe-product-photo{width:44px;height:44px}}
