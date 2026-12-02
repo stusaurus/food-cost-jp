@@ -444,3 +444,32 @@ class MarketplaceComparisonTests(unittest.TestCase):
         self.assertIsNone(collect(approved=False))
         self.assertIsNone(collect(config=self.config.replace("3790012","3790024")))
         self.assertEqual(calls,[])
+
+
+    def test_wilkinson_alternative_uses_same_jan_response(self):
+        key = "wilkinson-label-free-500ml-24"
+        name = "ウィルキンソン タンサン ラベルレスボトル(500ml×24本入)【ウィルキンソン】[炭酸水 炭酸]"
+        row = dict(self.row,id="rakuten24:11109860",name=name,price=2307,
+                   quantity={"unit_volume_ml":500,"total_volume_ml":12000,"count":24},
+                   url="https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp/rakuten24/4514603420906/"}))
+        def offer(code,store,path,price):
+            return dict(self.hit,code=code,janCode="4514603420906",name=name,price=price,
+                        url="https://ck.jp.ap.valuecommerce.com/servlet/referral?"+urlencode({"sid":"3790012","pid":"456","vc_url":"https://store.shopping.yahoo.co.jp/"+store+"/"+path+".html"}))
+        first=offer("soukai_4514603420906","soukai","4514603420906",2280)
+        alt=dict(offer("caramelcafe_cot83665","caramelcafe","cot83665",3780),
+                 name="WILKINSON ウィルキンソン タンサン ラベルレス 500ml 24本 83665 強炭酸水 無糖 水 箱買い ケース買い 備蓄 ストック 日本製 コストコ 直送")
+        calls=[]
+        def collect(hits):
+            return marketplace_comparison.collect_additional_pair(key,[row],self.stamp,"test-client",self.config,approved=True,
+                request=lambda jan,*a,**kw:(calls.append(jan) or hits),now=self.now)
+        pair=collect([alt])
+        self.assertIsNotNone(pair)
+        self.assertEqual(pair.listing_key,key+"-caramel")
+        self.assertEqual(calls,["4514603420906"])
+        self.assertEqual(collect([first,alt]).listing_key,key)
+        self.assertEqual(collect([first,first,alt]).listing_key,key+"-caramel")
+        self.assertIsNone(collect([dict(alt,janCode="wrong")]))
+        self.assertIsNone(collect([dict(alt,name=name+" レモン")]))
+        self.assertIsNone(collect([alt,alt]))
+        audit=PageAudit();audit.feed(render_pair(pair,self.now))
+        self.assertFalse(audit.affiliate_errors)
