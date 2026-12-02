@@ -45,7 +45,101 @@ PAIR_SPECS = {
 
 # Additional pairs must have independently reviewed exact retailer identities.
 # Populate only after verification. An automatic JAN hint never enters here.
-ADDITIONAL_PAIR_SPECS = {}
+ADDITIONAL_PAIR_SPECS = {
+    # Both independently checked retailer pages identify the same 24-bottle case.
+    # https://item.rakuten.co.jp/rakuten24/4514603420906/
+    # https://store.shopping.yahoo.co.jp/soukai/4514603420906.html
+    "wilkinson-label-free-500ml-24": (
+        "carbonated-water",
+        ("ウィルキンソン タンサン ラベルレス 500ml×24本", "24本・12Lセット", 12,
+         "1L", "per_liter", "rakuten24:11109860", "soukai_4514603420906"),
+        "https://item.rakuten.co.jp/rakuten24/4514603420906/",
+    ),
+}
+# Independently reviewed exact case JAN and variant patterns, not guessed from title.
+ADDITIONAL_COLLECTION_SPECS = {
+    "wilkinson-label-free-500ml-24": (
+        "4514603420906", r"ウィルキンソン|wilkinson", r"タンサン", r"ラベルレス",
+        r"レモン|グレープ|ライム|オレンジ|フレーバー|トニック|ジンジャー|梅|アップル|ピーチ|ゆず|選べる|選択|アソート|詰め合わせ|訳あり|賞味期限間近|定期|初回|予約|会員限定|配送不可",
+        (None, None, 500, 12000, 24),
+    ),
+}
+ADDITIONAL_QUERY_LIMIT = 1
+
+
+def collect_additional_pair(listing_key, rows, checked_at, app_id="", affiliate_id="", *, approved=False, request=fetch, now=None):
+    """Collect one independently reviewed case, price-only; never add to rankings."""
+    if approved is not True or not app_id or not affiliate_id:
+        return None
+    try:
+        from yahoo_pack_rice_probe import normalize, discovery_signature
+        from build_site import parse_quantity
+        from product_quality import category_rejection, quantity_conflict
+        category, spec, rtarget = ADDITIONAL_PAIR_SPECS[listing_key]
+        jan, brand, variant, label, excluded, quantity = ADDITIONAL_COLLECTION_SPECS[listing_key]
+        prefix, sid, pid = affiliate_config(affiliate_id)
+        if sid != FOOD_SITE_ID:
+            return None
+        now = now or datetime.now(timezone.utc)
+        stamp = datetime.fromisoformat(checked_at)
+        if stamp.tzinfo is None or not timedelta(hours=-1) <= now-stamp <= timedelta(hours=48):
+            return None
+        def identity(title):
+            name = normalize(title)
+            if (not all(re.search(p, name) for p in (brand, variant, label))
+                    or re.search(excluded, name)):
+                return False
+            q = parse_quantity(title, category)
+            return (not category_rejection(category, title) and q
+                    and discovery_signature(q) == quantity
+                    and not quantity_conflict(title, category, q))
+        candidates = []
+        for row in rows:
+            if row.get("id") != spec[5]:
+                continue
+            link = safe_url(row.get("url"))
+            if (not link or link.scheme != "https" or link.hostname != "hb.afl.rakuten.co.jp"
+                    or parse_qs(link.query).get("pc") != [rtarget]
+                    or type(row.get("price")) is not int or row["price"] <= 0
+                    or not identity(row.get("raw_name") or row.get("name"))
+                    or discovery_signature(row.get("quantity")) != quantity):
+                continue
+            candidates.append(row)
+        if len(candidates) != 1:
+            print("ADDITIONAL_PAIR_DIAGNOSTIC", listing_key, "RAKUTEN_MATCH_COUNT", len(candidates))
+            return None
+        hits = request(jan, app_id, affiliate_prefix=prefix)
+        if not isinstance(hits, list) or any(not isinstance(h, dict) for h in hits):
+            return None
+        matches = [h for h in hits if h.get("code") == spec[6]]
+        if len(matches) != 1:
+            print("ADDITIONAL_PAIR_DIAGNOSTIC", listing_key, "YAHOO_CODE_COUNT", len(matches))
+            return None
+        h = matches[0]
+        shipping = h.get("shipping")
+        terms = " ".join(normalize(h.get(k)) for k in ("name", "headLine", "description"))
+        # Explicit fees are allowed only because the additional card never
+        # claims a shipping-inclusive price. Exclude unavailable destinations,
+        # conditional purchases and any title/quantity/identity conflict.
+        if (h.get("janCode") != jan or not identity(h.get("name"))
+                or re.search(r"配送不可|発送不可|配送対象外|お届け不可|定期購入|初回限定|会員限定", terms)
+                or not affiliate_target(h, app_id, sid, pid)
+                or h.get("inStock") is not True or h.get("condition") != "new"
+                or type(h.get("price")) is not int or h["price"] <= 0
+                or not isinstance(h.get("priceLabel"), dict) or h["priceLabel"].get("taxable") is not True
+                or not isinstance(shipping, dict) or type(shipping.get("code")) is not int
+                or shipping["code"] not in (1, 2)):
+            print("ADDITIONAL_PAIR_DIAGNOSTIC", listing_key, "YAHOO_OFFER_REJECTED")
+            return None
+        row = candidates[0]
+        pair = VerifiedPair(row["price"], h["price"], row["url"],
+                            urlunsplit(urlsplit(h["url"])._replace(scheme="https")),
+                            checked_at, now.isoformat(), category, listing_key)
+        return pair if render_pair(pair, now) else None
+    except Exception:
+        print("ADDITIONAL_PAIR_DIAGNOSTIC", listing_key, "UNAVAILABLE")
+        return None
+
 
 
 def pair_display_spec(category, listing_key=""):
