@@ -143,6 +143,11 @@ def collect_additional_pair(listing_key, rows, checked_at, app_id="", affiliate_
             if (not all(re.search(p, name) for p in (brand, variant, label))
                     or re.search(excluded, name)):
                 return False
+            # This reviewed Suntory listing uses "2L／6本" as a case
+            # separator. Normalize only the exact volume/count expression;
+            # leave other quantities and selection wording to the strict parser.
+            if listing_key == "suntory-natural-water-2l-6":
+                title = re.sub(r"(?<![\d.])2\s*[LlＬｌ]\s*[/／]\s*6\s*本", "2L×6本", title, count=1)
             q = parse_quantity(title, category)
             # The reviewed case JAN is for 3 meals x 8 retail packs, not
             # just any 24-meal bundle. Require the explicit inner/outer chain.
