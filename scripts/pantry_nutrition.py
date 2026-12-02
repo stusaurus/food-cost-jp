@@ -50,6 +50,10 @@ REFERENCE = {
     ("extra", "プロセスチーズ"): ("13040", "プロセスチーズ", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13040_8", ("313","22.7","26.0","1.3","0","2.8")),
     ("extra", "なたね油"): ("14008", "なたね油", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=14_14008_7", ("887","0","100","0","0","0")),
     ("extra", "こいくちしょうゆ"): ("17007", "こいくちしょうゆ", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17007_7", ("76","7.7","0","7.9",None,"14.5")),
+    ("extra", "にんにく"): ("06223", "にんにく・りん茎・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06223_7&MODE=0", ("129","6.4","0.9","27.5","6.2","0")),
+    ("extra", "いわし水煮缶"): ("10060", "いわし類・缶詰・水煮", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10060_7", ("168","20.7","10.6","0.1","0","0.8")),
+    ("extra", "鶏もも肉（皮なし）"): ("11224", "若どり・もも・皮なし・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11224_7", ("113","19.0","5.0","0","0","0.2")),
+    ("extra", "かつお・昆布だし（無加塩）"): ("17021", "荒節・昆布だし", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17021_7", ("2","0.3",None,"0.3",None,"0.1")),
 }
 
 def reference_extra(extra):
@@ -145,7 +149,7 @@ def render_reference_nutrition(specs, extras=()):
         cells = []
         for field, label, unit, places in NUTRIENTS:
             raw = row["values"][field]
-            value = "微量・数値未確定" if raw is None else f"{raw.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)} {unit}"
+            value = ("微量・数値未確定" if row["number"] == "17007" or (row["number"] == "17021" and field == "fat") else "未確認") if raw is None else f"{raw.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)} {unit}"
             cells.append(f'<div><dt>{label}</dt><dd>{value}</dd></div>')
         assumptions = {
             "11220": "皮なしの若どりを仮定。皮つきでは値が異なります。",
@@ -160,6 +164,8 @@ def render_reference_nutrition(specs, extras=()):
             "06048": "西洋かぼちゃの生の可食部を仮定します。",
             "10260": "ライトフレークの水煮を使用。油漬け・汁の扱いで値が異なります。",
             "17007": "食物繊維は成分表で微量（Tr）のため数値を設定しません。",
+            "17021": "食塩を加えていない天然抽出だしを使用。顆粒だし・濃縮つゆとは異なります。脂質は微量、食物繊維は数値未掲載です。",
+            "10060": "標準的な水煮缶。汁の扱い・製品で値が異なります。",
         }
         note = " ".join(filter(None, (assumptions.get(row["number"], ""), row.get("conversion_note", ""))))
         assumption_html = f'<p>{escape(note)}</p>' if note else ""

@@ -282,10 +282,10 @@ class PantryRecipeTests(unittest.TestCase):
     def test_library_reference_coverage_snapshot(self):
         from pantry_nutrition import coverage_summary
         summary = coverage_summary(select_recipes({}, self.now.date()))
-        self.assertEqual(summary["ingredients"], 413)
-        self.assertEqual(summary["mapped_ingredients"], 206)
+        self.assertEqual(summary["ingredients"], 416)
+        self.assertEqual(summary["mapped_ingredients"], 219)
         self.assertEqual(summary["recipes_with_reference"], 96)
-        self.assertEqual(summary["fully_mapped_recipes"], 8)
+        self.assertEqual(summary["fully_mapped_recipes"], 14)
 
     def test_exact_product_nutrition_label_and_missing_fiber(self):
         from pantry_product_nutrition import RECORDS, product_nutrition, render_product_nutrition
@@ -411,3 +411,20 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIsNone(recipe_nutrition_totals(plans["pasta-mushroom"])["fiber"])
         self.assertIsNotNone(recipe_nutrition_totals(plans["pasta-broccoli"]))
         self.assertIsNotNone(recipe_nutrition_totals(plans["oat-pumpkin"]))
+
+    def test_stock_and_garlic_unlock_recipe_totals_without_missing_nutrient_assumptions(self):
+        from pantry_nutrition import reference_extra, render_reference_nutrition
+        from pantry_product_nutrition import recipe_nutrition_totals
+        stock = reference_extra(("かつお・昆布だし（無加塩）","200g",""))
+        self.assertEqual(stock["values"]["energy"], Decimal("4"))
+        self.assertEqual(stock["values"]["salt"], Decimal("0.2"))
+        self.assertIsNone(stock["values"]["fat"])
+        self.assertIsNone(stock["values"]["fiber"])
+        self.assertIsNone(reference_extra(("だし","200g","")))
+        self.assertIsNone(reference_extra(("鶏もも肉","60g","主菜")))
+        self.assertIn("食物繊維</dt><dd>未確認", render_reference_nutrition([], [("かつお・昆布だし（無加塩）","200g","")]))
+        plans = {p["slug"]: p for p in select_recipes({}, self.now.date())}
+        for slug in ("pasta-tuna","pasta-chicken","pasta-sardine","oat-egg","oat-tofu","rice-chicken"):
+            self.assertIsNotNone(recipe_nutrition_totals(plans[slug]), slug)
+        self.assertIsNone(recipe_nutrition_totals(plans["oat-egg"])["fiber"])
+        self.assertIsNone(recipe_nutrition_totals(plans["rice-chicken"])["fat"])
