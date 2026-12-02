@@ -27,7 +27,7 @@ from product_quality import (
 )
 from price_history import apply_price_history, load_price_history, save_price_history
 from pack_rice_planner import render_planner, render_quantity_only_planner, render_pack_size_comparison
-from marketplace_comparison import collect_pair, collect_expansion_pair, render_pair
+from marketplace_comparison import collect_pair, collect_expansion_pair, render_category_pairs
 
 SITE_ID = "food_cost_jp"
 SITE_URL = "https://stusaurus.github.io/food-cost-jp/"
@@ -2325,8 +2325,7 @@ def category_page(category: dict, included: list[dict], other: list[dict], updat
         parts[0] = parts[0].replace('content="index,follow"', 'content="noindex,follow"')
     parts.append(category_summary(category, included, other))
     pair = marketplace_pair.get(category["id"]) if isinstance(marketplace_pair, dict) else marketplace_pair
-    if pair is not None and getattr(pair, "category", None) == category["id"]:
-        parts.append(render_pair(pair))
+    parts.append(render_category_pairs(category["id"], pair))
     if category['id'] == 'bag-noodles':
         parts.append(bag_noodle_small_pack_notice(included, other))
     if category['id'] in {'oatmeal', 'granola'}:

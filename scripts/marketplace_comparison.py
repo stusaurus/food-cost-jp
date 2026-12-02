@@ -4,6 +4,7 @@ from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 from pathlib import Path
 import html
+import re
 import sys
 from urllib.parse import urlsplit, urlunsplit, parse_qs
 
@@ -26,6 +27,7 @@ class VerifiedPair:
     rakuten_checked: str
     yahoo_checked: str
     category: str = "pack-rice"
+    listing_key: str = ""
 
 # Category, display name, set label, divisor, unit, metric, retailer IDs.
 PAIR_SPECS = {
@@ -40,6 +42,20 @@ PAIR_SPECS = {
     "oatmeal": ("アリサン 有機オートミール 1kg×3袋", "3kgセット", 30, "100g", "per_100g", "burgmarket:10000034", "sasaokaya_alishan-oatmeal-03"),
     "carbonated-water": ("チェリオ ラベルレス強炭酸水 1L×24本", "24本・24Lセット", 24, "1L", "per_liter", "whisky:10006882", "whisky_918488-2"),
 }
+
+# Additional pairs must have independently reviewed exact retailer identities.
+# Populate only after verification. An automatic JAN hint never enters here.
+ADDITIONAL_PAIR_SPECS = {}
+
+
+def pair_display_spec(category, listing_key=""):
+    if not listing_key:
+        return PAIR_SPECS.get(category)
+    if not isinstance(listing_key, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,63}", listing_key):
+        return None
+    entry = ADDITIONAL_PAIR_SPECS.get(listing_key)
+    return entry[1] if entry and entry[0] == category else None
+
 
 def collect_pair(rows, checked_at, app_id="", affiliate_id="", *, approved=False, request=fetch, now=None):
     """Only approved, live, verified food-site credentials can produce a pair."""
@@ -135,15 +151,36 @@ def render_pair(pair, now=None):
             return ""
     except (ValueError, TypeError):
         return ""
-    if pair.category not in PAIR_SPECS:
+    spec = pair_display_spec(pair.category, pair.listing_key)
+    if not spec:
         return ""
-    product, set_label, divisor, unit, metric, rid, yid = PAIR_SPECS[pair.category]
+    product, set_label, divisor, unit, metric, rid, yid = spec
+    # Independently verify each additional card's exact store destinations.
+    if pair.listing_key:
+        from yahoo_pack_rice_probe import product_target
+        r = safe_url(pair.rakuten_url)
+        y = safe_url(pair.yahoo_url)
+        if (not r or r.scheme != "https" or r.hostname != "hb.afl.rakuten.co.jp"
+                or not y or y.scheme != "https" or y.hostname != "ck.jp.ap.valuecommerce.com"
+                or y.path != "/servlet/referral"):
+            return ""
+        # Additional registry specs retain the exact Rakuten product path as
+        # their third entry, not just the store's internal item ID.
+        entry = ADDITIONAL_PAIR_SPECS[pair.listing_key]
+        rp = parse_qs(r.query).get("pc", [])
+        yp = parse_qs(y.query).get("vc_url", [])
+        params = parse_qs(y.query, keep_blank_values=True)
+        if (len(rp) != 1 or rp[0] != entry[2] or len(yp) != 1
+                or not product_target(yp[0], yid) or params.get("sid") != [FOOD_SITE_ID]
+                or len(params.get("pid", [])) != 1 or not re.fullmatch(r"[0-9]+", params["pid"][0])):
+            return ""
+    section_id = "marketplace-comparison" + ("-" + pair.listing_key if pair.listing_key else "")
     esc = html.escape
     delta = abs(pair.rakuten_price - pair.yahoo_price)
     winner = ("楽天市場" if pair.rakuten_price < pair.yahoo_price else
               "Yahoo!ショッピング" if pair.yahoo_price < pair.rakuten_price else "")
     summary = f"{winner}の掲載価格が{delta:,}円安い" if winner else "両モールの掲載価格は同額"
-    shipping_basis = "extra_or_unknown" if pair.category in {"retort-curry", "bag-noodles", "cup-noodles"} else "included_flag"
+    shipping_basis = "extra_or_unknown" if pair.listing_key or pair.category in {"retort-curry", "bag-noodles", "cup-noodles"} else "included_flag"
     def offer(market, name, price, url, sku, stamp):
         return (f'<div class="intent-card"><strong>{name}</strong>'
                 f'<p><strong>{price:,}円</strong>（{set_label}）</p>'
@@ -151,7 +188,7 @@ def render_pair(pair, now=None):
                 f'<p class="fine">確認時刻：{esc(datetime.fromisoformat(stamp).astimezone(ZoneInfo("Asia/Tokyo")).strftime("%Y-%m-%d %H:%M"))} JST</p>'
                 f'<a class="finder-go" href="{esc(url, quote=True)}" target="_blank" rel="nofollow sponsored noopener" '
                 f'data-affiliate="{market}" data-position="marketplace_comparison" data-category="{pair.category}" '
-                f'data-product-id="{sku}" data-product-name="{esc(product, quote=True)}" '
+                f'data-product-id="{esc(sku, quote=True)}" data-pair-key="{esc(pair.listing_key, quote=True)}" data-product-name="{esc(product, quote=True)}" '
                 f'data-metric="{metric}" data-unit-price="{price/divisor:.2f}" data-shipping="{shipping_basis}">販売店で確認 →</a></div>')
     expiry = (min(stamps)+timedelta(hours=48)).isoformat()
     regional_note = ("<p class=\"fine\">楽天の店舗配送案内では離島・一部地域に追加送料が発生する場合があります。以下は商品掲載価格の比較であり、配送先別の送料込み総額ではありません。</p>" if pair.category == "oatmeal" else "")
@@ -164,10 +201,34 @@ def render_pair(pair, now=None):
         regional_note = '<p class="fine"><strong>送料要確認・商品価格のみの比較</strong>。楽天の商品ページには注文数の上限と商品リニューアル時の容量変更に関する注意書きがあります。送料・購入条件・最終支払額は販売店で確認してください。送料込み最安店は確定していません。</p><p class="fine"><a href="https://www.rakuten.co.jp/kusuriaoki-r/info.html" rel="noopener" target="_blank">楽天の配送案内</a>・<a href="https://store.shopping.yahoo.co.jp/kusuriaoki-happy/guide.html" rel="noopener" target="_blank">Yahoo!の配送案内</a></p>'
     if pair.category == "rice":
         regional_note = '<p class="fine"><strong>同一ブランド・同一規格の比較</strong>。メーカー直営店の同一商品番号を照合しています。ブレンド内容により産地・年産が変わる場合があります。配送先別の送料込み総額は未確定です。</p>'
-    basis_note = "税込商品価格のみ。送料は未確定です。" if pair.category in {"retort-curry", "bag-noodles", "cup-noodles"} else "税込掲載価格・送料無料フラグで比較。"
-    return (f'<section class="section explain" id="marketplace-comparison" data-price-expiry="{esc(expiry)}">'
+    if pair.listing_key:
+        regional_note = '<p class="fine">同一規格の商品掲載価格を比較します。配送先別の送料込み総額は未確定です。</p>'
+        heading = "同じ商品を楽天・Yahoo!で商品価格比較（送料要確認）"
+    basis_note = "税込商品価格のみ。送料は未確定です。" if shipping_basis == "extra_or_unknown" else "税込掲載価格・送料無料フラグで比較。"
+    return (f'<section class="section explain" id="{section_id}" data-marketplace-pair data-price-expiry="{esc(expiry)}">'
             f'<h2>{heading}</h2><p>{esc(product)}</p>'
             f'<p><strong>{summary}</strong></p>'+regional_note+'<div class="intent-grid">'
             + offer("rakuten", "楽天市場", pair.rakuten_price, pair.rakuten_url, rid, pair.rakuten_checked)
             + offer("yahoo", "Yahoo!ショッピング", pair.yahoo_price, pair.yahoo_url, yid, pair.yahoo_checked)
             + f'</div><p class="fine">{basis_note}配送先別の追加送料、在庫、ポイント・クーポン、最終支払額は販売店で確認してください。広告リンクを含みます。</p></section>')
+
+
+
+def render_category_pairs(category, pairs, now=None):
+    """Keep primary anchors stable; independently reject expired or unregistered cards."""
+    if not isinstance(pairs, (list, tuple)):
+        pairs = [pairs]
+    seen = set()
+    seen_offers = set()
+    result = []
+    for pair in sorted((p for p in pairs if isinstance(p, VerifiedPair) and p.category == category),
+                       key=lambda p: (bool(p.listing_key), str(p.listing_key))):
+        spec = pair_display_spec(category, pair.listing_key)
+        if not spec or pair.listing_key in seen or any(sku in seen_offers for sku in spec[5:7]):
+            continue
+        markup = render_pair(pair, now)
+        if markup:
+            seen.add(pair.listing_key)
+            seen_offers.update(spec[5:7])
+            result.append(markup)
+    return "".join(result)
