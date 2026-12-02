@@ -26,7 +26,7 @@ from product_quality import (
     quantity_signature,
 )
 from price_history import apply_price_history, load_price_history, save_price_history
-from pantry_recipes import render_recipe_shelf
+from pantry_recipes import render_recipe_shelf, render_saved_recipes
 from pack_rice_planner import render_planner, render_quantity_only_planner, render_pack_size_comparison
 from marketplace_comparison import (collect_pair, collect_expansion_pair, render_category_pairs,
                                     ADDITIONAL_PAIR_SPECS, ADDITIONAL_COLLECTION_SPECS,
@@ -1035,6 +1035,7 @@ def deals_page(results: dict, updated: datetime) -> str:
 {service_shortcuts_html()}
 <main class="wrap">{body}
 {render_recipe_shelf(results, updated, prefix="../", image_html=product_image_html)}
+<script defer src="../assets/pantry-recipes.js"></script>
 <section class="section explain"><h2>「今は安め」の判定について</h2>
 <p>未来の価格を予測するものではありません。実測履歴だけを使い、値下がり・30日内最安水準・過去30日との差から表示します。</p>
 <p><a class="finder-go" href="../">トップへ戻る →</a></p></section>
@@ -2019,6 +2020,8 @@ def saved_watch_page(updated: datetime) -> str:
 <div class="category-hero-art">{guide_mascot()}</div></div></header>
 {service_shortcuts_html()}
 <main class="wrap">
+{render_saved_recipes()}
+<script defer src="../assets/pantry-recipes.js"></script>
 <section class="section saved-dashboard">
 <div class="section-kicker">SAVED PRICE WATCH</div><h2>買い物メモ</h2>
 <div class="saved-watch-summary">
@@ -2475,6 +2478,7 @@ def home_page(results: dict, updated: datetime, guide_specs: list[dict] | None =
 <main class="wrap">
 {today_market_html(results, updated)}
 {render_recipe_shelf(results, updated, image_html=product_image_html)}
+<script defer src="assets/pantry-recipes.js"></script>
 {choice_finder_html(results)}
 {discovery_shelves_html(results)}
 <section class="section" id="categories">
