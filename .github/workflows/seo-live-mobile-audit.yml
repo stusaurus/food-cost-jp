@@ -71,9 +71,12 @@ jobs:
                         console.log('FOOD_CROSS_MARKET '+JSON.stringify({path:p,width,visible:false,reason:'no verified pair or expired'}));
                       }
                     }
-                    if(p==='categories/carbonated-water/'||p==='categories/pack-rice/'){
-                      const extras=page.locator(p==='categories/pack-rice/'?'#marketplace-comparison-iris-low-temperature-180g-24':'[id^="marketplace-comparison-wilkinson-label-free-500ml-24"]');
-                      if(await extras.count()>1)issues.push('duplicate additional comparison');
+                    if(p==='categories/carbonated-water/'||p==='categories/pack-rice/'||p==='categories/mineral-water/'){
+                      const extras=page.locator('[data-marketplace-pair]:not(#marketplace-comparison)');
+                      const extraIds=await extras.evaluateAll(els=>els.map(el=>el.id));
+                      const groups=extraIds.map(id=>id.replace(/-caramel$/,''));
+                      if(new Set(groups).size!==groups.length)issues.push('duplicate additional comparison');
+                      if(extraIds.length>(p==='categories/mineral-water/'?2:1))issues.push('unexpected number of additional comparisons');
                       for(const card of await extras.all()){
                         if(!await card.isVisible())continue;
                         const valid=await card.evaluate(el=>{
@@ -81,8 +84,8 @@ jobs:
                           const y=links.find(a=>a.dataset.affiliate==='yahoo'),r=links.find(a=>a.dataset.affiliate==='rakuten');
                           if(!y||!r||links.length!==2)return false;
                           const yu=new URL(y.href),ru=new URL(r.href),yt=new URL(yu.searchParams.get('vc_url')),rt=new URL(ru.searchParams.get('pc'));
-                          const expected={'marketplace-comparison-wilkinson-label-free-500ml-24':'/soukai/4514603420906.html','marketplace-comparison-wilkinson-label-free-500ml-24-caramel':'/caramelcafe/cot83665.html','marketplace-comparison-iris-low-temperature-180g-24':'/soukai/4562403554567.html'}[el.id];
-                          const expectedRakuten=el.id==='marketplace-comparison-iris-low-temperature-180g-24'?'https://item.rakuten.co.jp/rakuten24/4562403554567/':'https://item.rakuten.co.jp/rakuten24/4514603420906/';
+                          const expected={'marketplace-comparison-wilkinson-label-free-500ml-24':'/soukai/4514603420906.html','marketplace-comparison-wilkinson-label-free-500ml-24-caramel':'/caramelcafe/cot83665.html','marketplace-comparison-iris-low-temperature-180g-24':'/soukai/4562403554567.html','marketplace-comparison-suntory-natural-water-2l-6':'/shimiz/882953.html','marketplace-comparison-iris-natural-water-label-free-500ml-24':'/sundrugec/4562403563002.html'}[el.id];
+                          const expectedRakuten={'marketplace-comparison-iris-low-temperature-180g-24':'https://item.rakuten.co.jp/rakuten24/4562403554567/','marketplace-comparison-wilkinson-label-free-500ml-24':'https://item.rakuten.co.jp/rakuten24/4514603420906/','marketplace-comparison-wilkinson-label-free-500ml-24-caramel':'https://item.rakuten.co.jp/rakuten24/4514603420906/','marketplace-comparison-suntory-natural-water-2l-6':'https://item.rakuten.co.jp/rakutensokuhaimart/4901777062702/','marketplace-comparison-iris-natural-water-label-free-500ml-24':'https://item.rakuten.co.jp/rakutensokuhaimart/4562403563002/'}[el.id];
                           return !!expected&&yu.protocol==='https:'&&yu.hostname==='ck.jp.ap.valuecommerce.com'&&yu.pathname==='/servlet/referral'&&yu.searchParams.get('sid')==='3790012'&&/^\d+$/.test(yu.searchParams.get('pid')||'')&&yt.origin==='https://store.shopping.yahoo.co.jp'&&yt.pathname===expected&&ru.hostname==='hb.afl.rakuten.co.jp'&&rt.href===expectedRakuten&&links.every(a=>a.rel.includes('sponsored')&&a.dataset.shipping==='extra_or_unknown'&&Number(a.dataset.unitPrice)>0)&&Date.parse(el.dataset.priceExpiry)>Date.now()&&el.scrollWidth<=el.clientWidth+2;
                         }).catch(()=>false);
                         if(!valid)issues.push('additional comparison link, freshness or layout invalid');

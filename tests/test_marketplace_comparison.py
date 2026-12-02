@@ -506,4 +506,43 @@ class MarketplaceComparisonTests(unittest.TestCase):
             self.assertIsNone(collect(hits=[dict(hit,name=title)]),title)
         self.assertIsNone(collect(hits=[dict(hit,janCode="4562403572691")]))
         self.assertIsNone(collect(hits=[hit,hit]))
-        self.assertEqual(marketplace_comparison.ADDITIONAL_QUERY_LIMIT,2)
+        self.assertEqual(marketplace_comparison.ADDITIONAL_QUERY_LIMIT,4)
+
+
+    def test_mineral_water_reviewed_cases(self):
+        cases = [
+            ("suntory-natural-water-2l-6","4901777062702","rakutensokuhaimart:10020882","shimiz_882953","shimiz/882953.html",
+             "サントリー 天然水 2L*6本入 【サントリー天然水】 ミネラルウォーター",
+             "サントリー天然水 PET 2L／6本",2000,6,1200),
+            ("iris-natural-water-label-free-500ml-24","4562403563002","rakutensokuhaimart:10018617","sundrugec_4562403563002","sundrugec/4562403563002.html",
+             "アイリス 富士山の天然水 ラベルレス 500ml×24本入 【アイリスの天然水】 硬度別",
+             "◆アイリスフーズ 富士山の天然水 ラベルレス ケース 500ml×24本",500,24,1290),
+        ]
+        for key,jan,rid,code,dest,name,yname,ml,count,price in cases:
+            with self.subTest(key=key):
+                row=dict(self.row,id=rid,name=name,price=price,
+                         quantity={"unit_volume_ml":ml,"total_volume_ml":12000,"count":count},
+                         url="https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp/rakutensokuhaimart/"+jan+"/"}))
+                hit=dict(self.hit,code=code,janCode=jan,name=yname,price=1500,
+                         shipping={"code":1,"name":"送料別"},
+                         url="https://ck.jp.ap.valuecommerce.com/servlet/referral?"+urlencode({"sid":"3790012","pid":"456","vc_url":"https://store.shopping.yahoo.co.jp/"+dest}))
+                calls=[]
+                def collect(hits):
+                    return marketplace_comparison.collect_additional_pair(key,[row],self.stamp,"test-client",self.config,approved=True,
+                        request=lambda j,*a,**kw:(calls.append(j) or hits),now=self.now)
+                pair=collect([hit])
+                self.assertIsNotNone(pair)
+                self.assertEqual(calls,[jan])
+                html=render_pair(pair,self.now)
+                self.assertEqual(html.count('data-shipping="extra_or_unknown"'),2)
+                self.assertIn("1L 125.00円",html)
+                if ml==2000:
+                    self.assertIn("採水地によって硬度",html)
+                    self.assertIsNone(collect([dict(hit,name=yname+" 南アルプス")]))
+                else:
+                    self.assertIsNone(collect([dict(hit,name=yname.replace("ラベルレス",""))]))
+                for wrong in (" 炭酸"," 選べる"," 2ケース"," 48本"):
+                    self.assertIsNone(collect([dict(hit,name=yname+wrong)]))
+                self.assertIsNone(collect([dict(hit,janCode="wrong")]))
+                audit=PageAudit();audit.feed(html)
+                self.assertFalse(audit.affiliate_errors)
