@@ -174,7 +174,7 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
                      f'<p class="recipe-family">{family}</p><h3>{escape(p["title"])}</h3>'
                      f'<div class="recipe-meta"><span>{p["duration"]}</span><span>1人前</span></div></div>'
                      f'<button type="button" class="recipe-save" data-recipe-save="{p["slug"]}" aria-pressed="false" hidden>＋ 届いたら作る</button>'
-                     f'{cost}{nutrition}{render_reference_nutrition(p["ingredients"])}<details class="recipe-ingredients-panel"{featured}>'
+                     f'{cost}{nutrition}{render_reference_nutrition(p["ingredients"], p["extras"])}<details class="recipe-ingredients-panel"{featured}>'
                      f'<summary>材料と購入先 <span>{ingredient_count}項目</span></summary>'
                      f'<div class="recipe-ingredients">{"".join(rows)}</div></details>'
                      f'<details class="recipe-method"><summary>作り方を見る</summary><p>{p["steps"]}</p><small>{p["note"]}</small></details></article>')

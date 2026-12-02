@@ -187,3 +187,22 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn("料理全体の合計でもありません", html)
         self.assertIn("01004", html)
         self.assertIn("成分表の丸め値", html)
+
+    def test_reference_extra_vegetables_and_missing_materials(self):
+        from pantry_nutrition import reference_extra, render_reference_nutrition
+        tomato = reference_extra(("トマト", "150g", "副菜"))
+        self.assertEqual(tomato["number"], "06182")
+        self.assertEqual(tomato["values"]["energy"], Decimal("30"))
+        self.assertEqual(tomato["values"]["fiber"], Decimal("1.5"))
+        self.assertEqual(reference_extra(("キャベツ", "80g", "副菜"))["values"]["fiber"], Decimal("1.44"))
+        self.assertEqual(reference_extra(("小松菜", "70g", "副菜"))["values"]["protein"], Decimal("1.05"))
+        for extra in (("トマト", "1個", "副菜"), ("トマト", "適量", "副菜"), ("カットトマト缶", "150g", "副菜"), ("トマト", "0g", "副菜"), ("トマト", "100ml", "副菜")):
+            self.assertIsNone(reference_extra(extra))
+        html = render_reference_nutrition([("pasta","乾燥スパゲッティ","total_weight_g",100,"g")], [("トマト","150g","副菜"),("ツナ缶","50g","主菜"),("油・にんにく","適量","")])
+        self.assertIn("材料2 / 4項目", html)
+        self.assertIn("未計算の材料：ツナ缶、油・にんにく", html)
+        self.assertIn("可食部と仮定", html)
+        self.assertIn("料理全体の合計でもありません", html)
+        self.assertIn("30 kcal", html)
+        self.assertIn("347 kcal", html)
+        self.assertNotIn("377 kcal", html)

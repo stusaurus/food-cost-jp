@@ -6,6 +6,7 @@ Each row is per 100 g edible portion before cooking.
 """
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from html import escape
+import re
 
 VERSION = "日本食品標準成分表（八訂）増補2023年"
 CHECKED = "2026-12-02"
@@ -23,7 +24,17 @@ REFERENCE = {
     ("rice", "米（生米）"): ("01083", "精白米（うるち米・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01083_7&MODE=0", ("342","6.1","0.9","77.6","0.5","0")),
     ("pasta", "乾燥スパゲッティ"): ("01063", "マカロニ・スパゲッティ（乾）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01063_7&MODE=0", ("347","12.9","1.8","73.1","5.4","0")),
     ("oatmeal", "オートミール"): ("01004", "オートミール（乾・調理前）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01004_7&MODE=0", ("350","13.7","5.7","69.1","9.4","0")),
+    ("extra", "キャベツ"): ("06061", "キャベツ（結球葉・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06061_7&MODE=0", ("23","1.2","0.1","5.2","1.8","0")),
+    ("extra", "小松菜"): ("06086", "小松菜（葉・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06086_7", ("13","1.5","0.2","2.4","1.9","0")),
+    ("extra", "トマト"): ("06182", "赤色トマト（果実・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06182_7&MODE=0", ("20","0.7","0.1","4.7","1.0","0")),
 }
+
+def reference_extra(extra):
+    """Only exact, unambiguous raw vegetable labels with explicit gram amounts."""
+    label, amount, _ = extra
+    if not isinstance(amount, str) or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?g", amount):
+        return None
+    return reference_portion(("extra", label, "total_weight_g", amount[:-1], "g"))
 
 def reference_portion(spec):
     category, label, key, amount, unit = spec
@@ -51,10 +62,17 @@ def reference_portion(spec):
         return None
     return {"number": number, "name": name, "url": url, "grams": grams, "values": result}
 
-def render_reference_nutrition(specs):
-    references = [row for spec in specs if (row := reference_portion(spec))]
+def render_reference_nutrition(specs, extras=()):
+    # Material-line counts, not percentage of nutrients or mass.
+    candidates = [(spec[1], reference_portion(spec)) for spec in specs]
+    candidates += [(extra[0], reference_extra(extra)) for extra in extras]
+    references = [row for _, row in candidates if row is not None]
+    missing = [label for label, row in candidates if row is None]
     if not references:
         return ""
+    coverage = (f'<p>参考値の対象：材料{len(references)} / {len(candidates)}項目。'
+                '重量は廃棄部を除いた調理前の可食部と仮定します。</p>')
+    excluded = ('<p>未計算の材料：' + "、".join(escape(label) for label in missing) + '。</p>') if missing else ''
     sections = []
     for row in references:
         cells = []
@@ -66,5 +84,5 @@ def render_reference_nutrition(specs):
                         f'<small><a href="{escape(row["url"], quote=True)}" rel="noopener">食品番号 {row["number"]}・成分表を確認</a></small></div>')
     return ('<details class="recipe-reference"><summary>一部の食材の栄養参考値</summary>'
             '<p>標準食品の調理前の使用量から計算。購入商品固有の値でも、料理全体の合計でもありません。</p>'
-            + "".join(sections) +
-            f'<small>出典：文部科学省 {VERSION}（確認日 {CHECKED}）。調理損失・調味料・ほかの食材は含みません。食塩相当量0は成分表の丸め値です。</small></details>')
+            + coverage + excluded + "".join(sections) +
+            f'<small>出典：文部科学省 {VERSION}（確認日 {CHECKED}）。調理による変化や未計算の材料は含みません。食塩相当量0は成分表の丸め値です。</small></details>')
