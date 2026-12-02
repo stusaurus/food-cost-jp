@@ -27,7 +27,9 @@ from product_quality import (
 )
 from price_history import apply_price_history, load_price_history, save_price_history
 from pack_rice_planner import render_planner, render_quantity_only_planner, render_pack_size_comparison
-from marketplace_comparison import collect_pair, collect_expansion_pair, render_category_pairs
+from marketplace_comparison import (collect_pair, collect_expansion_pair, render_category_pairs,
+                                    ADDITIONAL_PAIR_SPECS, ADDITIONAL_COLLECTION_SPECS,
+                                    ADDITIONAL_QUERY_LIMIT, collect_additional_pair)
 
 SITE_ID = "food_cost_jp"
 SITE_URL = "https://stusaurus.github.io/food-cost-jp/"
@@ -669,6 +671,9 @@ def collect(category: dict, *, comparison_candidates=None):
     if comparison_candidates is not None and category['id'] in REVIEWED_LOOKUPS:
         # Capture before the practical duplicate and display-limit filters.
         comparison_candidates[category['id']] = [x for x in exact_unique if x['id'] == REVIEWED_LOOKUPS[category['id']][0]]
+        for key, entry in ADDITIONAL_PAIR_SPECS.items():
+            if entry[0] == category['id']:
+                comparison_candidates[key] = [x for x in exact_unique if x['id'] == entry[1][5]]
 
     audit = {
         "fetch_errors": fetch_errors,
@@ -2668,6 +2673,21 @@ def main():
         marketplace_pairs[category_id] = pair
         print("MARKETPLACE_COMPARISON", category_id, "VERIFIED_PAIR" if pair else "NO_VERIFIED_PAIR")
     print("REVIEWED_FALLBACK_QUERIES", REVIEWED_FALLBACK_LIMIT - fallback_remaining)
+    # Only extra approved listings that are already present in this build's
+    # Rakuten data may consume the bounded secondary Yahoo search budget.
+    additional_queries = 0
+    for key in sorted(ADDITIONAL_COLLECTION_SPECS):
+        rows = comparison_candidates.get(key, [])
+        if not rows or not yahoo_app or not yahoo_affiliate or additional_queries >= ADDITIONAL_QUERY_LIMIT:
+            continue
+        time.sleep(2.5)
+        additional_queries += 1
+        extra = collect_additional_pair(key, rows, updated.isoformat(), yahoo_app, yahoo_affiliate, approved=True)
+        print("ADDITIONAL_MARKETPLACE_COMPARISON", key, "VERIFIED_PAIR" if extra else "NO_VERIFIED_PAIR")
+        if extra:
+            prior = marketplace_pairs.get(extra.category)
+            marketplace_pairs[extra.category] = ([prior] if prior else []) + [extra]
+    print("ADDITIONAL_QUERY_ATTEMPTS", additional_queries)
     auto_guides = render_pages(results, updated, marketplace_pairs)
     (OUT / "data").mkdir(exist_ok=True)
     (OUT / "data" / "products.json").write_text(
