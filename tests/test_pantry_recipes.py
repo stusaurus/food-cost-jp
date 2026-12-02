@@ -282,10 +282,10 @@ class PantryRecipeTests(unittest.TestCase):
     def test_library_reference_coverage_snapshot(self):
         from pantry_nutrition import coverage_summary
         summary = coverage_summary(select_recipes({}, self.now.date()))
-        self.assertEqual(summary["ingredients"], 425)
-        self.assertEqual(summary["mapped_ingredients"], 254)
+        self.assertEqual(summary["ingredients"], 431)
+        self.assertEqual(summary["mapped_ingredients"], 275)
         self.assertEqual(summary["recipes_with_reference"], 96)
-        self.assertEqual(summary["fully_mapped_recipes"], 25)
+        self.assertEqual(summary["fully_mapped_recipes"], 30)
 
     def test_exact_product_nutrition_label_and_missing_fiber(self):
         from pantry_product_nutrition import RECORDS, product_nutrition, render_product_nutrition
@@ -458,3 +458,21 @@ class PantryRecipeTests(unittest.TestCase):
             self.assertIsNotNone(totals, slug)
             self.assertIsNotNone(totals["energy"], slug)
             self.assertIsNotNone(totals["salt"], slug)
+
+    def test_five_more_recipes_with_explicit_food_types_and_portions(self):
+        from pantry_nutrition import reference_extra
+        from pantry_product_nutrition import recipe_nutrition_totals
+        self.assertEqual(reference_extra(("たらこ","40g","主菜"))["values"]["salt"], Decimal("1.84"))
+        self.assertEqual(reference_extra(("ばらベーコン","40g","主菜"))["values"]["energy"], Decimal("96.4"))
+        self.assertEqual(reference_extra(("パルメザンチーズ","15g","牛乳・乳製品"))["values"]["protein"], Decimal("6.6"))
+        self.assertEqual(reference_extra(("乾燥唐辛子","0.5g",""))["values"]["fiber"], Decimal("0.232"))
+        self.assertIsNone(reference_extra(("ベーコン","40g","主菜")))
+        self.assertIsNone(reference_extra(("粉チーズ","15g","牛乳・乳製品")))
+        plans = {p["slug"]: p for p in select_recipes({}, self.now.date())}
+        for slug in ("rice-mushroom","pasta-cold","pasta-nasu","pasta-tarako","pasta-carbonara"):
+            totals = recipe_nutrition_totals(plans[slug])
+            self.assertIsNotNone(totals, slug)
+            self.assertIsNotNone(totals["energy"], slug)
+            self.assertIsNotNone(totals["salt"], slug)
+        self.assertIsNone(recipe_nutrition_totals(plans["pasta-tarako"])["fiber"])
+        self.assertIsNone(recipe_nutrition_totals(plans["rice-mushroom"])["fat"])

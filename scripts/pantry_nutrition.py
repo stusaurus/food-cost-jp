@@ -27,7 +27,7 @@ REFERENCE = {
     ("extra", "キャベツ"): ("06061", "キャベツ（結球葉・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06061_7&MODE=0", ("23","1.2","0.1","5.2","1.8","0")),
     ("extra", "小松菜"): ("06086", "小松菜（葉・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06086_7", ("13","1.5","0.2","2.4","1.9","0")),
     ("extra", "トマト"): ("06182", "赤色トマト（果実・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06182_7&MODE=0", ("20","0.7","0.1","4.7","1.0","0")),
-    ("extra", "鶏むね肉"): ("11220", "若どり・むね・皮なし・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_11220_7&MODE=0", ("105","23.3","1.9","0.1","0","0.1")),
+    ("extra", "鶏むね肉"): ("11220", "若どり・むね・皮なし・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11220_7&MODE=0", ("105","23.3","1.9","0.1","0","0.1")),
     ("extra", "鶏ひき肉"): ("11230", "鶏ひき肉・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11230_7", ("171","17.5","12.0","0","0","0.1")),
     ("extra", "豚ひき肉"): ("11163", "豚ひき肉・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11163_7", ("209","17.7","17.2","0.1","0","0.1")),
     ("extra", "さば水煮缶"): ("10164", "さば類・缶詰・水煮", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10164_7", ("174","20.9","10.7","0.2","0","0.9")),
@@ -67,6 +67,14 @@ REFERENCE = {
     ("extra", "米酢"): ("17016", "米酢", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17016_7&MODE=0", ("46","0.2","0","7.4","0","0")),
     ("extra", "上白糖"): ("03003", "上白糖", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=3_03003_7&MODE=0", ("391","0","0","99.3","0","0")),
     ("extra", "食塩"): ("17012", "食塩", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17012_7&MODE=0", ("0","0","0","0","0","99.5")),
+    ("extra", "なす"): ("06191", "なす・果実・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06191_7&MODE=0", ("18","1.1","0.1","5.1","2.2","0")),
+    ("extra", "長ねぎ（白い部分）"): ("06226", "根深ねぎ・軟白・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06226_7&MODE=0", ("35","1.4","0.1","8.3","2.5","0")),
+    ("extra", "たらこ"): ("10202", "すけとうだら・たらこ・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10202_7&MODE=0", ("131","24.0","4.7","0.4","0","4.6")),
+    ("extra", "乾燥唐辛子"): ("06172", "とうがらし・果実・乾", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06172_7&MODE=0", ("270","14.7","12.0","58.4","46.4","0")),
+    ("extra", "有塩バター"): ("14017", "無発酵バター・有塩", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=14_14017_7&MODE=0", ("700","0.6","81.0","0.2","0","1.9")),
+    ("extra", "ばらベーコン"): ("11183", "ぶた・ばらベーコン・加熱前", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11183_7&MODE=0", ("241","15.4","19.4","3.2","0","2.6")),
+    ("extra", "パルメザンチーズ"): ("13038", "ナチュラルチーズ・パルメザン", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13038_7&MODE=0", ("445","44.0","30.8","1.9","0","3.8")),
+    ("extra", "モッツァレラチーズ"): ("13056", "ナチュラルチーズ・モッツァレラ", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13056_7&MODE=0", ("269","18.4","19.9","4.2","0","0.2")),
 }
 
 def reference_extra(extra):
