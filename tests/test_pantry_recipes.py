@@ -286,3 +286,35 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertEqual(summary["mapped_ingredients"], 160)
         self.assertEqual(summary["recipes_with_reference"], 87)
         self.assertEqual(summary["fully_mapped_recipes"], 2)
+
+    def test_exact_product_nutrition_label_and_missing_fiber(self):
+        from pantry_product_nutrition import RECORDS, product_nutrition, render_product_nutrition
+        from copy import deepcopy
+        record = RECORDS["irisplaza-r:10000903"]
+        item = self.offer("pack-rice", 1, 4440, "count", 40)
+        item.update(id="irisplaza-r:10000903", name=record["raw_name"], raw_name=record["raw_name"], shop=record["shop"])
+        item["url"] = "https://hb.afl.rakuten.co.jp/hgc/test/?" + urlencode({"pc": "https://item.rakuten.co.jp/irisplaza-r/1901913/"})
+        item["quantity"].update(unit_weight_g=180, total_weight_g=7200)
+        spec = ("pack-rice", "パックご飯", "count", 1, "食")
+        row = product_nutrition(item, spec)
+        self.assertEqual(row["values"]["energy"], Decimal("259"))
+        self.assertEqual(row["values"]["protein"], Decimal("4.1"))
+        self.assertIsNone(row["values"]["fiber"])
+        html = render_product_nutrition(item, spec)
+        self.assertIn("259 kcal", html)
+        self.assertIn("食物繊維</dt><dd>未確認", html)
+        self.assertIn("メーカー公式の商品情報", html)
+        self.assertIn("料理全体の栄養量ではありません", html)
+        for field, value in (("id","other:10000903"),("raw_name","別商品"),("name","別商品"),("shop","別店舗"),("url","https://example.com"),("url","https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp/irisplaza-r/other/"}))):
+            changed = dict(item, **{field:value})
+            self.assertIsNone(product_nutrition(changed, spec))
+        for field, value in (("unit_weight_g",200),("count",24),("total_weight_g",8000)):
+            changed = deepcopy(item)
+            changed["quantity"][field] = value
+            self.assertIsNone(product_nutrition(changed, spec))
+        self.assertIsNone(product_nutrition(item, ("pack-rice","パックご飯","count",2,"食")))
+        catalog = {"pack-rice": ([item, self.offer("rice", 2, 6000, "count", 40), self.offer("rice", 3, 7000, "count", 40)], [])}
+        shelf = render_recipe_shelf(catalog, self.now)
+        self.assertIn('class="recipe-reference recipe-product-nutrition"', shelf)
+        self.assertIn("259 kcal", shelf)
+        self.assertNotIn("料理全体の合計 259", shelf)

@@ -6,6 +6,7 @@ from statistics import median
 from urllib.parse import urlsplit, parse_qs
 from pantry_recipe_library import recipe_specs, extra_ingredients, ingredient_groups
 from pantry_nutrition import render_reference_nutrition
+from pantry_product_nutrition import render_product_nutrition
 
 # Hand-reviewed, simple recipes using the existing categories. No invented
 # ingredients, nutritional or delivery claims. Water is a kitchen staple.
@@ -148,6 +149,9 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
                         f'<small class="recipe-product-name">{escape(item["name"])}</small>{deal}'
                         f'<small>購入1セット {money(v["price"])}</small>{category_link}{link}</div>'
                         f'<strong class="recipe-portion">{money(v["used"])}</strong></div>')
+            product_nutrition = render_product_nutrition(item, spec)
+            if product_nutrition:
+                rows.append(product_nutrition)
         for label, quantity, group in p["extras"]:
             rows.append(f'<div class="recipe-ingredient"><div><b>{escape(label)} {escape(quantity)}</b>'
                         '<small>別途用意する食材・価格未確認</small></div></div>')
