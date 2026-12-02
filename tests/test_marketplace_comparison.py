@@ -6,7 +6,8 @@ from urllib.parse import urlencode
 from dataclasses import replace
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
-from marketplace_comparison import collect_pair, collect_expansion_pair, render_pair
+from marketplace_comparison import collect_pair, collect_expansion_pair, render_pair, render_category_pairs
+import marketplace_comparison
 from yahoo_pack_rice_probe import EXPANSION
 from build_site import CATEGORIES, category_page, normalize_item_with_reason, reviewed_pair_candidates
 import build_site
@@ -363,3 +364,35 @@ class MarketplaceComparisonTests(unittest.TestCase):
         self.assertEqual([x["id"] for x in rows],[spec[1]])
         self.assertEqual(set(build_site.REVIEWED_LOOKUPS),{c["id"] for c in CATEGORIES})
         self.assertEqual(build_site.REVIEWED_FALLBACK_LIMIT,3)
+
+
+    def test_multiple_reviewed_cards_preserve_primary_and_expire_independently(self):
+        primary = self.pair()
+        key = "test-iris-24"
+        rtarget = "https://item.rakuten.co.jp/test-shop/iris24/"
+        secondary = replace(primary, listing_key=key, rakuten_price=3600, yahoo_price=3480,
+            rakuten_url="https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":rtarget}),
+            yahoo_url="https://ck.jp.ap.valuecommerce.com/servlet/referral?"+urlencode({"sid":"3790012","pid":"456","vc_url":"https://store.shopping.yahoo.co.jp/test-shop/iris24.html"}))
+        # Synthetic fixture only, not a verified production offer.
+        registry={key:("pack-rice",("アイリス テスト用24食","24食セット",24,"1食","per_serving","test-shop:1","test-shop_iris24"),rtarget)}
+        self.assertEqual(render_pair(secondary,self.now),"")
+        with patch.object(marketplace_comparison,"ADDITIONAL_PAIR_SPECS",registry):
+            output=render_category_pairs("pack-rice",[secondary,primary,secondary],self.now)
+            self.assertEqual(output.count('id="marketplace-comparison"'),1)
+            self.assertEqual(output.count('id="marketplace-comparison-test-iris-24"'),1)
+            self.assertEqual(output.count('data-marketplace-pair '),2)
+            self.assertEqual(output.count('data-affiliate="yahoo"'),2)
+            self.assertIn("1食 145.00円",output)
+            self.assertIn("1食 150.00円",output)
+            audit=PageAudit();audit.feed(output)
+            self.assertFalse(audit.affiliate_errors)
+            bad=PageAudit();bad.feed(output.replace('data-pair-key="test-iris-24"','data-pair-key="unknown"'))
+            self.assertTrue(bad.affiliate_errors)
+            expired=replace(primary,rakuten_checked=(self.now-timedelta(hours=49)).isoformat())
+            self.assertNotIn('id="marketplace-comparison"',render_category_pairs("pack-rice",[expired,secondary],self.now))
+            self.assertIn('id="marketplace-comparison-test-iris-24"',render_category_pairs("pack-rice",[expired,secondary],self.now))
+            self.assertEqual(render_pair(replace(secondary,yahoo_url=secondary.yahoo_url.replace("iris24.html","wrong.html")),self.now),"")
+            self.assertEqual(render_pair(replace(secondary,rakuten_url=secondary.rakuten_url.replace("iris24","wrong")),self.now),"")
+            self.assertEqual(render_category_pairs("pasta",[primary,secondary],self.now),"")
+            page=category_page(next(c for c in CATEGORIES if c["id"]=="pack-rice"),[],[],self.now,marketplace_pair={"pack-rice":[primary,secondary]})
+            self.assertIn('id="marketplace-comparison-test-iris-24"',page)
