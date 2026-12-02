@@ -64,6 +64,15 @@ ADDITIONAL_PAIR_SPECS = {
          "1L", "per_liter", "rakuten24:11109860", "caramelcafe_cot83665"),
         "https://item.rakuten.co.jp/rakuten24/4514603420906/",
     ),
+    # Reviewed exact 180g x 3 meals x 8 sets in actual JAN probe 46759400471.
+    # https://item.rakuten.co.jp/rakuten24/4562403554567/
+    # https://store.shopping.yahoo.co.jp/soukai/4562403554567.html
+    "iris-low-temperature-180g-24": (
+        "pack-rice",
+        ("アイリス 低温製法米のおいしいごはん 180g×24食", "3食×8セット", 24,
+         "1食", "per_serving", "rakuten24:11284050", "soukai_4562403554567"),
+        "https://item.rakuten.co.jp/rakuten24/4562403554567/",
+    ),
 }
 # These are alternate reviewed offers for the same physical case, not new
 # product groups. Both are evaluated using the original single JAN response.
@@ -77,8 +86,14 @@ ADDITIONAL_COLLECTION_SPECS = {
         r"レモン|グレープ|ライム|オレンジ|フレーバー|トニック|ジンジャー|梅|アップル|ピーチ|ゆず|選べる|選択|アソート|詰め合わせ|訳あり|賞味期限間近|定期|初回|予約|会員限定|配送不可",
         (None, None, 500, 12000, 24),
     ),
+    "iris-low-temperature-180g-24": (
+        "4562403554567", r"低温製法米", r"おいしいごはん",
+        r"パック(?:ご飯|ごはん)|パック米|パックライス",
+        r"玄米|もち麦|雑穀|大盛り|小盛り|糖質オフ|選べる|選択|アソート|詰め合わせ|訳あり|賞味期限間近|定期|初回|予約|会員限定|配送不可",
+        (180, 4320, None, None, 24),
+    ),
 }
-ADDITIONAL_QUERY_LIMIT = 1
+ADDITIONAL_QUERY_LIMIT = 2
 
 
 def collect_additional_pair(listing_key, rows, checked_at, app_id="", affiliate_id="", *, approved=False, request=fetch, now=None):
@@ -104,6 +119,20 @@ def collect_additional_pair(listing_key, rows, checked_at, app_id="", affiliate_
                     or re.search(excluded, name)):
                 return False
             q = parse_quantity(title, category)
+            # The reviewed case JAN is for 3 meals x 8 retail packs, not
+            # just any 24-meal bundle. Require the explicit inner/outer chain.
+            if listing_key == "iris-low-temperature-180g-24":
+                if not re.search(r"(?<!\d)3\s*食(?:入り|入)?\s*[×x*]\s*8\s*セット", name):
+                    return False
+                if not re.search(r"1\s*食\s*180\s*g", name):
+                    return False
+                if re.search(r"(?<!\d)(?:[2-9]|\d{2,})\s*(?:ケース|箱)", name):
+                    return False
+                # The generic parser uses the explicit 180g 24-meal text.
+                # Validate the separately stated 3x8 chain before removing
+                # exactly that redundant expression from the conflict check.
+                title = re.sub(r"(?<!\d)3\s*食(?:入り|入)?\s*[×x*]\s*8\s*セット", "", title, count=1)
+                q = parse_quantity(title, category)
             return (not category_rejection(category, title) and q
                     and discovery_signature(q) == quantity
                     and not quantity_conflict(title, category, q))
