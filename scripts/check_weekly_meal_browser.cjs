@@ -23,10 +23,12 @@ const server=createServer((req,res)=>{
   const base='http://127.0.0.1:'+server.address().port+'/food-cost-jp/';
   await page.goto(base+'saved/');
   const panel=page.locator('[data-recipe-week]');
+  const reuse=panel.locator('[data-week-reuse]');
   await panel.locator('summary').click();
   A.ok(await panel.locator('[data-week-save]').isDisabled());
   A.equal(await panel.locator('[data-week-tally]').textContent(),'0 / 7日');
   A.ok(!(await panel.locator('[data-week-shop]').isVisible()));
+  A.ok(!(await reuse.isVisible()));
   const slug='rice-koshari-pantry';
   await page.goto(base+'recipes/#recipe-'+slug);
   const recipe=page.locator('#recipe-'+slug);
@@ -35,6 +37,7 @@ const server=createServer((req,res)=>{
   await panel.locator('summary').click();
   const day=panel.locator('[data-week-day]'),meal=panel.locator('[data-week-recipe]'),serves=panel.locator('[data-week-servings]'),save=panel.locator('[data-week-save]');
   await meal.selectOption(slug);await serves.selectOption('2');await save.click();
+  A.ok(!(await reuse.isVisible()));
   await panel.locator('[data-week-jump="6"]').click();
   A.equal(await day.inputValue(),'6');
   A.ok(await meal.evaluate(el=>document.activeElement===el));
@@ -42,6 +45,11 @@ const server=createServer((req,res)=>{
   A.equal(await panel.locator('[data-week-tally]').textContent(),'2 / 7日');
   A.match(await panel.locator('[data-week-summary="0"]').textContent(),/2人前/);
   A.match(await panel.locator('[data-week-summary="6"]').textContent(),/3人前/);
+  A.ok(await reuse.isVisible());
+  const lentil=reuse.locator('li').filter({hasText:'乾燥緑レンズ豆'});
+  A.match(await lentil.textContent(),/乾燥緑レンズ豆　合計 150g.*月曜 60g・日曜 90g/);
+  A.equal(await reuse.locator('li').filter({hasText:/^(?:水|食塩)　合計/}).count(),0);
+
   A.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
   A.ok(await meal.evaluate(el=>el.getBoundingClientRect().height>=44));
   if(process.env.PROOF_DIR)await panel.screenshot({path:join(process.env.PROOF_DIR,engine+'-'+width+'-week.png')});
@@ -69,9 +77,11 @@ const server=createServer((req,res)=>{
   await other.locator('[data-week-save]').click();
   await panel.getByText('別の画面で保存した献立を反映しました。').waitFor({state:'attached'});
   A.equal(await panel.locator('[data-week-tally]').textContent(),'1 / 7日');
+  A.ok(!(await reuse.isVisible()));
   A.match(await amount.textContent(),/乾燥緑レンズ豆 60g/);
   await page.locator('[data-recipe-remove="'+slug+'"]').click();
   A.equal(await panel.locator('[data-week-tally]').textContent(),'1 / 7日');
+  A.ok(!(await reuse.isVisible()));
   A.match(await amount.textContent(),/乾燥緑レンズ豆 60g/);
   await panel.locator('[data-week-jump="0"]').click();
   await meal.selectOption('');await save.click();

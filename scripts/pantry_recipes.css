@@ -150,3 +150,11 @@
 .recipe-week [data-week-shop]{display:inline-flex;align-items:center;min-height:44px;color:#28563f;text-decoration:underline;font-weight:700;font-size:.86rem}
 .recipe-week [data-week-shop][hidden]{display:none!important}
 .recipe-week [data-week-shop]:focus-visible{outline:3px solid #28563f;outline-offset:2px}
+
+.recipe-week-reuse{padding:13px 14px;border:1px solid #d2dfce;background:#f2f5ed;border-radius:10px}
+.recipe-week-reuse[hidden]{display:none}
+.recipe-week-reuse h3{margin:0;font-size:.94rem;color:#28563f}
+.recipe-week-reuse p{margin:4px 0 7px;font-size:.78rem}
+.recipe-week-reuse ul{margin:0;padding:0;list-style:none}
+.recipe-week-reuse li{display:flex;justify-content:space-between;gap:5px 12px;flex-wrap:wrap;padding:5px 0;font-size:.82rem}
+.recipe-week-reuse li+li{border-top:1px solid #d2dfce}

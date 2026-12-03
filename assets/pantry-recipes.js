@@ -44,6 +44,39 @@ const weekTitle=id=>weekCatalog.get(id)?.querySelector('b')?.textContent||'現�
 function refreshWeek(){
   try{week=readWeek();return true}catch(_){weekMessage('保存した献立を読み込めません。ブラウザの保存設定をご確認ください。');return false}
 }
+const weekDays='月火水木金土日';
+const regularSeasonings=/^(?:水|.+油|.+だし|食塩|砂糖|こしょう|.+しょうゆ|しょうゆ|みりん|酒|米酢|酢)(?:[（(].*[）)])?$/;
+function drawWeekReuse(){
+  const panel=weekPanel?.querySelector('[data-week-reuse]'),list=panel?.querySelector('ul');
+  if(!list)return;
+  const grouped=new Map();
+  week.forEach((slot,day)=>{
+    if(!slot)return;
+    const row=weekCatalog.get(slot[0]);if(!row)return;
+    let materials;
+    try{materials=JSON.parse(row.dataset.shoppingMaterials)}catch(_){return}
+    if(!Array.isArray(materials))return;
+    for(const [label,quantity,kind] of materials.filter(item=>Array.isArray(item)&&item.length===3&&item.every(value=>typeof value==='string'))){
+      const parsed=parseShoppingQuantity(quantity);
+      if(!parsed||parsed.prefix||regularSeasonings.test(label))continue;
+      const key=JSON.stringify([label,parsed.unit,kind]);
+      if(!grouped.has(key))grouped.set(key,{label,unit:parsed.unit,days:new Map()});
+      const days=grouped.get(key).days;
+      days.set(day,(days.get(day)||0)+parsed.value*slot[1]);
+    }
+  });
+  const display=[...grouped.values()].filter(x=>x.days.size>=2)
+    .sort((a,b)=>b.days.size-a.days.size||a.label.localeCompare(b.label,'ja')).slice(0,6);
+  list.replaceChildren();
+  for(const item of display){
+    const element=document.createElement('li'),title=document.createElement('strong'),usage=document.createElement('span');
+    const total=[...item.days.values()].reduce((a,b)=>a+b,0);
+    title.textContent=item.label+'　合計 '+total/10+item.unit;
+    usage.textContent=[...item.days].map(([day,amount])=>weekDays[day]+'曜 '+amount/10+item.unit).join('・');
+    element.append(title,usage);list.append(element);
+  }
+  panel.hidden=!display.length;
+}
 function drawWeek(){
   if(!weekDay||!weekRecipe||!weekServing||!weekPanel)return;
   const slot=week[Number(weekDay.value)];
@@ -61,6 +94,7 @@ function drawWeek(){
   if(weekSave)weekSave.disabled=empty;
   weekPanel.querySelector('[data-week-tally]').textContent=week.filter(Boolean).length+' / 7日';
   weekPanel.querySelector('[data-week-shop]').hidden=!week.some(Boolean);
+  drawWeekReuse();
   weekPanel.querySelectorAll('[data-week-summary]').forEach(el=>{
     const item=week[Number(el.dataset.weekSummary)];
     el.textContent=item?weekTitle(item[0])+' · '+item[1]+'人前':'未定';

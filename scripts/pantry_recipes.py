@@ -385,6 +385,9 @@ def render_saved_recipes(*, collection_route=False):
               f'<label>人数<select data-week-servings>{servings_options}</select></label>'
               '<button type="button" data-week-save>この曜日を保存</button></div>'
               '<p role="status" data-week-status></p>'
+              '<section class="recipe-week-reuse" data-week-reuse hidden><h3>この献立で使い回せる食材</h3>'
+              '<p>同じ食材・単位で分量が分かるものを曜日ごとに表示。必要量の目安で、在庫や消費期限は反映していません。</p>'
+              '<ul></ul></section>'
               '<a href="#weekly-shopping" data-week-shop hidden>この献立の買い物リストを見る →</a>'
               '<p class="fine">各曜日に1品。未定を選んで保存するとその曜日を空けられます。このブラウザに保存し、日付や配送予定とは連動しません。材料を買う日と調理する日は別に確認してください。</p>'
               '</div></details>')
