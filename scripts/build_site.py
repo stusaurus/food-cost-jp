@@ -908,11 +908,14 @@ def product_history_details(item: dict, label: str = "価格のうごきを見�
 </details>"""
 
 
-def service_shortcuts_html() -> str:
-    return f"""<nav class="service-shortcuts" aria-label="主要メニュー">
+def service_shortcuts_html(*, mobile_memo=False) -> str:
+    layout = ' service-shortcuts-mobile-memo' if mobile_memo else ''
+    hook = ' data-open-saved-mobile' if mobile_memo else ''
+    count = '<span class="mobile-memo-count" data-saved-count aria-hidden="true" hidden></span>' if mobile_memo else ''
+    return f"""<nav class="service-shortcuts{layout}" aria-label="主要メニュー">
 <a href="{SITE_URL}"><span>⌂</span>トップ</a>
 <a href="{SITE_URL}deals/"><span>↓</span>今日のお買い得</a>
-<a href="{SITE_URL}saved/">買い物メモ</a>
+<a href="{SITE_URL}saved/"{hook}>買い物メモ{count}</a>
 </nav>"""
 
 
@@ -1032,14 +1035,14 @@ def deals_page(results: dict, updated: datetime, *, defer_recipes=False) -> str:
 <p class="lead">単価ランキングとは別に、前回取得時より実際に安くなった商品だけを集めます。</p>
 <p class="note">最終価格確認: {updated:%Y-%m-%d %H:%M} JST</p></div>
 <div class="category-hero-art">{guide_mascot()}</div></div></header>
-{service_shortcuts_html()}
+{service_shortcuts_html(mobile_memo=True)}
 <main class="wrap">{body}
 {render_recipe_shelf(results, updated, prefix="../", image_html=product_image_html, defer_collection=defer_recipes)}
 <script defer src="../assets/pantry-recipes.js"></script>
 <section class="section explain"><h2>「今は安め」の判定について</h2>
 <p>未来の価格を予測するものではありません。実測履歴だけを使い、値下がり・30日内最安水準・過去30日との差から表示します。</p>
 <p><a class="finder-go" href="../">トップへ戻る →</a></p></section>
-{utility_panels_html()}</main><script>{JS}</script>
+{utility_panels_html(mobile_memo=True)}</main><script>{JS}</script>
 <footer><div class="wrap">当サイトは楽天アフィリエイトを利用しています。価格は取得時点の参考情報です。</div></footer>
 </body></html>"""
 
@@ -1257,8 +1260,9 @@ def item_list_json_ld(items: list[dict], category: dict, limit: int = 10) -> str
     return '<script type="application/ld+json">' + json.dumps(data, ensure_ascii=False) + '</script>'
 
 
-def utility_panels_html() -> str:
-    return f"""<button class="saved-fab" type="button" data-open-saved>＋ 買い物メモ <span data-saved-count>0</span></button>
+def utility_panels_html(*, mobile_memo=False) -> str:
+    layout = ' saved-fab-desktop' if mobile_memo else ''
+    return f"""<button class="saved-fab{layout}" type="button" data-open-saved>＋ 買い物メモ <span data-saved-count>0</span></button>
 <div class="compare-bar" data-compare-bar hidden>
 <div><strong>比べるかご</strong><span data-compare-summary>0/3</span></div>
 <div class="compare-bar-items" data-compare-bar-items></div>
@@ -2474,7 +2478,7 @@ def home_page(results: dict, updated: datetime, guide_specs: list[dict] | None =
 </div>
 {hero_visual()}
 </div></header>
-{service_shortcuts_html()}
+{service_shortcuts_html(mobile_memo=True)}
 <main class="wrap">
 {today_market_html(results, updated)}
 {render_recipe_shelf(results, updated, image_html=product_image_html, defer_collection=defer_recipes)}
@@ -2501,7 +2505,7 @@ def home_page(results: dict, updated: datetime, guide_specs: list[dict] | None =
 <li>販売数量を一意に確定できない商品はランキングから除外</li>
 </ul>
 </section>
-{utility_panels_html()}
+{utility_panels_html(mobile_memo=True)}
 </main>"""
     )
     parts.append(
