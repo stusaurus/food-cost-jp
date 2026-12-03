@@ -167,3 +167,23 @@ test('pantry finder checks all recipes against saved inventory only and separate
   d.querySelector('[data-pantry-save]').click();assert.equal(list.children.length,2);
   dom.window.close();
 });
+
+test('cooking confirmation deducts exact grouped quantities only once, skips unknown and insufficient stock',()=>{
+  const html='<li data-saved-recipe="a" data-shopping-materials hidden><b>料理</b><div data-shopping-choice hidden><input type="checkbox" data-shopping-include checked><select data-shopping-servings><option value="1">1</option><option value="2">2</option></select><button data-cook-preview>作った</button></div></li><section data-pantry-panel hidden><select data-pantry-material></select><input data-pantry-amount><button data-pantry-add></button><button data-pantry-save></button><button data-pantry-reload></button><p data-pantry-status></p><ul data-pantry-list></ul></section><section data-cook-panel hidden><h3 tabindex="-1">調理後</h3><p data-cook-status></p><ul data-cook-changes></ul><button data-cook-confirm disabled></button><button data-cook-cancel></button></section>';
+  const dom=page(html),w=dom.window,d=w.document,stockKey='food_cost_pantry_v1';
+  const egg=JSON.stringify(['卵','個','別途用意',false]),milk=JSON.stringify(['牛乳','ml','別途用意',false]),other=JSON.stringify(['牛乳','g','別途用意',false]);
+  d.querySelector('[data-saved-recipe]').dataset.shoppingMaterials=JSON.stringify([['卵','1個','別途用意'],['卵','1個','別途用意'],['牛乳','100ml','別途用意'],['牛乳','20g','別途用意'],['塩','適量','別途用意']]);
+  w.localStorage.setItem(KEY,JSON.stringify(['a']));const original=JSON.stringify([[egg,60],[milk,500]]);w.localStorage.setItem(stockKey,original);w.eval(source);
+  const preview=d.querySelector('[data-cook-preview]'),confirm=d.querySelector('[data-cook-confirm]'),changes=d.querySelector('[data-cook-changes]'),status=d.querySelector('[data-cook-status]');
+  const select=d.querySelector('[data-shopping-servings]');select.value='2';select.dispatchEvent(new w.Event('change',{bubbles:true}));
+  preview.click();assert.equal(confirm.disabled,false);assert.match(changes.textContent,/卵：6個 → 2個/);assert.match(changes.textContent,/在庫不足.*牛乳 150ml/);assert.match(changes.textContent,/在庫未登録/);assert.match(changes.textContent,/分量要確認/);
+  assert.equal(w.localStorage.getItem(stockKey),original);
+  confirm.click();assert.equal(confirm.disabled,true);assert.deepEqual(JSON.parse(w.localStorage.getItem(stockKey)),[[egg,20],[milk,500]]);assert.match(status.textContent,/保存しました/);
+  confirm.click();assert.deepEqual(JSON.parse(w.localStorage.getItem(stockKey)),[[egg,20],[milk,500]]);
+  preview.click();assert.equal(confirm.disabled,true);
+  select.value='1';select.dispatchEvent(new w.Event('change',{bubbles:true}));preview.click();assert.equal(confirm.disabled,false);
+  w.localStorage.setItem(stockKey,original);confirm.click();assert.equal(w.localStorage.getItem(stockKey),original);assert.match(status.textContent,/別の画面/);
+  d.querySelector('[data-pantry-reload]').click();preview.click();assert.equal(confirm.disabled,false);d.querySelector('[data-cook-cancel]').click();assert.equal(confirm.disabled,true);
+  preview.click();d.querySelector('[data-pantry-material]').value=other;d.querySelector('[data-pantry-amount]').value='20';d.querySelector('[data-pantry-add]').click();assert.equal(confirm.disabled,true);assert.equal(w.localStorage.getItem(stockKey),original);
+  dom.window.close();
+});

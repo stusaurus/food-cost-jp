@@ -554,3 +554,11 @@ class PantryRecipeTests(unittest.TestCase):
             self.assertIn(attr, html)
         self.assertIn("各料理を単独で作る場合", html)
         self.assertIn("未保存の食品庫変更は判定に反映しません", html)
+
+    def test_cooked_recipe_stock_update_controls(self):
+        from pantry_recipes import render_saved_recipes
+        html = render_saved_recipes()
+        self.assertEqual(html.count("data-cook-preview"), 100)
+        for attribute in ("data-cook-panel hidden", "data-cook-changes", "data-cook-confirm disabled", "data-cook-cancel"):
+            self.assertIn(attribute, html)
+        self.assertIn("在庫不足・未登録・分量未確定の材料は更新しません", html)
