@@ -76,16 +76,10 @@ REFERENCE = {
     ("extra", "モッツァレラチーズ"): ("13056", "ナチュラルチーズ・モッツァレラ", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13056_7&MODE=0", ("269","18.4","19.9","4.2","0","0.2")),
 }
 
-# Independently transcribed from the actual MEXT general composition pages.
-# Approval binds the complete row, including food identity, URL, all six values.
-# Any change to a candidate row invalidates approval until reviewed again.
-VERIFIED_REFERENCE = {
-    ("extra", "しょうが"): (("06103", "しょうが・根茎・皮なし・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06103_8&MODE=0", ("28","0.9","0.3","6.6","2.1","0")), "2026-12-03"),
-    ("extra", "油揚げ"): (("04040", "油揚げ・油抜き前", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04040_6", ("377","23.4","34.4","0.4","1.3","0")), "2026-12-03"),
-    ("extra", "さつまいも"): (("02045", "さつまいも・皮つき・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=2_02045_7", ("127","0.9","0.5","33.1","2.8","0.1")), "2026-12-03"),
-    ("extra", "いりごま（黒）"): (("05018", "ごま・いり（一般）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=5_05018_7&MODE=0", ("605","20.3","54.2","18.5","12.6","0")), "2026-12-03"),
-    ("extra", "米みそ（淡色辛みそ）"): (("17045", "米みそ・淡色辛みそ", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17045_7", ("182","12.5","6.0","21.9","4.9","12.4")), "2026-12-03"),
-}
+# Public values require a matching independently reviewed source record.
+from pantry_nutrition_audit import reviewed_references
+VERIFIED_REFERENCE = reviewed_references(REFERENCE)
+
 
 def reference_extra(extra):
     """Only curated matches with explicit grams or narrowly supported conversions."""

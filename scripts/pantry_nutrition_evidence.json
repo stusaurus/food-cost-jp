@@ -1,0 +1,159 @@
+{
+  "version": "日本食品標準成分表（八訂）増補2023年",
+  "kind": "manual-transcription-of-retrieved-general-composition-pages",
+  "source_index": "https://www.mext.go.jp/a_menu/syokuhinseibun/mext_00001.html",
+  "rows": [
+    {
+      "category": "extra",
+      "label": "しょうが",
+      "number": "06103",
+      "candidate_name": "しょうが・根茎・皮なし・生",
+      "source_name": "野菜類/（しょうが類）/しょうが/根茎/皮なし/生",
+      "url": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06103_8&MODE=0",
+      "checked": "2026-12-03",
+      "basis_g": 100,
+      "identity_reviewed": true,
+      "raw": {
+        "energy": "28",
+        "protein": "0.9",
+        "fat": "0.3",
+        "carbohydrate": "6.6",
+        "fiber": "2.1",
+        "salt": "0"
+      }
+    },
+    {
+      "category": "extra",
+      "label": "油揚げ",
+      "number": "04040",
+      "candidate_name": "油揚げ・油抜き前",
+      "source_name": "豆類/だいず/［豆腐・油揚げ類］/油揚げ/生",
+      "url": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04040_6",
+      "checked": "2026-12-03",
+      "basis_g": 100,
+      "identity_reviewed": true,
+      "raw": {
+        "energy": "377",
+        "protein": "23.4",
+        "fat": "34.4",
+        "carbohydrate": "0.4",
+        "fiber": "1.3",
+        "salt": "0"
+      }
+    },
+    {
+      "category": "extra",
+      "label": "さつまいも",
+      "number": "02045",
+      "candidate_name": "さつまいも・皮つき・生",
+      "source_name": "いも及びでん粉類/＜いも類＞/（さつまいも類）/さつまいも/塊根/皮つき/生",
+      "url": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=2_02045_7",
+      "checked": "2026-12-03",
+      "basis_g": 100,
+      "identity_reviewed": true,
+      "raw": {
+        "energy": "127",
+        "protein": "0.9",
+        "fat": "0.5",
+        "carbohydrate": "33.1",
+        "fiber": "2.8",
+        "salt": "0.1"
+      }
+    },
+    {
+      "category": "extra",
+      "label": "いりごま（黒）",
+      "number": "05018",
+      "candidate_name": "ごま・いり（一般）",
+      "source_name": "種実類/ごま/いり",
+      "url": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=5_05018_7&MODE=0",
+      "checked": "2026-12-03",
+      "basis_g": 100,
+      "identity_reviewed": true,
+      "raw": {
+        "energy": "605",
+        "protein": "20.3",
+        "fat": "54.2",
+        "carbohydrate": "18.5",
+        "fiber": "12.6",
+        "salt": "0"
+      }
+    },
+    {
+      "category": "extra",
+      "label": "米みそ（淡色辛みそ）",
+      "number": "17045",
+      "candidate_name": "米みそ・淡色辛みそ",
+      "source_name": "調味料及び香辛料類/＜調味料類＞/（みそ類）/米みそ/淡色辛みそ",
+      "url": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17045_7",
+      "checked": "2026-12-03",
+      "basis_g": 100,
+      "identity_reviewed": true,
+      "raw": {
+        "energy": "182",
+        "protein": "12.5",
+        "fat": "6.0",
+        "carbohydrate": "21.9",
+        "fiber": "4.9",
+        "salt": "12.4"
+      }
+    },
+    {
+      "category": "rice",
+      "label": "米（生米）",
+      "number": "01083",
+      "candidate_name": "精白米（うるち米・生）",
+      "source_name": "穀類/こめ/［水稲穀粒］/精白米/うるち米",
+      "url": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01083_7&MODE=0",
+      "checked": "2026-12-03",
+      "basis_g": 100,
+      "identity_reviewed": true,
+      "raw": {
+        "energy": "342",
+        "protein": "6.1",
+        "fat": "0.9",
+        "carbohydrate": "77.6",
+        "fiber": "0.5",
+        "salt": "0"
+      }
+    },
+    {
+      "category": "pasta",
+      "label": "乾燥スパゲッティ",
+      "number": "01063",
+      "candidate_name": "マカロニ・スパゲッティ（乾）",
+      "source_name": "穀類/こむぎ/［マカロニ・スパゲッティ類］/マカロニ・スパゲッティ/乾",
+      "url": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01063_7&MODE=0",
+      "checked": "2026-12-03",
+      "basis_g": 100,
+      "identity_reviewed": true,
+      "raw": {
+        "energy": "347",
+        "protein": "12.9",
+        "fat": "1.8",
+        "carbohydrate": "73.1",
+        "fiber": "5.4",
+        "salt": "0"
+      }
+    },
+    {
+      "category": "oatmeal",
+      "label": "オートミール",
+      "number": "01004",
+      "candidate_name": "オートミール（乾・調理前）",
+      "source_name": "穀類/えんばく/オートミール",
+      "url": "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01004_7&MODE=0",
+      "checked": "2026-12-03",
+      "basis_g": 100,
+      "identity_reviewed": true,
+      "raw": {
+        "energy": "350",
+        "protein": "13.7",
+        "fat": "5.7",
+        "carbohydrate": "69.1",
+        "fiber": "9.4",
+        "salt": "0"
+      }
+    }
+  ]
+}
