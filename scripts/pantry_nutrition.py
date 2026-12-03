@@ -33,7 +33,7 @@ REFERENCE = {
     ("extra", "油揚げ"): ("04040", "油揚げ・油抜き前", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04040_6", ("377","23.4","34.4","0.4","1.3","0")),
     ("extra", "卵"): ("12004", "鶏卵・全卵・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=12_12004_7&MODE=0", ("142","12.2","10.2","0.4","0","0.4")),
     ("extra", "牛乳"): ("13003", "普通牛乳", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13003_6&MODE=0", ("61","3.3","3.8","4.8","0","0.1")),
-    ("extra", "無糖ヨーグルト"): ("13025", "ヨーグルト・全脂無糖", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13025_7", ("56","3.6","3.0","4.9","0","0.1")),
+    ("extra", "無糖ヨーグルト"): ("13025", "ヨーグルト・全脂無糖", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13025_6", ("56","3.6","3.0","4.9","0","0.1")),
     ("extra", "にんじん"): ("06212", "にんじん・根・皮つき・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06212_7", ("35","0.7","0.2","9.3","2.8","0.1")),
     ("extra", "ほうれん草"): ("06267", "ほうれんそう・葉・通年平均・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06267_7", ("18","2.2","0.4","3.1","2.8","0")),
     ("extra", "しめじ"): ("08016", "ぶなしめじ・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=8_08016_7", ("26","2.7","0.5","4.8","3.0","0")),
@@ -85,6 +85,10 @@ VERIFIED_REFERENCE = {
     ("oatmeal", "オートミール"): (("01004", "オートミール（乾・調理前）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01004_7&MODE=0", ("350","13.7","5.7","69.1","9.4","0")), "2026-12-03"),
     ("extra", "バナナ"): (("07107", "バナナ・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=07_07107_7", ("93","1.1","0.2","22.5","1.1","0")), "2026-12-03"),
     ("extra", "卵"): (("12004", "鶏卵・全卵・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=12_12004_7&MODE=0", ("142","12.2","10.2","0.4","0","0.4")), "2026-12-03"),
+    ("extra", "牛乳"): (("13003", "普通牛乳", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13003_6&MODE=0", ("61","3.3","3.8","4.8","0","0.1")), "2026-12-03"),
+    ("extra", "無糖ヨーグルト"): (("13025", "ヨーグルト・全脂無糖", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13025_6", ("56","3.6","3.0","4.9","0","0.1")), "2026-12-03"),
+    ("extra", "キャベツ"): (("06061", "キャベツ（結球葉・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06061_7&MODE=0", ("23","1.2","0.1","5.2","1.8","0")), "2026-12-03"),
+    ("extra", "トマト"): (("06182", "赤色トマト（果実・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06182_7&MODE=0", ("20","0.7","0.1","4.7","1.0","0")), "2026-12-03"),
 }
 
 def reference_extra(extra):
