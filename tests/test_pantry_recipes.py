@@ -586,10 +586,10 @@ class PantryRecipeTests(unittest.TestCase):
         from pantry_recipes import serving_estimate
         self.assertEqual(len(REFERENCE), 54)
         self.assertEqual(len(RECORDS), 4)
-        self.assertEqual(len(VERIFIED_REFERENCE), 8)
+        self.assertEqual(len(VERIFIED_REFERENCE), 10)
         self.assertEqual(len(VERIFIED_PRODUCTS), 0)
         self.assertIsNone(reference_extra(("鶏ひき肉", "50g", "主菜")))
-        self.assertIsNone(reference_extra(("牛乳", "150ml", "牛乳・乳製品")))
+        self.assertEqual(reference_extra(("牛乳", "150ml", "牛乳・乳製品"))["values"]["energy"], Decimal("94.428"))
         self.assertEqual(reference_portion(("oatmeal", "オートミール", "total_weight_g", 40, "g"))["values"]["energy"], Decimal("140"))
         spec = ("extra", "しょうが", "total_weight_g", 5, "g")
         self.assertEqual(reference_portion(spec)["values"]["energy"], Decimal("1.4"))
@@ -599,18 +599,20 @@ class PantryRecipeTests(unittest.TestCase):
             self.assertIsNone(reference_portion(spec))
         plans = select_recipes({}, self.now.date())
         html = render_recipe_shelf({}, self.now)
-        self.assertNotIn('data-recipe-nutrition>', html)
-        self.assertNotIn('data-recipe-nutrient-', html)
-        self.assertNotIn('recipe-nutrition-total', html)
+        self.assertIn('data-recipe-nutrition>', html)
+        self.assertIn('recipe-nutrition-total', html)
         self.assertNotIn('recipe-product-nutrition', html)
         self.assertIn("食品番号 01004", html)
-        self.assertNotIn("食品番号 13003", html)
+        self.assertIn("食品番号 13003", html)
         self.assertIn("食品番号 06103", html)
         self.assertIn("照合日 2026-12-03", html)
-        self.assertTrue(all(recipe_nutrition_totals(p) is None for p in plans))
-        self.assertTrue(all(not serving_estimate(p, 6)["nutrients"] for p in plans))
-        self.assertEqual(coverage_summary(plans)["fully_mapped_recipes"], 0)
-        self.assertEqual(coverage_summary(plans)["mapped_ingredients"], 49)
+        expected = ["oat-banana"]
+        self.assertEqual(sorted(p["slug"] for p in plans if recipe_nutrition_totals(p) is not None), sorted(expected))
+        self.assertEqual(sorted(p["slug"] for p in plans if serving_estimate(p, 6)["nutrients"]), sorted(expected))
+        self.assertEqual(coverage_summary(plans)["fully_mapped_recipes"], 1)
+        self.assertEqual(coverage_summary(plans)["mapped_ingredients"], 65)
+        oats = next(p for p in plans if p["slug"] == "oat-banana")
+        self.assertEqual(recipe_nutrition_totals(oats)["energy"], Decimal("280.928"))
 
     def test_source_confirmed_five_foods(self):
         from pantry_nutrition import reference_extra
@@ -681,8 +683,8 @@ class PantryRecipeTests(unittest.TestCase):
         evidence = json.loads(DEFAULT_EVIDENCE.read_text(encoding="utf-8"))
         approvals, results = audit_records(REFERENCE, evidence)
         self.assertEqual(approvals, VERIFIED_REFERENCE)
-        self.assertEqual(sum(r["status"] == "match" for r in results), 8)
-        self.assertEqual(sum(r["status"] == "missing" for r in results), 46)
+        self.assertEqual(sum(r["status"] == "match" for r in results), 10)
+        self.assertEqual(sum(r["status"] == "missing" for r in results), 44)
         self.assertIsNone(normalized("(Tr)"))
         self.assertIsNone(normalized("-"))
         self.assertEqual(normalized("(0)"), Decimal(0))
@@ -690,11 +692,21 @@ class PantryRecipeTests(unittest.TestCase):
                            ("number", "00000"), ("url", "https://example.com/")):
             changed = deepcopy(evidence)
             changed["rows"][0][field] = bad
-            self.assertEqual(len(audit_records(REFERENCE, changed)[0]), 7)
+            self.assertEqual(len(audit_records(REFERENCE, changed)[0]), 9)
         changed = deepcopy(evidence)
         changed["rows"][0]["raw"]["salt"] = "999"
-        self.assertEqual(len(audit_records(REFERENCE, changed)[0]), 7)
+        self.assertEqual(len(audit_records(REFERENCE, changed)[0]), 9)
         changed["rows"].append(changed["rows"][0])
         with self.assertRaises(ValueError):
             audit_records(REFERENCE, changed)
         self.assertEqual(reviewed_references(REFERENCE, DEFAULT_EVIDENCE.with_name("nonexistent.json")), {})
+
+    def test_workbook_compare_requires_identity_review_and_rejects_duplicate_rows(self):
+        from pantry_nutrition_workbook import compare_rows
+        reference = {("extra","fixture"): ("01234","fixture","https://example.invalid",("10","2","3","4",None,"0"))}
+        source = [1234,"source name",10,2,3,4,"Tr","(0)"]
+        self.assertEqual(compare_rows(reference,[source])[0]["status"], "values-match-identity-review-required")
+        self.assertEqual(compare_rows(reference,[source,source])[0]["status"], "ambiguous")
+        self.assertEqual(compare_rows(reference,[])[0]["status"], "missing")
+        self.assertEqual(compare_rows(reference,[[*source[:-1],"1"]])[0]["status"], "values-mismatch")
+        self.assertEqual(compare_rows(reference,[[*source[:-1],None]])[0]["status"], "invalid-values")
