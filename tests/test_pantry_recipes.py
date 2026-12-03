@@ -327,6 +327,23 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertEqual(summary["recipes_with_reference"], 96)
         self.assertEqual(summary["fully_mapped_recipes"], 30)
 
+    def test_editorial_recipe_steps_are_numbered_and_keep_cooking_cautions(self):
+        from pantry_recipe_library import EXPANSION_06
+        from pantry_recipes import render_recipe_method
+        shelf = render_recipe_shelf({}, self.now)
+        self.assertEqual(shelf.count('<ol class="recipe-steps">'), 8)
+        for slug, _, _, _, method, _ in EXPANSION_06:
+            with self.subTest(recipe=slug):
+                self.assertIn(len(method), (3, 4))
+                self.assertEqual(len({heading for heading, _ in method}), len(method))
+                self.assertTrue(all(heading and body.endswith("。") for heading, body in method))
+        self.assertIn('<strong>卵の白身も黄身も固める</strong>', shelf)
+        self.assertIn('中心まで完全に固める。', shelf)
+        self.assertIn('冷やし固める時間は含まない。', shelf)
+        self.assertIn('くるみを含む。', shelf)
+        self.assertEqual(render_recipe_method("従来の本文。"), "<p>従来の本文。</p>")
+        self.assertIn('&lt;確認&gt;', render_recipe_method((("<確認>", "本文。"),)))
+
     def test_fifth_expansion_has_all_eight_anchors_and_portion_ready_ingredients(self):
         from pantry_recipe_library import ANCHORS, EXPANSION_05, LIBRARY
 

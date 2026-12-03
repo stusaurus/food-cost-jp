@@ -28,6 +28,17 @@ RECIPES = (
      "水は費用に含みません。"),
 )
 
+def render_recipe_method(steps):
+    """Render only editorially grouped steps as a native ordered list."""
+    if isinstance(steps, str):
+        return f'<p>{escape(steps)}</p>'
+    rows = ''.join(
+        f'<li><strong>{escape(label)}</strong><span>{escape(instruction)}</span></li>'
+        for label, instruction in steps
+    )
+    return f'<ol class="recipe-steps">{rows}</ol>'
+
+
 def money(n):
     return f"¥{int(n.quantize(Decimal('1'), rounding=ROUND_HALF_UP)):,}"
 
@@ -291,7 +302,7 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
                      f'{cost}{render_serving_calculator(p)}{nutrition}{render_recipe_nutrition_totals(p)}{render_reference_nutrition(p["ingredients"], p["extras"])}<details class="recipe-ingredients-panel"{featured}>'
                      f'<summary>材料と購入先 <span>{ingredient_count}項目</span></summary>'
                      f'<div class="recipe-ingredients">{"".join(rows)}</div></details>'
-                     f'<details class="recipe-method"><summary>作り方を見る</summary><p>{p["steps"]}</p><small>{p["note"]}</small></details></article>')
+                     f'<details class="recipe-method"><summary>作り方を見る</summary>{render_recipe_method(p["steps"])}<small>{escape(p["note"])}</small></details></article>')
     options = (
         ("pack-rice", "パックご飯"), ("rice", "米"), ("pasta", "パスタ"),
         ("retort-curry", "レトルトカレー"), ("oatmeal", "オートミール"),

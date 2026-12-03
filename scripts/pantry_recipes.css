@@ -49,6 +49,12 @@
 .recipe-method{margin:auto 16px 16px;padding-top:12px;border-top:1px solid #e8e0d3}
 .recipe-method summary{cursor:pointer;font-weight:700;padding:7px 0;color:#28563f}
 .recipe-method p,.recipe-method small{font-size:.85rem;line-height:1.65}
+.recipe-steps{margin:8px 0 14px;padding-inline-start:1.8rem;font-size:.9rem;line-height:1.65}
+.recipe-steps li{padding:8px 0 9px 4px;border-bottom:1px solid #e8e0d3;overflow-wrap:anywhere}
+.recipe-steps li:last-child{border-bottom:0}
+.recipe-steps li::marker,.recipe-steps strong{font-weight:700;color:#28563f}
+.recipe-steps strong,.recipe-steps span{display:block}
+
 .recipe-note{margin-top:16px;line-height:1.7}
 @media(max-width:950px){.recipe-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:640px){.recipe-grid{grid-template-columns:minmax(0,1fr)}.recipe-shelf{padding:14px}.recipe-card-head{padding:16px}.recipe-cost strong{font-size:1.65rem}.recipe-product-photo{width:44px;height:44px}}

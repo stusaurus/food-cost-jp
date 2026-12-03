@@ -84,6 +84,12 @@ const server=createServer((req,res)=>{
   const ragu=page.locator('#recipe-pasta-lentil-walnut-ragu');
   await ragu.waitFor(); A.equal((await count.textContent()).trim(),'1 / 148種類');
   await ragu.locator('.recipe-method summary').click(); await ragu.getByText(/くるみを含む/).waitFor();
+  const steps=ragu.locator('ol.recipe-steps > li');
+  A.equal(await steps.count(),4);
+  A.deepEqual(await steps.locator('strong').allTextContents(),['赤レンズ豆を煮る','トマトと豆を煮詰める','くるみを煎って混ぜる','パスタにかける']);
+  A.match(await steps.last().textContent(),/くるみを含む/);
+  A.ok(await steps.evaluateAll(items=>items.every(item=>item.scrollWidth<=item.clientWidth+1)));
+  if(process.env.PROOF_DIR&&width===390)await ragu.locator('.recipe-method').screenshot({path:join(process.env.PROOF_DIR,engine+'-390-method.png')});
   const rserv=ragu.locator('details.recipe-servings');
   await rserv.locator('summary').click();await rserv.locator('select').selectOption('3');
   A.match(await rserv.textContent(),/乾燥赤レンズ豆 135g/);
@@ -120,6 +126,9 @@ const server=createServer((req,res)=>{
  if(await offline.locator('details.recipe-library').getAttribute('open')===null)await offline.locator('details.recipe-library > summary').click();
  const p=offline.locator('#recipe-rice-koshari-pantry .recipe-method');await p.locator('summary').click();
  await p.getByText(/緑レンズ豆とマカロニ/).waitFor();
+ const instructions=offline.locator('#recipe-curry-chickpea-shakshuka .recipe-method');await instructions.locator('summary').click();
+ A.equal(await instructions.locator('ol.recipe-steps > li').count(),3);
+ await instructions.getByText(/黄身も中心まで完全に固める/).waitFor();
  await offline.close();console.log(engine,'no-JS fallback contains all recipes and opens their methods');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());
