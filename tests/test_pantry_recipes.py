@@ -13,13 +13,15 @@ class PantryRecipeTests(unittest.TestCase):
         # Historical arithmetic tests use explicit synthetic approvals only in tests.
         # They verify calculation and presentation, NOT source accuracy.
         fixture_tests = ["test_library_diverse_anchors_and_unpriced_nutrition","test_reference_extra_vegetables_and_missing_materials","test_protein_food_reference_assumptions","test_egg_milk_and_vegetable_reference_conversions","test_mushroom_fruit_and_explicit_tofu_references","test_library_reference_coverage_snapshot","test_exact_product_nutrition_label_and_missing_fiber","test_200g_pack_rice_label_is_not_reused_for_180g","test_hachi_curry_and_rice_nutrient_totals_fail_closed","test_nutrition_filter_metadata_is_only_from_complete_registered_ingredients","test_quantified_seasonings_and_new_reference_coverage","test_stock_and_garlic_unlock_recipe_totals_without_missing_nutrient_assumptions","test_legume_and_quantified_seasoning_recipe_totals","test_clam_kombu_and_measured_seasonings_unlock_five_recipes","test_five_more_recipes_with_explicit_food_types_and_portions","test_serving_estimate_distinguishes_use_and_package_purchase"]
-        if self._testMethodName in fixture_tests:
+        historical_fixture_tests = ["test_reference_nutrition_uses_standard_food_and_not_offer","test_candidate_vegetables_fruit_and_oil","test_candidate_meat_fish_and_tofu","test_candidate_common_seasonings_and_trace_values","test_candidate_tuna_cheese_salt_vinegar_pork","test_candidate_leafy_vegetables_maitake_soy_and_stock_cube","test_candidate_leek_sardines_kombu_tomatoes_clams"]
+        if self._testMethodName in fixture_tests or self._testMethodName in historical_fixture_tests:
             from unittest.mock import patch
             from copy import deepcopy
             from pantry_nutrition import REFERENCE
             from pantry_product_nutrition import RECORDS
+            historical_keys = {("rice", "米（生米）"), ("pasta", "乾燥スパゲッティ"), ("oatmeal", "オートミール"), ("extra", "バナナ"), ("extra", "卵"), ("extra", "牛乳"), ("extra", "無糖ヨーグルト"), ("extra", "キャベツ"), ("extra", "トマト"), ("extra", "にんじん"), ("extra", "なたね油"), ("extra", "りんご"), ("extra", "かぼちゃ"), ("extra", "ブロッコリー"), ("extra", "鶏むね肉"), ("extra", "鶏もも肉（皮なし）"), ("extra", "さば水煮缶"), ("extra", "木綿豆腐"), ("extra", "絹ごし豆腐"), ("extra", "こいくちしょうゆ"), ("extra", "にんにく"), ("extra", "しめじ"), ("extra", "玉ねぎ"), ("extra", "かつお・昆布だし（無加塩）"), ("extra", "ツナ水煮缶（ライト）"), ("extra", "プロセスチーズ"), ("extra", "食塩"), ("extra", "米酢"), ("extra", "豚ひき肉"), ("extra", "ほうれん草"), ("extra", "まいたけ"), ("extra", "蒸し大豆"), ("extra", "固形ブイヨン"), ("extra", "小松菜"), ("extra", "長ねぎ（白い部分）"), ("extra", "いわし水煮缶"), ("extra", "塩昆布"), ("extra", "ホールトマト缶（食塩無添加）"), ("extra", "あさり水煮缶")}
             for patcher in (
-                patch.dict("pantry_nutrition.VERIFIED_REFERENCE", {key: (row, "test-fixture") for key, row in REFERENCE.items()}, clear=True),
+                patch.dict("pantry_nutrition.VERIFIED_REFERENCE", {key: (row, "test-fixture") for key, row in REFERENCE.items() if self._testMethodName not in historical_fixture_tests or key in historical_keys}, clear=True),
                 patch.dict("pantry_product_nutrition.VERIFIED_PRODUCTS", {key: (deepcopy(row), "test-fixture") for key, row in RECORDS.items()}, clear=True),
             ):
                 patcher.start()
@@ -580,46 +582,42 @@ class PantryRecipeTests(unittest.TestCase):
     def test_public_nutrition_is_fail_closed_without_fixture_approval(self):
         from unittest.mock import patch
         from pantry_nutrition import REFERENCE, VERIFIED_REFERENCE, reference_portion, reference_extra, coverage_summary
-        from pantry_product_nutrition import RECORDS, VERIFIED_PRODUCTS, recipe_nutrition_totals, render_product_nutrition
+        from pantry_product_nutrition import RECORDS, VERIFIED_PRODUCTS, recipe_nutrition_totals
         from pantry_recipes import serving_estimate
         self.assertEqual(len(REFERENCE), 54)
         self.assertEqual(len(RECORDS), 4)
-        self.assertEqual(len(VERIFIED_REFERENCE), 39)
+        self.assertEqual(len(VERIFIED_REFERENCE), 5)
         self.assertEqual(len(VERIFIED_PRODUCTS), 0)
-        self.assertIsNone(reference_extra(("しょうが", "5g", "副菜")))
         self.assertIsNone(reference_extra(("鶏ひき肉", "50g", "主菜")))
-        spec = ("oatmeal", "オートミール", "total_weight_g", 40, "g")
-        self.assertEqual(reference_portion(spec)["values"]["energy"], Decimal("140"))
+        self.assertIsNone(reference_extra(("牛乳", "150ml", "牛乳・乳製品")))
+        self.assertIsNone(reference_portion(("oatmeal", "オートミール", "total_weight_g", 40, "g")))
+        spec = ("extra", "しょうが", "total_weight_g", 5, "g")
+        self.assertEqual(reference_portion(spec)["values"]["energy"], Decimal("1.4"))
         key = spec[:2]
         row = REFERENCE[key]
         with patch.dict(REFERENCE, {key: (*row[:3], ("999", *row[3][1:]))}):
             self.assertIsNone(reference_portion(spec))
         plans = select_recipes({}, self.now.date())
         html = render_recipe_shelf({}, self.now)
-        self.assertIn('data-recipe-nutrition>', html)
-        self.assertIn('recipe-nutrition-total', html)
+        self.assertNotIn('data-recipe-nutrition>', html)
+        self.assertNotIn('data-recipe-nutrient-', html)
+        self.assertNotIn('recipe-nutrition-total', html)
         self.assertNotIn('recipe-product-nutrition', html)
-        self.assertNotIn("食品番号 06103", html)
-        self.assertIn("食品番号 08028", html)
-        self.assertIn("食品番号 08016", html)
-        self.assertIn("食品番号 06212", html)
-        self.assertIn("食品番号 13003", html)
-        self.assertIn("食品番号 01004", html)
+        self.assertNotIn("食品番号 01004", html)
+        self.assertNotIn("食品番号 13003", html)
+        self.assertIn("食品番号 06103", html)
         self.assertIn("照合日 2026-12-03", html)
-        expected = ["rice-chicken","rice-mushroom","pasta-tuna","pasta-broccoli","pasta-sardine","pasta-mushroom","pasta-chicken","oat-banana","oat-egg","oat-tofu","oat-apple","oat-tuna","rice-tomato-pilaf","rice-kabocha","pasta-clam","oat-pancake","oat-pumpkin","pasta-meat-sauce","pasta-soup","oat-soup","oat-egg-muffin","oat-mushroom-risotto"]
-        self.assertEqual(sorted(p["slug"] for p in plans if recipe_nutrition_totals(p) is not None), sorted(expected))
-        self.assertEqual(sorted(p["slug"] for p in plans if serving_estimate(p, 6)["nutrients"]), sorted(expected))
-        self.assertEqual(coverage_summary(plans)["fully_mapped_recipes"], 22)
-        self.assertEqual(coverage_summary(plans)["mapped_ingredients"], 250)
-        for p in plans:
-            match = __import__("re").search(r'<article[^>]+data-recipe="' + p["slug"] + r'"[^>]*>', html)
-            self.assertIsNotNone(match)
-            self.assertEqual("data-recipe-nutrient-energy" in match.group(0), p["slug"] in expected)
-        oats = next(p for p in plans if p["slug"] == "oat-banana")
-        self.assertEqual(recipe_nutrition_totals(oats)["energy"], Decimal("280.928"))
-        self.assertEqual(reference_extra(("牛乳", "150ml", "牛乳・乳製品"))["values"]["energy"], Decimal("94.428"))
+        self.assertTrue(all(recipe_nutrition_totals(p) is None for p in plans))
+        self.assertTrue(all(not serving_estimate(p, 6)["nutrients"] for p in plans))
+        self.assertEqual(coverage_summary(plans)["fully_mapped_recipes"], 0)
+        self.assertEqual(coverage_summary(plans)["mapped_ingredients"], 8)
 
-    def test_audited_vegetables_fruit_and_oil(self):
+    def test_source_confirmed_five_foods(self):
+        from pantry_nutrition import reference_extra
+        for label, amount, field, expected in (("しょうが","5g","energy","1.4"), ("油揚げ","30g","protein","7.02"), ("さつまいも","80g","energy","101.6"), ("いりごま（黒）","3g","fiber","0.378"), ("米みそ（淡色辛みそ）","8g","salt","0.992")):
+            self.assertEqual(reference_extra((label, amount, ""))["values"][field], Decimal(expected))
+
+    def test_candidate_vegetables_fruit_and_oil(self):
         from pantry_nutrition import reference_extra
         self.assertEqual(reference_extra(("にんじん","100g","副菜"))["values"]["fiber"], Decimal("2.8"))
         self.assertEqual(reference_extra(("なたね油","5g",""))["values"]["energy"], Decimal("44.35"))
@@ -627,7 +625,7 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertEqual(reference_extra(("かぼちゃ","80g","副菜"))["values"]["energy"], Decimal("62.4"))
         self.assertEqual(reference_extra(("ブロッコリー","100g","副菜"))["values"]["protein"], Decimal("5.4"))
 
-    def test_audited_meat_fish_and_tofu(self):
+    def test_candidate_meat_fish_and_tofu(self):
         from pantry_nutrition import reference_extra, VERIFIED_REFERENCE, REFERENCE
         for key, approval in VERIFIED_REFERENCE.items():
             self.assertEqual(REFERENCE[key], approval[0])
@@ -638,7 +636,7 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIsNone(reference_extra(("豆腐","100g","主菜")))
         self.assertIsNone(reference_extra(("鶏ひき肉","100g","主菜")))
 
-    def test_audited_common_seasonings_and_trace_values(self):
+    def test_candidate_common_seasonings_and_trace_values(self):
         from pantry_nutrition import reference_extra
         soy = reference_extra(("こいくちしょうゆ", "5g", ""))["values"]
         self.assertEqual(soy["salt"], Decimal("0.725"))
@@ -654,21 +652,21 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIsNone(reference_extra(("だし", "200g", "")))
         self.assertIsNone(reference_extra(("しょうゆ", "5g", "")))
 
-    def test_audited_tuna_cheese_salt_vinegar_pork(self):
+    def test_candidate_tuna_cheese_salt_vinegar_pork(self):
         from pantry_nutrition import reference_extra
         for label, amount, field, expected in (("ツナ水煮缶（ライト）","50g","protein","8"), ("プロセスチーズ","20g","salt","0.56"), ("食塩","0.5g","salt","0.4975"), ("米酢","10g","energy","4.6"), ("豚ひき肉","80g","protein","14.16")):
             self.assertEqual(reference_extra((label, amount, ""))["values"][field], Decimal(expected))
         self.assertIsNone(reference_extra(("ツナ缶","50g","主菜")))
         self.assertIsNone(reference_extra(("チーズ","20g","牛乳・乳製品")))
 
-    def test_audited_leafy_vegetables_maitake_soy_and_stock_cube(self):
+    def test_candidate_leafy_vegetables_maitake_soy_and_stock_cube(self):
         from pantry_nutrition import reference_extra
         for label, amount, field, expected in (("ほうれん草","80g","fiber","2.24"), ("まいたけ","60g","energy","13.2"), ("蒸し大豆","60g","fiber","6.36"), ("固形ブイヨン","3g","salt","1.296"), ("小松菜","70g","protein","1.05")):
             self.assertEqual(reference_extra((label, amount, ""))["values"][field], Decimal(expected))
         self.assertIsNone(reference_extra(("コンソメ","3g","")))
         self.assertIsNone(reference_extra(("大豆","60g","主菜")))
 
-    def test_audited_leek_sardines_kombu_tomatoes_clams(self):
+    def test_candidate_leek_sardines_kombu_tomatoes_clams(self):
         from pantry_nutrition import reference_extra
         for label, amount, field, expected in (("長ねぎ（白い部分）","30g","energy","10.5"), ("いわし水煮缶","70g","protein","14.49"), ("塩昆布","5g","salt","0.9"), ("ホールトマト缶（食塩無添加）","150g","fiber","1.95"), ("あさり水煮缶","60g","protein","12.18")):
             self.assertEqual(reference_extra((label, amount, ""))["values"][field], Decimal(expected))
