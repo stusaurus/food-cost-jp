@@ -245,3 +245,16 @@
 | 06086 | 小松菜（葉・生） | 13 / 1.5 / 0.2 / 2.4 / 1.9 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06086_7) |
 
 蒸し大豆は黄大豆の蒸し大豆（レトルト）、固形ブイヨンは固形の標準食品に限定し、個別商品の成分表示は代替しない。既存29行は今回再取得しておらず、過去の承認状態を継承しただけである。公開前に全承認行の原典再照合が必要。コード上承認34/54、商品0/4。材料 244/431、部分対応 95/100、全登録材料対応 17/100（rice-chicken, pasta-tuna, pasta-broccoli, pasta-mushroom, pasta-chicken, oat-banana, oat-egg, oat-tofu, oat-apple, oat-tuna, rice-tomato-pilaf, oat-pancake, oat-pumpkin, pasta-soup, oat-soup, oat-egg-muffin, oat-mushroom-risotto）。全材料対応は全成分の計算を保証するものではない。新CI・実画面・実調理は未検証。Draft維持。
+
+## 全材料対応を増やす5食品の実ページ照合（2026-12-03）
+文部科学省「日本食品標準成分表（八訂）増補2023年」の一般成分表を取得。食品番号・食品形態（6行目）、エネルギー（33行目）、たんぱく質（42行目）、脂質（47行目）、食物繊維総量（61行目）、炭水化物（63行目）、食塩相当量（115行目）を確認した。可食部100gの値を下表に転記（エネルギーkcal、たんぱく質・脂質・炭水化物・食物繊維総量・食塩相当量g）。
+
+| 食品番号 | 食品 | 原典6成分 | 原典URL |
+|---|---|---|---|
+| 06226 | 根深ねぎ・軟白・生 | 35 / 1.4 / 0.1 / 8.3 / 2.5 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06226_7&MODE=0) |
+| 10060 | いわし類・缶詰・水煮 | 168 / 20.7 / 10.6 / 0.1 / (0) / 0.8 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10060_7) |
+| 09022 | 塩昆布 | 193 / 16.9 / 0.4 / 37.0 / 13.1 / 18.0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=9_09022_7&MODE=0) |
+| 06184 | トマト・ホール・食塩無添加 | 21 / 0.9 / 0.2 / 4.4 / 1.3 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06184_7&MODE=0) |
+| 10283 | あさり・缶詰・水煮 | 102 / 20.3 / 2.2 / 1.9 / (0) / 1.0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10283_7&MODE=0) |
+
+5行の候補値と一致。いわし・あさりの食物繊維(0)は原典の推定値。長ねぎは軟白部、トマト缶はホール・食塩無添加に限定する。塩昆布や缶詰の実商品値は製品表示を優先する。今回の取得証拠は上記5食品のみで、既存34行の出典実証は本監査で行っていない。承認コード上39/54、商品0/4、材料 250/431、部分対応 95/100、全登録材料対応 22/100（rice-chicken, rice-mushroom, pasta-tuna, pasta-broccoli, pasta-sardine, pasta-mushroom, pasta-chicken, oat-banana, oat-egg, oat-tofu, oat-apple, oat-tuna, rice-tomato-pilaf, rice-kabocha, pasta-clam, oat-pancake, oat-pumpkin, pasta-meat-sauce, pasta-soup, oat-soup, oat-egg-muffin, oat-mushroom-risotto）。全材料対応は全成分の算出可能性を保証しない。本番公開前には既存承認行も原典照合をやり直す。今回のCI・実画面未検証、Draft維持。

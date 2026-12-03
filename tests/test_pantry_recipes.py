@@ -584,10 +584,10 @@ class PantryRecipeTests(unittest.TestCase):
         from pantry_recipes import serving_estimate
         self.assertEqual(len(REFERENCE), 54)
         self.assertEqual(len(RECORDS), 4)
-        self.assertEqual(len(VERIFIED_REFERENCE), 34)
+        self.assertEqual(len(VERIFIED_REFERENCE), 39)
         self.assertEqual(len(VERIFIED_PRODUCTS), 0)
         self.assertIsNone(reference_extra(("しょうが", "5g", "副菜")))
-        self.assertIsNone(reference_extra(("いわし水煮缶", "50g", "主菜")))
+        self.assertIsNone(reference_extra(("鶏ひき肉", "50g", "主菜")))
         spec = ("oatmeal", "オートミール", "total_weight_g", 40, "g")
         self.assertEqual(reference_portion(spec)["values"]["energy"], Decimal("140"))
         key = spec[:2]
@@ -606,11 +606,11 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn("食品番号 13003", html)
         self.assertIn("食品番号 01004", html)
         self.assertIn("照合日 2026-12-03", html)
-        expected = ["rice-chicken","pasta-tuna","pasta-broccoli","pasta-mushroom","pasta-chicken","oat-banana","oat-egg","oat-tofu","oat-apple","oat-tuna","rice-tomato-pilaf","oat-pancake","oat-pumpkin","pasta-soup","oat-soup","oat-egg-muffin","oat-mushroom-risotto"]
+        expected = ["rice-chicken","rice-mushroom","pasta-tuna","pasta-broccoli","pasta-sardine","pasta-mushroom","pasta-chicken","oat-banana","oat-egg","oat-tofu","oat-apple","oat-tuna","rice-tomato-pilaf","rice-kabocha","pasta-clam","oat-pancake","oat-pumpkin","pasta-meat-sauce","pasta-soup","oat-soup","oat-egg-muffin","oat-mushroom-risotto"]
         self.assertEqual(sorted(p["slug"] for p in plans if recipe_nutrition_totals(p) is not None), sorted(expected))
         self.assertEqual(sorted(p["slug"] for p in plans if serving_estimate(p, 6)["nutrients"]), sorted(expected))
-        self.assertEqual(coverage_summary(plans)["fully_mapped_recipes"], 17)
-        self.assertEqual(coverage_summary(plans)["mapped_ingredients"], 244)
+        self.assertEqual(coverage_summary(plans)["fully_mapped_recipes"], 22)
+        self.assertEqual(coverage_summary(plans)["mapped_ingredients"], 250)
         for p in plans:
             match = __import__("re").search(r'<article[^>]+data-recipe="' + p["slug"] + r'"[^>]*>', html)
             self.assertIsNotNone(match)
@@ -667,3 +667,10 @@ class PantryRecipeTests(unittest.TestCase):
             self.assertEqual(reference_extra((label, amount, ""))["values"][field], Decimal(expected))
         self.assertIsNone(reference_extra(("コンソメ","3g","")))
         self.assertIsNone(reference_extra(("大豆","60g","主菜")))
+
+    def test_audited_leek_sardines_kombu_tomatoes_clams(self):
+        from pantry_nutrition import reference_extra
+        for label, amount, field, expected in (("長ねぎ（白い部分）","30g","energy","10.5"), ("いわし水煮缶","70g","protein","14.49"), ("塩昆布","5g","salt","0.9"), ("ホールトマト缶（食塩無添加）","150g","fiber","1.95"), ("あさり水煮缶","60g","protein","12.18")):
+            self.assertEqual(reference_extra((label, amount, ""))["values"][field], Decimal(expected))
+        self.assertIsNone(reference_extra(("トマト缶","150g","副菜")))
+        self.assertIsNone(reference_extra(("長ねぎ","30g","副菜")))

@@ -114,6 +114,11 @@ VERIFIED_REFERENCE = {
     ("extra", "蒸し大豆"): (("04081", "黄大豆・蒸し大豆", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04081_7", ("186","16.6","9.8","13.8","10.6","0.6")), "2026-12-03"),
     ("extra", "固形ブイヨン"): (("17027", "固形ブイヨン", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17027_7", ("233","7.0","4.3","42.1","0.3","43.2")), "2026-12-03"),
     ("extra", "小松菜"): (("06086", "小松菜（葉・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06086_7", ("13","1.5","0.2","2.4","1.9","0")), "2026-12-03"),
+    ("extra", "長ねぎ（白い部分）"): (("06226", "根深ねぎ・軟白・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06226_7&MODE=0", ("35","1.4","0.1","8.3","2.5","0")), "2026-12-03"),
+    ("extra", "いわし水煮缶"): (("10060", "いわし類・缶詰・水煮", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10060_7", ("168","20.7","10.6","0.1","0","0.8")), "2026-12-03"),
+    ("extra", "塩昆布"): (("09022", "塩昆布", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=9_09022_7&MODE=0", ("193","16.9","0.4","37.0","13.1","18.0")), "2026-12-03"),
+    ("extra", "ホールトマト缶（食塩無添加）"): (("06184", "トマト・ホール・食塩無添加", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06184_7&MODE=0", ("21","0.9","0.2","4.4","1.3","0")), "2026-12-03"),
+    ("extra", "あさり水煮缶"): (("10283", "あさり・缶詰・水煮", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10283_7&MODE=0", ("102","20.3","2.2","1.9","0","1.0")), "2026-12-03"),
 }
 
 def reference_extra(extra):
