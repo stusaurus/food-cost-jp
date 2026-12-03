@@ -584,10 +584,10 @@ class PantryRecipeTests(unittest.TestCase):
         from pantry_recipes import serving_estimate
         self.assertEqual(len(REFERENCE), 54)
         self.assertEqual(len(RECORDS), 4)
-        self.assertEqual(len(VERIFIED_REFERENCE), 24)
+        self.assertEqual(len(VERIFIED_REFERENCE), 29)
         self.assertEqual(len(VERIFIED_PRODUCTS), 0)
         self.assertIsNone(reference_extra(("まいたけ", "40g", "副菜")))
-        self.assertIsNone(reference_extra(("ツナ水煮缶（ライト）", "50g", "主菜")))
+        self.assertIsNone(reference_extra(("いわし水煮缶", "50g", "主菜")))
         spec = ("oatmeal", "オートミール", "total_weight_g", 40, "g")
         self.assertEqual(reference_portion(spec)["values"]["energy"], Decimal("140"))
         key = spec[:2]
@@ -605,11 +605,11 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn("食品番号 13003", html)
         self.assertIn("食品番号 01004", html)
         self.assertIn("照合日 2026-12-03", html)
-        expected = ["rice-chicken","pasta-broccoli","oat-banana","oat-tofu","oat-apple","oat-pancake","oat-pumpkin"]
+        expected = ["rice-chicken","pasta-tuna","pasta-broccoli","oat-banana","oat-tofu","oat-apple","oat-tuna","oat-pancake","oat-pumpkin"]
         self.assertEqual(sorted(p["slug"] for p in plans if recipe_nutrition_totals(p) is not None), sorted(expected))
         self.assertEqual(sorted(p["slug"] for p in plans if serving_estimate(p, 6)["nutrients"]), sorted(expected))
-        self.assertEqual(coverage_summary(plans)["fully_mapped_recipes"], 7)
-        self.assertEqual(coverage_summary(plans)["mapped_ingredients"], 199)
+        self.assertEqual(coverage_summary(plans)["fully_mapped_recipes"], 9)
+        self.assertEqual(coverage_summary(plans)["mapped_ingredients"], 222)
         for p in plans:
             match = __import__("re").search(r'<article[^>]+data-recipe="' + p["slug"] + r'"[^>]*>', html)
             self.assertIsNotNone(match)
@@ -652,3 +652,10 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertEqual(reference_extra(("玉ねぎ", "100g", "副菜"))["values"]["energy"], Decimal("33"))
         self.assertIsNone(reference_extra(("だし", "200g", "")))
         self.assertIsNone(reference_extra(("しょうゆ", "5g", "")))
+
+    def test_audited_tuna_cheese_salt_vinegar_pork(self):
+        from pantry_nutrition import reference_extra
+        for label, amount, field, expected in (("ツナ水煮缶（ライト）","50g","protein","8"), ("プロセスチーズ","20g","salt","0.56"), ("食塩","0.5g","salt","0.4975"), ("米酢","10g","energy","4.6"), ("豚ひき肉","80g","protein","14.16")):
+            self.assertEqual(reference_extra((label, amount, ""))["values"][field], Decimal(expected))
+        self.assertIsNone(reference_extra(("ツナ缶","50g","主菜")))
+        self.assertIsNone(reference_extra(("チーズ","20g","牛乳・乳製品")))
