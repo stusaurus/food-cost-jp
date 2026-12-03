@@ -273,6 +273,22 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
         ("granola", "グラノーラ"), ("bag-noodles", "袋麺"), ("cup-noodles", "カップ麺"),
     )
     category_options = "".join(f'<option value="{key}">{label}</option>' for key, label in options)
+    available = {key for plan in plans for key, value in (recipe_nutrition_totals(plan) or {}).items() if value is not None}
+    nutrition_options = [
+        ("energy", "energy-500", "エネルギー500kcal以下"),
+        ("protein", "protein-20", "たんぱく質20g以上"),
+        ("fiber", "fiber-5", "食物繊維5g以上"),
+        ("salt", "salt-2", "食塩相当量2g以下"),
+    ]
+    eligible = [(value, label) for key, value, label in nutrition_options if key in available]
+    nutrition_filter = (
+        '<label>栄養条件（登録材料・1人前）<select data-recipe-nutrition>'
+        '<option value="">指定なし</option><option value="known">栄養合計参考値あり</option>'
+        + "".join(f'<option value="{value}">{label}</option>' for value, label in eligible)
+        + '</select></label>'
+        '<p class="recipe-nutrition-filter-note">栄養条件は全登録材料の該当成分を計算できる料理のみ対象。丸め前の参考値で判定し、個人の必要量や健康効果は判定しません。</p>'
+        if eligible else '<p class="recipe-nutrition-filter-note">栄養合計と栄養条件検索は、全登録材料の成分値を照合できた料理から順次提供します。</p>'
+    )
     filters = (
         '<div class="recipe-filters" data-recipe-filters hidden>'
         '<label>料理名・食材で探す<input type="search" data-recipe-query placeholder="例：ツナ、卵、パスタ" maxlength="80"></label>'
@@ -281,14 +297,8 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
         '<label>調理時間の目安<select data-recipe-time><option value="">指定なし</option>'
         '<option value="10">10分以内</option><option value="15">15分以内</option>'
         '<option value="20">20分以内</option><option value="30">30分以内</option></select></label>'
-        '<label>栄養条件（登録材料・1人前）<select data-recipe-nutrition>'
-        '<option value="">指定なし</option><option value="known">栄養合計参考値あり</option>'
-        '<option value="energy-500">エネルギー500kcal以下</option>'
-        '<option value="protein-20">たんぱく質20g以上</option>'
-        '<option value="fiber-5">食物繊維5g以上</option>'
-        '<option value="salt-2">食塩相当量2g以下</option></select></label>'
+        + nutrition_filter +
         '<label class="recipe-filter-check"><input type="checkbox" data-recipe-discount-only>値下がり確認食材がある料理</label>'
-        '<p class="recipe-nutrition-filter-note">栄養条件は全登録材料の該当成分を計算できる料理のみ対象。丸め前の参考値で判定し、個人の必要量や健康効果は判定しません。</p>'
         '<button type="button" data-recipe-reset>条件をクリア</button>'
         '<p class="recipe-filter-count" role="status" aria-live="polite" data-recipe-count></p>'
         '</div><p data-recipe-no-results hidden>条件に合う料理がありません。栄養未確認の料理は栄養条件の対象外です。条件を変えてみてください。</p>'

@@ -10,6 +10,20 @@ from pantry_recipes import select_recipes, render_recipe_shelf, verified_offer, 
 class PantryRecipeTests(unittest.TestCase):
     def setUp(self):
         self.now = datetime(2026,12,2,10,tzinfo=timezone.utc)
+        # Historical arithmetic tests use explicit synthetic approvals only in tests.
+        # They verify calculation and presentation, NOT source accuracy.
+        fixture_tests = ["test_library_diverse_anchors_and_unpriced_nutrition","test_reference_extra_vegetables_and_missing_materials","test_protein_food_reference_assumptions","test_egg_milk_and_vegetable_reference_conversions","test_mushroom_fruit_and_explicit_tofu_references","test_library_reference_coverage_snapshot","test_exact_product_nutrition_label_and_missing_fiber","test_200g_pack_rice_label_is_not_reused_for_180g","test_hachi_curry_and_rice_nutrient_totals_fail_closed","test_nutrition_filter_metadata_is_only_from_complete_registered_ingredients","test_quantified_seasonings_and_new_reference_coverage","test_stock_and_garlic_unlock_recipe_totals_without_missing_nutrient_assumptions","test_legume_and_quantified_seasoning_recipe_totals","test_clam_kombu_and_measured_seasonings_unlock_five_recipes","test_five_more_recipes_with_explicit_food_types_and_portions","test_serving_estimate_distinguishes_use_and_package_purchase"]
+        if self._testMethodName in fixture_tests:
+            from unittest.mock import patch
+            from copy import deepcopy
+            from pantry_nutrition import REFERENCE
+            from pantry_product_nutrition import RECORDS
+            for patcher in (
+                patch.dict("pantry_nutrition.VERIFIED_REFERENCE", {key: (row, "test-fixture") for key, row in REFERENCE.items()}, clear=True),
+                patch.dict("pantry_product_nutrition.VERIFIED_PRODUCTS", {key: (deepcopy(row), "test-fixture") for key, row in RECORDS.items()}, clear=True),
+            ):
+                patcher.start()
+                self.addCleanup(patcher.stop)
 
     def offer(self, cid, idx, price, total_key, total, historical=None):
         name = f"{cid} test {idx}"
@@ -404,7 +418,7 @@ class PantryRecipeTests(unittest.TestCase):
         soy = reference_extra(("こいくちしょうゆ", "5g", ""))
         self.assertEqual(soy["values"]["salt"], Decimal("0.725"))
         self.assertIsNone(soy["values"]["fiber"])
-        self.assertIn("微量・数値未確定", render_reference_nutrition([], [("こいくちしょうゆ","5g","")]))
+        self.assertIn("数値未確認", render_reference_nutrition([], [("こいくちしょうゆ","5g","")]))
         self.assertIsNone(reference_extra(("ツナ缶", "50g", "主菜")))
         plans = {p["slug"]: p for p in select_recipes({}, self.now.date())}
         self.assertEqual(recipe_nutrition_totals(plans["pasta-mushroom"])["salt"], Decimal("0.725"))
@@ -422,7 +436,7 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIsNone(stock["values"]["fiber"])
         self.assertIsNone(reference_extra(("だし","200g","")))
         self.assertIsNone(reference_extra(("鶏もも肉","60g","主菜")))
-        self.assertIn("食物繊維</dt><dd>未確認", render_reference_nutrition([], [("かつお・昆布だし（無加塩）","200g","")]))
+        self.assertIn("食物繊維</dt><dd>数値未確認", render_reference_nutrition([], [("かつお・昆布だし（無加塩）","200g","")]))
         plans = {p["slug"]: p for p in select_recipes({}, self.now.date())}
         for slug in ("pasta-tuna","pasta-chicken","pasta-sardine","oat-egg","oat-tofu","rice-chicken"):
             self.assertIsNotNone(recipe_nutrition_totals(plans[slug]), slug)
@@ -562,3 +576,33 @@ class PantryRecipeTests(unittest.TestCase):
         for attribute in ("data-cook-panel hidden", "data-cook-changes", "data-cook-confirm disabled", "data-cook-cancel"):
             self.assertIn(attribute, html)
         self.assertIn("在庫不足・未登録・分量未確定の材料は更新しません", html)
+
+    def test_public_nutrition_is_fail_closed_without_fixture_approval(self):
+        from unittest.mock import patch
+        from pantry_nutrition import REFERENCE, VERIFIED_REFERENCE, reference_portion, reference_extra, coverage_summary
+        from pantry_product_nutrition import RECORDS, VERIFIED_PRODUCTS, recipe_nutrition_totals, render_product_nutrition
+        from pantry_recipes import serving_estimate
+        self.assertEqual(len(REFERENCE), 54)
+        self.assertEqual(len(RECORDS), 4)
+        self.assertEqual(len(VERIFIED_REFERENCE), 5)
+        self.assertEqual(len(VERIFIED_PRODUCTS), 0)
+        self.assertIsNone(reference_extra(("牛乳", "150ml", "牛乳・乳製品")))
+        self.assertIsNone(reference_extra(("トマト", "150g", "副菜")))
+        spec = ("oatmeal", "オートミール", "total_weight_g", 40, "g")
+        self.assertEqual(reference_portion(spec)["values"]["energy"], Decimal("140"))
+        key = spec[:2]
+        row = REFERENCE[key]
+        with patch.dict(REFERENCE, {key: (*row[:3], ("999", *row[3][1:]))}):
+            self.assertIsNone(reference_portion(spec))
+        plans = select_recipes({}, self.now.date())
+        html = render_recipe_shelf({}, self.now)
+        self.assertNotIn('data-recipe-nutrient-', html)
+        self.assertNotIn('data-recipe-nutrition>', html)
+        self.assertNotIn('recipe-nutrition-total', html)
+        self.assertNotIn('recipe-product-nutrition', html)
+        self.assertNotIn("食品番号 13003", html)
+        self.assertIn("食品番号 01004", html)
+        self.assertIn("照合日 2026-12-03", html)
+        self.assertTrue(all(recipe_nutrition_totals(p) is None for p in plans))
+        self.assertTrue(all(not serving_estimate(p, 6)["nutrients"] for p in plans))
+        self.assertEqual(coverage_summary(plans)["fully_mapped_recipes"], 0)

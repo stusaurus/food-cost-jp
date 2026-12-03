@@ -1,4 +1,4 @@
-"""Curated manufacturer-label records for exact verified retail offers.
+"""Candidate manufacturer-label records for exact retail offers.
 
 Do not match by fuzzy title, category, retailer alone or inferred JAN.
 A changed listing must be reviewed before its label is reused.
@@ -18,7 +18,7 @@ RECORDS = {
         "unit_weight_g": 180,
         "count": 40,
         "source": "https://www.irisplaza.co.jp/index.php?KB=SHOSAI&SID=1901913&c=zigzag",
-        "checked": "2026-12-02",
+        "checked": None,
         "values": {"energy": "259", "protein": "4.1", "fat": "0.8",
                    "carbohydrate": "58.9", "fiber": None, "salt": "0"},
     },
@@ -31,7 +31,7 @@ RECORDS = {
         "unit_weight_g": 200,
         "count": 80,
         "source": "https://www.irisplaza.co.jp/index.php?KB=SHOSAI&SID=1918346&target=shohin",
-        "checked": "2026-12-02",
+        "checked": None,
         "values": {"energy": "288", "protein": "4.6", "fat": "0.8",
                    "carbohydrate": "65.4", "fiber": None, "salt": "0"},
     },
@@ -44,7 +44,7 @@ RECORDS = {
         "unit_weight_g": 200,
         "count": 80,
         "source": "https://www.irisplaza.co.jp/index.php?KB=SHOSAI&SID=1918346&target=shohin",
-        "checked": "2026-12-02",
+        "checked": None,
         "values": {"energy": "288", "protein": "4.6", "fat": "0.8",
                    "carbohydrate": "65.4", "fiber": None, "salt": "0"},
     },
@@ -60,11 +60,15 @@ RECORDS = {
         "jan": "4902688242542",
         "retail_evidence": "https://item.rakuten.co.jp/misono-support/a334-253/",
         "source": "https://www.hachi-shokuhin.co.jp/products/prd202281/",
-        "checked": "2026-12-02",
+        "checked": None,
         "values": {"energy": "135", "protein": "3.2", "fat": "5.8",
                    "carbohydrate": "17.6", "fiber": None, "salt": "3.2"},
     },
 }
+
+# No manufacturer record has independently auditable source evidence yet.
+# Keys map to (independently checked exact record, actual audit date).
+VERIFIED_PRODUCTS = {}
 
 def number(value):
     if isinstance(value, bool):
@@ -77,8 +81,10 @@ def number(value):
 
 def product_nutrition(item, spec):
     category, _, key, amount, unit = spec
-    record = RECORDS.get(str(item.get("id", "")))
-    if not record or category != record["category"]:
+    identifier = str(item.get("id", ""))
+    record = RECORDS.get(identifier)
+    approved = VERIFIED_PRODUCTS.get(identifier)
+    if not record or not approved or record != approved[0] or category != record["category"]:
         return None
     if key != "count" or unit != "食" or number(amount) != 1:
         return None
@@ -110,7 +116,7 @@ def product_nutrition(item, spec):
         if raw is not None and val is None:
             return None
         values[field] = val
-    return dict(record, values=values)
+    return dict(record, values=values, checked=approved[1])
 
 def render_product_nutrition(item, spec):
     row = product_nutrition(item, spec)

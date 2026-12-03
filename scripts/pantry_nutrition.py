@@ -1,15 +1,14 @@
 """Standard food reference values; never the selected offer's nutritional label.
 
-Source: MEXT Standard Tables of Food Composition in Japan, 2020 edition
-(eighth revised edition), supplement 2023; checked 2026-12-02.
-Each row is per 100 g edible portion before cooking.
+Candidate rows are per 100 g edible portion before cooking.
+Only independently audited, exact rows in VERIFIED_REFERENCE may be served.
+Candidate URLs and values are not evidence of verification.
 """
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 from html import escape
 import re
 
 VERSION = "日本食品標準成分表（八訂）増補2023年"
-CHECKED = "2026-12-02"
 NUTRIENTS = (
     ("energy", "エネルギー", "kcal", 0),
     ("protein", "たんぱく質", "g", 1),
@@ -19,7 +18,7 @@ NUTRIENTS = (
     ("salt", "食塩相当量", "g", 2),
 )
 # Exact category and recipe ingredient label; no inference from listing titles.
-# Salt values are the published rounded figures, not exact sodium-free claims.
+# Candidate data: unverified rows are not public nutrition values.
 REFERENCE = {
     ("rice", "米（生米）"): ("01083", "精白米（うるち米・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01083_7&MODE=0", ("342","6.1","0.9","77.6","0.5","0")),
     ("pasta", "乾燥スパゲッティ"): ("01063", "マカロニ・スパゲッティ（乾）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01063_7&MODE=0", ("347","12.9","1.8","73.1","5.4","0")),
@@ -77,6 +76,17 @@ REFERENCE = {
     ("extra", "モッツァレラチーズ"): ("13056", "ナチュラルチーズ・モッツァレラ", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13056_7&MODE=0", ("269","18.4","19.9","4.2","0","0.2")),
 }
 
+# Independently transcribed from the actual MEXT general composition pages.
+# Approval binds the complete row, including food identity, URL, all six values.
+# Any change to a candidate row invalidates approval until reviewed again.
+VERIFIED_REFERENCE = {
+    ("rice", "米（生米）"): (("01083", "精白米（うるち米・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01083_7&MODE=0", ("342","6.1","0.9","77.6","0.5","0")), "2026-12-03"),
+    ("pasta", "乾燥スパゲッティ"): (("01063", "マカロニ・スパゲッティ（乾）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01063_7&MODE=0", ("347","12.9","1.8","73.1","5.4","0")), "2026-12-03"),
+    ("oatmeal", "オートミール"): (("01004", "オートミール（乾・調理前）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01004_7&MODE=0", ("350","13.7","5.7","69.1","9.4","0")), "2026-12-03"),
+    ("extra", "バナナ"): (("07107", "バナナ・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=07_07107_7", ("93","1.1","0.2","22.5","1.1","0")), "2026-12-03"),
+    ("extra", "卵"): (("12004", "鶏卵・全卵・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=12_12004_7&MODE=0", ("142","12.2","10.2","0.4","0","0.4")), "2026-12-03"),
+}
+
 def reference_extra(extra):
     """Only curated matches with explicit grams or narrowly supported conversions."""
     label, amount, _ = extra
@@ -104,7 +114,8 @@ def reference_extra(extra):
 def reference_portion(spec):
     category, label, key, amount, unit = spec
     row = REFERENCE.get((category, label))
-    if not row or key != "total_weight_g" or unit != "g" or isinstance(amount, bool):
+    approved = VERIFIED_REFERENCE.get((category, label))
+    if not row or not approved or row != approved[0] or key != "total_weight_g" or unit != "g" or isinstance(amount, bool):
         return None
     try:
         grams = Decimal(str(amount))
@@ -129,7 +140,7 @@ def reference_portion(spec):
         result[field] = value * grams / Decimal(100)
     if len(result) != len(NUTRIENTS) or all(v is None for v in result.values()):
         return None
-    return {"number": number, "name": name, "url": url, "grams": grams, "values": result}
+    return {"number": number, "name": name, "url": url, "grams": grams, "values": result, "checked": approved[1]}
 
 def reference_candidates(specs, extras=()):
     return [(spec[1], reference_portion(spec)) for spec in specs] + [
@@ -170,7 +181,7 @@ def render_reference_nutrition(specs, extras=()):
         cells = []
         for field, label, unit, places in NUTRIENTS:
             raw = row["values"][field]
-            value = ("微量・数値未確定" if row["number"] == "17007" or (row["number"] == "17021" and field == "fat") else "未確認") if raw is None else f"{raw.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)} {unit}"
+            value = "数値未確認" if raw is None else f"{raw.quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP)} {unit}"
             cells.append(f'<div><dt>{label}</dt><dd>{value}</dd></div>')
         assumptions = {
             "11220": "皮なしの若どりを仮定。皮つきでは値が異なります。",
@@ -201,8 +212,8 @@ def render_reference_nutrition(specs, extras=()):
         assumption_html = f'<p>{escape(note)}</p>' if note else ""
         sections.append(f'<div class="recipe-reference-item"><p>{escape(row["name"])} {row["grams"].normalize():f}g を使う場合</p>'
                         f'{assumption_html}<dl class="recipe-reference-values">{"".join(cells)}</dl>'
-                        f'<small><a href="{escape(row["url"], quote=True)}" rel="noopener">食品番号 {row["number"]}・成分表を確認</a></small></div>')
+                        f'<small><a href="{escape(row["url"], quote=True)}" rel="noopener">食品番号 {row["number"]}・成分表を確認</a>（照合日 {escape(row["checked"])}）</small></div>')
     return ('<details class="recipe-reference"><summary>一部の食材の栄養参考値</summary>'
             '<p>標準食品の調理前の使用量から計算。購入商品固有の値でも、料理全体の合計でもありません。</p>'
             + coverage + excluded + "".join(sections) +
-            f'<small>出典：文部科学省 {VERSION}（確認日 {CHECKED}）。調理による変化や未計算の材料は含みません。食塩相当量0は成分表の丸め値です。成分表の括弧付き数値（推定値）も参考値として使用します。</small></details>')
+            f'<small>出典：文部科学省 {VERSION}。調理による変化や未計算の材料は含みません。食塩相当量0は成分表の丸め値です。成分表の括弧付き数値（推定値）も参考値として使用します。</small></details>')
