@@ -15,21 +15,21 @@ const server=createServer((req,res)=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const browser=await pw[engine].launch();
  const base='http://127.0.0.1:'+server.address().port+'/food-cost-jp/';
- try{for(const width of [320,390,1440]){
+ try{for(const width of (process.env.OFFLINE_ONLY?[]:process.env.ONLY_WIDTH?[Number(process.env.ONLY_WIDTH)]:[320,390,1440])){
   const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<500});
   const requests=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
   page.on('request',e=>{if(e.url()===base+'recipes/')requests.push(e.resourceType());});
   await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await page.goto(base+'#pantry-recipes');
   const count=page.locator('[data-recipe-count]');
-  await count.getByText('全148種類').waitFor();
+  await count.getByText('全156種類').waitFor();
   A.equal(await page.locator('#pantry-recipes article[data-recipe]').count(),3);
   A.deepEqual(requests,[]);
   const search=page.locator('[data-recipe-query]');
   await search.fill('コシャリ');
   const card=page.locator('#recipe-rice-koshari-pantry');
   await card.waitFor();
-  A.equal((await count.textContent()).trim(),'1 / 148種類');
+  A.equal((await count.textContent()).trim(),'1 / 156種類');
   A.deepEqual(requests,['fetch']);
   const link=card.getByRole('link',{name:'売り場で比較',exact:false}).first();
   await card.locator('.recipe-ingredients-panel summary').click();
@@ -50,7 +50,7 @@ const server=createServer((req,res)=>{
   await page.goto(base+'#pantry-recipes');
   await page.locator('[data-recipe-query]').fill('白菜と豚肉の重ね蒸し');
   const winter=page.locator('#recipe-curry-layered-napa-pork-steam');
-  await winter.waitFor();A.equal((await count.textContent()).trim(),'1 / 148種類');
+  await winter.waitFor();A.equal((await count.textContent()).trim(),'1 / 156種類');
   await winter.locator('.recipe-method summary').click();
   await winter.getByText(/75℃で1分以上/).waitFor();
   const wpanel=winter.locator('details.recipe-servings');
@@ -61,7 +61,7 @@ const server=createServer((req,res)=>{
   if(process.env.PROOF_DIR&&width===390)await winter.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-winter-steam.png')});
   await page.locator('[data-recipe-query]').fill('五香粉そぼろ煮');
   const mince=page.locator('#recipe-rice-braised-pork-daikon-five-spice');
-  await mince.waitFor();A.equal((await count.textContent()).trim(),'1 / 148種類');
+  await mince.waitFor();A.equal((await count.textContent()).trim(),'1 / 156種類');
   await mince.locator('.recipe-method summary').click();
   await mince.getByText(/75℃で1分以上/).waitFor();
   const mserv=mince.locator('details.recipe-servings');
@@ -72,7 +72,7 @@ const server=createServer((req,res)=>{
   if(process.env.PROOF_DIR&&width===390)await mince.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-five-spice.png')});
   await page.locator('[data-recipe-query]').fill('カポナータ');
   const caponata=page.locator('#recipe-pasta-eggplant-caponata');
-  await caponata.waitFor();A.equal((await count.textContent()).trim(),'1 / 148種類');
+  await caponata.waitFor();A.equal((await count.textContent()).trim(),'1 / 156種類');
   await caponata.locator('.recipe-method summary').click();
   await caponata.getByText(/なすに焼き目/).waitFor();
   const cserv=caponata.locator('details.recipe-servings');
@@ -82,7 +82,7 @@ const server=createServer((req,res)=>{
   if(process.env.PROOF_DIR&&width===390)await caponata.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-caponata.png')});
   await search.fill('ラグー風');
   const ragu=page.locator('#recipe-pasta-lentil-walnut-ragu');
-  await ragu.waitFor(); A.equal((await count.textContent()).trim(),'1 / 148種類');
+  await ragu.waitFor(); A.equal((await count.textContent()).trim(),'1 / 156種類');
   await ragu.locator('.recipe-method summary').click(); await ragu.getByText(/くるみを含む/).waitFor();
   const steps=ragu.locator('ol.recipe-steps > li');
   A.equal(await steps.count(),4);
@@ -100,6 +100,18 @@ const server=createServer((req,res)=>{
   const raguSaved=page.locator('[data-saved-recipe="pasta-lentil-walnut-ragu"]');
   await raguSaved.waitFor();await raguSaved.locator('[data-shopping-servings]').selectOption('3');
   A.match(await page.locator('[data-shopping-list]').textContent(),/乾燥赤レンズ豆[^0-9]*135g/);
+  await page.goto(base+'#pantry-recipes');
+  await page.locator('[data-recipe-query]').fill('蒸し煮スパゲッティ');
+  const newPasta=page.locator('#recipe-pasta-dried-daikon-mackerel-pot');
+  await newPasta.waitFor();A.equal((await count.textContent()).trim(),'1 / 156種類');
+  await newPasta.locator('.recipe-method summary').click();
+  A.equal(await newPasta.locator('ol.recipe-steps > li').count(),3);
+  await newPasta.getByText(/骨を確認して取り除く/).waitFor();
+  const npanel=newPasta.locator('details.recipe-servings');
+  await npanel.locator('summary').click();await npanel.locator('select').selectOption('3');
+  A.match(await npanel.textContent(),/切り干し大根（乾燥） 51g/);
+  A.equal(await newPasta.getAttribute('data-recipe-nutrient-energy'),null);
+  if(process.env.PROOF_DIR&&width===390)await newPasta.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-daikon-mackerel.png')});
   await page.goto(base+'deals/#recipe-noodle-peanut-soy-dan-dan');
   await page.locator('#recipe-noodle-peanut-soy-dan-dan .recipe-method[open]').waitFor();
   const buy=page.locator('#recipe-oat-banana a.recipe-buy').first();
@@ -119,10 +131,11 @@ const server=createServer((req,res)=>{
   await page.close();
   console.log(engine,width,'startup 3 cards and zero library requests; filter and query deep links, saving, recalculation, offer anchor');
  }
+ if(!process.env.SKIP_OFFLINE){
  const offline=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:900}});
  await offline.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
  await offline.goto(base);await offline.getByRole('link',{name:'レシピ一覧を別ページで見る'}).click();
- A.equal(await offline.locator('#pantry-recipes [data-recipe]').count(),148);
+ A.equal(await offline.locator('#pantry-recipes [data-recipe]').count(),156);
  if(await offline.locator('details.recipe-library').getAttribute('open')===null)await offline.locator('details.recipe-library > summary').click();
  const p=offline.locator('#recipe-rice-koshari-pantry .recipe-method');await p.locator('summary').click();
  await p.getByText(/緑レンズ豆とマカロニ/).waitFor();
@@ -130,5 +143,6 @@ const server=createServer((req,res)=>{
  A.equal(await instructions.locator('ol.recipe-steps > li').count(),3);
  await instructions.getByText(/黄身も中心まで完全に固める/).waitFor();
  await offline.close();console.log(engine,'no-JS fallback contains all recipes and opens their methods');
+ }
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>server.close());
