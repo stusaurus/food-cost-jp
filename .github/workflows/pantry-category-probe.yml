@@ -1,0 +1,45 @@
+name: Pantry category read-only probe
+on:
+  pull_request:
+    paths:
+      - 'scripts/pantry_category_probe.py'
+      - 'tests/test_pantry_category_probe.py'
+      - '.github/workflows/pantry-category-probe.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s tests -p 'test_pantry_category_probe.py' -v
+  probe:
+    needs: tests
+    if: github.repository == 'stusaurus/food-cost-jp' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/pantry-category-candidate-probe') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Research four categories (eight searches; no publication)
+        env:
+          RAKUTEN_APPLICATION_ID: ${{ secrets.RAKUTEN_APPLICATION_ID }}
+          RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
+          RAKUTEN_AFFILIATE_ID: ${{ secrets.RAKUTEN_AFFILIATE_ID }}
+        run: python scripts/pantry_category_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('pantry-candidate-report.json') != ''
+        with:
+          name: pantry-candidate-report
+          path: pantry-candidate-report.json
+          retention-days: 7
