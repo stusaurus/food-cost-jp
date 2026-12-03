@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
 import unittest
+from unittest.mock import patch
+from urllib.error import HTTPError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import pantry_category_probe as p
@@ -57,6 +59,37 @@ class CandidateProbeTests(unittest.TestCase):
             with p.candidate_rules():
                 raise RuntimeError("test")
         self.assertEqual(old, (b.NEW_RULES, b.new_rejection, b.parse_new_quantity, b.unit_prices))
+
+    def test_pacing_across_queries_and_categories(self):
+        now = [0.0]
+        starts = []
+        def fake_sleep(seconds):
+            now[0] += seconds
+        def fetch(query):
+            starts.append(now[0])
+            return []
+        with patch.object(b, "fetch", fetch):
+            with p.paced_fetch(clock=lambda: now[0], sleep=fake_sleep):
+                b.fetch("flour")
+                now[0] += 1.1
+                b.fetch("somen")
+                b.fetch("wakame")
+            self.assertIs(b.fetch, fetch)
+        self.assertEqual(starts, [0.0, 4.0, 8.0])
+
+    def test_http_429_stops_remaining_network_calls(self):
+        calls = []
+        def fetch(query):
+            calls.append(query)
+            raise HTTPError("https://example.invalid", 429, "limited", {}, None)
+        with patch.object(b, "fetch", fetch):
+            with p.paced_fetch(sleep=lambda _: None):
+                with self.assertRaises(HTTPError):
+                    b.fetch("first")
+                with self.assertRaisesRegex(RuntimeError, "not attempted"):
+                    b.fetch("second")
+            self.assertIs(b.fetch, fetch)
+        self.assertEqual(calls, ["first"])
 
     def test_partial_fetch_does_not_pass_gate(self):
         report = p.run(lambda c: ([{}, {}, {}], [], {"fetch_errors": 1}))
