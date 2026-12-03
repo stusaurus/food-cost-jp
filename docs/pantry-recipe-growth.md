@@ -179,3 +179,30 @@
 | 06263 | ブロッコリー・花序・生 | 37 / 5.4 / 0.6 / 6.6 / 5.1 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06263_7) |
 
 承認14/54、商品0/4。コード上の集計：材料142/431項目、部分対応78/100料理、全登録材料対応5/100料理（pasta-broccoli, oat-banana, oat-apple, oat-pancake, oat-pumpkin）。未承認40標準食品・4商品は引き続き非表示。CI・実画面・実調理の結果は未確認。Draft維持。
+
+## 主菜5食品の追加と全承認行の原典再監査（2026-12-03）
+今回の実取得で、既存14食品と追加5食品の一般成分表本文（出典：八訂増補2023年）を確認した。下表は実際に表示された食品番号・形態・可食部100gの成分値。列順はエネルギーkcal、たんぱく質、脂質、炭水化物、食物繊維総量、食塩相当量（後5項目g）。括弧付き0は原典の推定値であり数値0として扱う。表のURLが実取得したページ。以前の照合記録とは独立に今回確認した。
+
+| 食品番号 | 食品 | 6成分 | 実取得URL |
+|---|---|---|---|
+| 01083 | 精白米 | 342 / 6.1 / 0.9 / 77.6 / 0.5 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01083_7&MODE=0&TYPE=print&WEIGHT=100) |
+| 01063 | 乾燥マカロニ・スパゲッティ | 347 / 12.9 / 1.8 / 73.1 / 5.4 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01063_7&MODE=0) |
+| 01004 | オートミール | 350 / 13.7 / 5.7 / 69.1 / 9.4 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01004_7&MODE=0) |
+| 07107 | バナナ・生 | 93 / 1.1 / 0.2 / 22.5 / 1.1 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=07_07107_7) |
+| 12004 | 鶏卵・全卵・生 | 142 / 12.2 / 10.2 / 0.4 / 0 / 0.4 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=12_12004_7&MODE=0) |
+| 13003 | 普通牛乳 | 61 / 3.3 / 3.8 / 4.8 / (0) / 0.1 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13003_6&MODE=0) |
+| 13025 | 全脂無糖ヨーグルト | 56 / 3.6 / 3.0 / 4.9 / (0) / 0.1 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13025_6) |
+| 06061 | キャベツ・結球葉・生 | 23 / 1.2 / 0.1 / 5.2 / 1.8 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06061_7&MODE=0) |
+| 06182 | 赤色トマト・生 | 20 / 0.7 / 0.1 / 4.7 / 1.0 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06182_7&MODE=0) |
+| 06212 | にんじん・皮つき・生 | 35 / 0.7 / 0.2 / 9.3 / 2.8 / 0.1 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06212_8&MODE=0) |
+| 14008 | なたね油 | 887 / 0 / 100.0 / 0 / 0 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=14_14008_7) |
+| 07176 | りんご・皮つき・生 | 56 / 0.2 / 0.3 / 16.2 / 1.9 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_07176_7) |
+| 06048 | 西洋かぼちゃ・生 | 78 / 1.9 / 0.3 / 20.6 / 3.5 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06048_7) |
+| 06263 | ブロッコリー・生 | 37 / 5.4 / 0.6 / 6.6 / 5.1 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06263_7) |
+| 11220 | 若どり・むね・皮なし・生 | 105 / 23.3 / 1.9 / 0.1 / (0) / 0.1 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11220_7&MODE=0) |
+| 11224 | 若どり・もも・皮なし・生 | 113 / 19.0 / 5.0 / 0 / (0) / 0.2 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11224_7&MODE=0) |
+| 10164 | さば類・缶詰・水煮 | 174 / 20.9 / 10.7 / 0.2 / (0) / 0.9 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10164_7&MODE=0) |
+| 04032 | 木綿豆腐 | 73 / 7.0 / 4.9 / 1.5 / 1.1 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04032_7&MODE=0&TYPE=print&WEIGHT=100) |
+| 04033 | 絹ごし豆腐 | 56 / 5.3 / 3.5 / 2.0 / 0.9 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04033_6) |
+
+普通牛乳の[食品詳細備考](https://fooddb.mext.go.jp/details/foodInfo.pl?ITEM_NO=13_13003_6&VIEW_POPUP=1)の100mL=103.2gも実取得。全19行の6成分が候補値と一致。新規承認5食品のURLは実取得URLと一致させた。承認19/54、商品0/4。コード上の材料集計 164/431、部分対応 88/100、全登録材料対応 5/100（pasta-broccoli, oat-banana, oat-apple, oat-pancake, oat-pumpkin）。未承認35食品・4商品は非表示。商品ごとの栄養表示、実調理、今回のCI・実画面は未検証。Draft維持。

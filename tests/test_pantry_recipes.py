@@ -584,7 +584,7 @@ class PantryRecipeTests(unittest.TestCase):
         from pantry_recipes import serving_estimate
         self.assertEqual(len(REFERENCE), 54)
         self.assertEqual(len(RECORDS), 4)
-        self.assertEqual(len(VERIFIED_REFERENCE), 14)
+        self.assertEqual(len(VERIFIED_REFERENCE), 19)
         self.assertEqual(len(VERIFIED_PRODUCTS), 0)
         self.assertIsNone(reference_extra(("しめじ", "40g", "副菜")))
         self.assertIsNone(reference_extra(("ツナ水煮缶（ライト）", "50g", "主菜")))
@@ -608,7 +608,7 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertEqual(sorted(p["slug"] for p in plans if recipe_nutrition_totals(p) is not None), sorted(expected))
         self.assertEqual(sorted(p["slug"] for p in plans if serving_estimate(p, 6)["nutrients"]), sorted(expected))
         self.assertEqual(coverage_summary(plans)["fully_mapped_recipes"], 5)
-        self.assertEqual(coverage_summary(plans)["mapped_ingredients"], 142)
+        self.assertEqual(coverage_summary(plans)["mapped_ingredients"], 164)
         for p in plans:
             match = __import__("re").search(r'<article[^>]+data-recipe="' + p["slug"] + r'"[^>]*>', html)
             self.assertIsNotNone(match)
@@ -624,3 +624,14 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertEqual(reference_extra(("りんご","80g","果物"))["values"]["energy"], Decimal("44.8"))
         self.assertEqual(reference_extra(("かぼちゃ","80g","副菜"))["values"]["energy"], Decimal("62.4"))
         self.assertEqual(reference_extra(("ブロッコリー","100g","副菜"))["values"]["protein"], Decimal("5.4"))
+
+    def test_audited_meat_fish_and_tofu(self):
+        from pantry_nutrition import reference_extra, VERIFIED_REFERENCE, REFERENCE
+        for key, approval in VERIFIED_REFERENCE.items():
+            self.assertEqual(REFERENCE[key], approval[0])
+        for label, protein, energy in (("鶏むね肉", "23.3", "105"), ("鶏もも肉（皮なし）", "19.0", "113"), ("さば水煮缶", "20.9", "174"), ("木綿豆腐", "7.0", "73"), ("絹ごし豆腐", "5.3", "56")):
+            row = reference_extra((label, "100g", "主菜"))
+            self.assertEqual(row["values"]["protein"], Decimal(protein))
+            self.assertEqual(row["values"]["energy"], Decimal(energy))
+        self.assertIsNone(reference_extra(("豆腐","100g","主菜")))
+        self.assertIsNone(reference_extra(("鶏ひき肉","100g","主菜")))
