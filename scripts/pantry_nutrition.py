@@ -99,6 +99,11 @@ VERIFIED_REFERENCE = {
     ("extra", "さば水煮缶"): (("10164", "さば類・缶詰・水煮", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=10_10164_7&MODE=0", ("174","20.9","10.7","0.2","0","0.9")), "2026-12-03"),
     ("extra", "木綿豆腐"): (("04032", "木綿豆腐", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04032_7&MODE=0&TYPE=print&WEIGHT=100", ("73","7.0","4.9","1.5","1.1","0")), "2026-12-03"),
     ("extra", "絹ごし豆腐"): (("04033", "絹ごし豆腐", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04033_6", ("56","5.3","3.5","2.0","0.9","0")), "2026-12-03"),
+    ("extra", "こいくちしょうゆ"): (("17007", "こいくちしょうゆ", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17007_7", ("76","7.7","0","7.9",None,"14.5")), "2026-12-03"),
+    ("extra", "にんにく"): (("06223", "にんにく・りん茎・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06223_7&MODE=0", ("129","6.4","0.9","27.5","6.2","0")), "2026-12-03"),
+    ("extra", "しめじ"): (("08016", "ぶなしめじ・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=8_08016_7", ("26","2.7","0.5","4.8","3.0","0")), "2026-12-03"),
+    ("extra", "玉ねぎ"): (("06153", "たまねぎ・りん茎・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06153_7", ("33","1.0","0.1","8.4","1.5","0")), "2026-12-03"),
+    ("extra", "かつお・昆布だし（無加塩）"): (("17021", "荒節・昆布だし", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17021_7", ("2","0.3",None,"0.3",None,"0.1")), "2026-12-03"),
 }
 
 def reference_extra(extra):

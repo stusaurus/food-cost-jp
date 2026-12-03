@@ -206,3 +206,16 @@
 | 04033 | 絹ごし豆腐 | 56 / 5.3 / 3.5 / 2.0 / 0.9 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04033_6) |
 
 普通牛乳の[食品詳細備考](https://fooddb.mext.go.jp/details/foodInfo.pl?ITEM_NO=13_13003_6&VIEW_POPUP=1)の100mL=103.2gも実取得。全19行の6成分が候補値と一致。新規承認5食品のURLは実取得URLと一致させた。承認19/54、商品0/4。コード上の材料集計 164/431、部分対応 88/100、全登録材料対応 5/100（pasta-broccoli, oat-banana, oat-apple, oat-pancake, oat-pumpkin）。未承認35食品・4商品は非表示。商品ごとの栄養表示、実調理、今回のCI・実画面は未検証。Draft維持。
+
+## 共通食材5行の原典照合（2026-12-03）
+今回取得した文科省一般成分表（八訂増補2023年）の食品番号・食品形態・エネルギー・たんぱく質・脂質・炭水化物・食物繊維総量・食塩相当量を照合。以下は原典の可食部100g当たりの値（kcal、以降g）。
+
+| 食品番号 | 食品 | 原典6成分 | 取得URL |
+|---|---|---|---|
+| 17007 | こいくちしょうゆ | 76 / 7.7 / 0 / 7.9 / (Tr) / 14.5 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17007_7) |
+| 06223 | にんにく・りん茎・生 | 129 / 6.4 / 0.9 / 27.5 / 6.2 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06223_7&MODE=0) |
+| 08016 | ぶなしめじ・生 | 26 / 2.7 / 0.5 / 4.8 / 3.0 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=8_08016_7) |
+| 06153 | たまねぎ・りん茎・生 | 33 / 1.0 / 0.1 / 8.4 / 1.5 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06153_7) |
+| 17021 | 荒節・昆布だし | 2 / 0.3 / Tr / 0.3 / - / 0.1 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17021_7) |
+
+全5行の候補値に一致。しょうゆの食物繊維(Tr)、だしの脂質Tr・食物繊維-は数値にせずNoneを維持。だしは荒節・昆布だしに限定、顆粒や濃縮つゆと同一視しない。詳細備考ページは今回取得できなかったため、抽出条件等は再確認対象。既存承認19行は今回再取得していない。コード上承認24/54、商品0/4。材料 199/431、部分対応 89/100、全登録材料対応 7/100（rice-chicken, pasta-broccoli, oat-banana, oat-tofu, oat-apple, oat-pancake, oat-pumpkin）。全材料対応は6成分すべて計算可能という意味ではない。残り30候補・商品4件は未承認。新CIと実画面は未検証。Draft維持。
