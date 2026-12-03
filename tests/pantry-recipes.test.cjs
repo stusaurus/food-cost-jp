@@ -87,3 +87,25 @@ test('shopping list combines exact saved ingredients, scales portions, and keeps
   const include=b.querySelector('input');include.checked=false;include.dispatchEvent(new w.Event('change',{bubbles:true}));assert.match(list.textContent,/卵 3個/);assert.doesNotMatch(list.textContent,/塩 少量/);
   a.querySelector('button').click();b.querySelector('button').click();assert.equal(panel.hidden,true);assert.equal(list.children.length,0);dom.window.close();
 });
+
+test('shopping inventory subtracts exact quantities, preserves inputs and excludes only confirmed sufficient stock',()=>{
+  const dom=page('<li data-saved-recipe="a" data-shopping-materials hidden><b>料理</b><div data-shopping-choice hidden><input type="checkbox" data-shopping-include checked><select data-shopping-servings><option value="1">1</option><option value="2">2</option></select></div></li><section data-shopping-panel hidden><p data-shopping-status></p><input type="checkbox" data-shopping-shortage-only><button data-shopping-stock-clear>クリア</button><ul data-shopping-list></ul><p data-shopping-stock-empty hidden></p></section>');
+  const w=dom.window,d=w.document,row=d.querySelector('[data-saved-recipe]');
+  row.dataset.shoppingMaterials=JSON.stringify([['牛乳','150ml','別途用意'],['牛乳','50g','別途用意'],['バナナ','1/2本','別途用意'],['塩','適量','別途用意']]);
+  w.localStorage.setItem(KEY,JSON.stringify(['a']));w.eval(source);
+  const list=d.querySelector('[data-shopping-list]'),only=d.querySelector('[data-shopping-shortage-only]');
+  const input=i=>list.children[i].querySelector('input[type=text]');
+  const put=(i,v)=>{const el=input(i);el.value=v;el.dispatchEvent(new w.Event('input',{bubbles:true}));el.dispatchEvent(new w.Event('change',{bubbles:true}));};
+  assert.equal(list.children.length,4);assert.equal(list.children[0].dataset.stockState,'unknown');assert.equal(input(3),null);
+  put(0,'100');assert.match(list.children[0].textContent,/買い足す量 50ml/);
+  put(1,'60');assert.equal(list.children[1].dataset.stockState,'enough');
+  put(2,'0.3');assert.match(list.children[2].textContent,/買い足す量 0.2本/);
+  for(const bad of ['-1','1e2','0.01','100001']){put(0,bad);assert.equal(input(0).getAttribute('aria-invalid'),'true');assert.equal(list.children[0].dataset.stockState,'unknown');}
+  put(0,'150');only.checked=true;only.dispatchEvent(new w.Event('change'));
+  assert.equal(list.children[0].hidden,true);assert.equal(list.children[1].hidden,true);assert.equal(list.children[2].hidden,false);assert.equal(list.children[3].hidden,false);
+  const servings=row.querySelector('select');servings.value='2';servings.dispatchEvent(new w.Event('change',{bubbles:true}));
+  assert.equal(input(0).value,'150');assert.match(list.children[0].textContent,/買い足す量 150ml/);assert.equal(list.children[0].hidden,false);
+  assert.match(list.children[1].textContent,/買い足す量 40g/);assert.equal(input(2).value,'0.3');
+  put(0,'0');assert.match(list.children[0].textContent,/買い足す量 300ml/);
+  d.querySelector('[data-shopping-stock-clear]').click();assert.equal(input(0).value,'');assert.equal(list.children[0].dataset.stockState,'unknown');assert.equal(w.localStorage.length,1);dom.window.close();
+});

@@ -19,6 +19,22 @@ const shoppingPanel=document.querySelector('[data-shopping-panel]');
 const shoppingList=shoppingPanel?.querySelector('[data-shopping-list]');
 const shoppingStatus=shoppingPanel?.querySelector('[data-shopping-status]');
 const shoppingRows=rows.filter(row=>row.hasAttribute('data-shopping-materials'));
+const shortageOnly=shoppingPanel?.querySelector('[data-shopping-shortage-only]');
+const stockEmpty=shoppingPanel?.querySelector('[data-shopping-stock-empty]');
+const stockInputs=new Map(); // Session in memory only; never persist household inventory.
+function parseStock(raw){
+  if(raw==='')return {state:'blank'};
+  if(!/^\d{1,6}(?:\.\d)?$/.test(raw))return {state:'invalid'};
+  const value=Math.round(Number(raw)*10);
+  return Number.isSafeInteger(value)&&value>=0&&value<=1000000?{state:'valid',value}:{state:'invalid'};
+}
+function applyShortageFilter(){
+  if(!shoppingList)return;
+  for(const row of shoppingList.children)row.hidden=!!shortageOnly?.checked&&row.dataset.stockState==='enough';
+  if(stockEmpty)stockEmpty.hidden=!(shortageOnly?.checked&&shoppingList.children.length>0&&[...shoppingList.children].every(row=>row.hidden));
+}
+shortageOnly?.addEventListener('change',applyShortageFilter);
+shoppingPanel?.querySelector('[data-shopping-stock-clear]')?.addEventListener('click',()=>{stockInputs.clear();renderShopping()});
 function parseShoppingQuantity(raw){
   // Exact decimal tenths or half units; refuse vague quantities and unlike units.
   let match=/^(\d+(?:\.\d)?|1\/2)(g|ml|個|本|玉|枚|パック|食|袋)$/.exec(raw);
@@ -60,17 +76,52 @@ function renderShopping(){
       combined.get(key).value+=parsed.value*n;
     }
   }
-  const append=(label,quantity,kind,detail)=>{
+  const append=(label,quantity,kind,detail,stock=null)=>{
     const li=document.createElement('li'),wrap=document.createElement('label'),check=document.createElement('input'),body=document.createElement('span'),meta=document.createElement('small');
     check.type='checkbox';check.setAttribute('aria-label',label+' '+quantity+' '+kind+(detail?' '+detail:'')+'を確認済みにする');
     body.textContent=label+' '+quantity;meta.textContent=kind+(detail?'｜'+detail:'');body.appendChild(meta);
-    wrap.append(check,body);li.appendChild(wrap);shoppingList.appendChild(li);
+    wrap.append(check,body);li.appendChild(wrap);
+    if(stock){
+      const format=value=>stock.prefix?stock.unit+String(value/10):String(value/10)+stock.unit;
+      const stockLabel=document.createElement('label'),input=document.createElement('input'),result=document.createElement('p');
+      stockLabel.className='recipe-stock-input';
+      stockLabel.textContent='手持ち量（'+stock.unit+'）';
+      input.type='text';input.inputMode='decimal';input.maxLength=8;input.placeholder='未入力';
+      input.setAttribute('aria-label',label+' '+kind+'の手持ち量（'+stock.unit+'）');
+      input.value=stockInputs.get(stock.key)||'';
+      stockLabel.appendChild(input);li.appendChild(stockLabel);
+      result.className='recipe-stock-result';result.setAttribute('aria-live','polite');li.appendChild(result);
+      const update=()=>{
+        const parsed=parseStock(input.value);
+        input.setAttribute('aria-invalid',String(parsed.state==='invalid'));
+        if(parsed.state==='valid'){
+          const missing=Math.max(0,stock.value-parsed.value);
+          li.dataset.stockState=missing?'short':'enough';
+          result.textContent=missing?'買い足す量 '+format(missing):'在庫で足りる（買い足し不要）';
+        }else{
+          li.dataset.stockState='unknown';
+          result.textContent=parsed.state==='invalid'?'手持ち量は0以上100000以下、小数第1位までで入力してください。':'手持ち量未入力・不足量未確認';
+        }
+      };
+      input.addEventListener('input',()=>{
+        if(input.value==='')stockInputs.delete(stock.key);else stockInputs.set(stock.key,input.value);
+        check.checked=false;update();
+        // Do not hide the focused input while the user is typing.
+      });
+      input.addEventListener('change',applyShortageFilter);
+      input.addEventListener('blur',applyShortageFilter);
+      update();
+    }else{
+      li.dataset.stockState='unknown';
+    }
+    shoppingList.appendChild(li);
   };
-  for(const item of combined.values()){
+  for(const [key,item] of combined){
     const amount=String(item.value/10);
-    append(item.label,item.prefix?item.unit+amount:amount+item.unit,item.kind,'');
+    append(item.label,item.prefix?item.unit+amount:amount+item.unit,item.kind,'',{...item,key});
   }
   for(const item of vague)append(item.label,item.quantity,item.kind,item.detail);
+  applyShortageFilter();
   shoppingStatus.textContent=chosen?chosen+'料理・'+(combined.size+vague.length)+'材料項目'+(skipped?'（一部の材料データを読み込めませんでした）':''):'買い物リストに含める料理を選んでください。';
 }
 for(const row of shoppingRows){

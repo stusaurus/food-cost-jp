@@ -529,3 +529,12 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn('data-shopping-panel hidden', html)
         self.assertEqual(html.count('data-shopping-servings'), 100)
         self.assertNotIn('https://hb.afl.rakuten.co.jp', html)
+
+    def test_saved_shopping_inventory_controls_and_disclosure(self):
+        from pantry_recipes import render_saved_recipes
+        html = render_saved_recipes()
+        self.assertIn('data-shopping-shortage-only', html)
+        self.assertIn('data-shopping-stock-clear', html)
+        self.assertIn('data-shopping-stock-empty hidden', html)
+        self.assertIn('不足量未確認', html)
+        self.assertIn('別単位、適量・少量は自動換算しません', html)
