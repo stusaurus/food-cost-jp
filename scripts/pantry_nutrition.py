@@ -109,6 +109,11 @@ VERIFIED_REFERENCE = {
     ("extra", "食塩"): (("17012", "食塩", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17012_7", ("0","0","0","0","0","99.5")), "2026-12-03"),
     ("extra", "米酢"): (("17016", "米酢", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17016_7", ("46","0.2","0","7.4","0","0")), "2026-12-03"),
     ("extra", "豚ひき肉"): (("11163", "豚ひき肉・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11163_7", ("209","17.7","17.2","0.1","0","0.1")), "2026-12-03"),
+    ("extra", "ほうれん草"): (("06267", "ほうれんそう・葉・通年平均・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06267_7", ("18","2.2","0.4","3.1","2.8","0")), "2026-12-03"),
+    ("extra", "まいたけ"): (("08028", "まいたけ・生", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=08_08028_6", ("22","2.0","0.5","4.4","3.5","0")), "2026-12-03"),
+    ("extra", "蒸し大豆"): (("04081", "黄大豆・蒸し大豆", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04081_7", ("186","16.6","9.8","13.8","10.6","0.6")), "2026-12-03"),
+    ("extra", "固形ブイヨン"): (("17027", "固形ブイヨン", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17027_7", ("233","7.0","4.3","42.1","0.3","43.2")), "2026-12-03"),
+    ("extra", "小松菜"): (("06086", "小松菜（葉・生）", "https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06086_7", ("13","1.5","0.2","2.4","1.9","0")), "2026-12-03"),
 }
 
 def reference_extra(extra):

@@ -232,3 +232,16 @@
 | 11163 | 豚ひき肉・生 | 209 / 17.7 / 17.2 / 0.1 / (0) / 0.1 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=11_11163_7) |
 
 5食材とも候補値と一致。食物繊維の原典表記(0)は推定値として0を使用。米酢・食塩のURLは今回実取得したものに統一。ツナはライトフレーク水煮、チーズはプロセスチーズ、食塩は食品番号17012、豚ひき肉は生の標準値に限定し、個別商品への転用はしない。既存24行は今回再監査していない。コード上承認29/54、商品0/4。材料 222/431、部分対応 94/100、全登録材料対応 9/100（rice-chicken, pasta-tuna, pasta-broccoli, oat-banana, oat-tofu, oat-apple, oat-tuna, oat-pancake, oat-pumpkin）。全材料対応はすべての成分が算出可能という意味ではない。CI・実画面・実調理は今回未検証。Draft維持。
+
+## 料理の全材料対応を優先する5食材の監査（2026-12-03）
+今回取得した文部科学省の一般成分表（八訂増補2023年）で食品番号・形態と6成分（可食部100g、エネルギーkcal、たんぱく質・脂質・炭水化物・食物繊維総量・食塩相当量g）を照合。全5行が既存候補と一致した。成分表本文の該当箇所は食品番号が行6、主要成分が行33–63、食塩相当量が行115（今回取得したテキスト表示）。
+
+| 食品番号 | 食品 | 原典6成分 | 原典URL |
+|---|---|---|---|
+| 06267 | ほうれんそう・葉・通年平均・生 | 18 / 2.2 / 0.4 / 3.1 / 2.8 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06267_7) |
+| 08028 | まいたけ・生 | 22 / 2.0 / 0.5 / 4.4 / 3.5 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=08_08028_6) |
+| 04081 | 黄大豆・蒸し大豆 | 186 / 16.6 / 9.8 / 13.8 / 10.6 / 0.6 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=4_04081_7) |
+| 17027 | 固形ブイヨン | 233 / 7.0 / 4.3 / 42.1 / 0.3 / 43.2 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=17_17027_7) |
+| 06086 | 小松菜（葉・生） | 13 / 1.5 / 0.2 / 2.4 / 1.9 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=06_06086_7) |
+
+蒸し大豆は黄大豆の蒸し大豆（レトルト）、固形ブイヨンは固形の標準食品に限定し、個別商品の成分表示は代替しない。既存29行は今回再取得しておらず、過去の承認状態を継承しただけである。公開前に全承認行の原典再照合が必要。コード上承認34/54、商品0/4。材料 244/431、部分対応 95/100、全登録材料対応 17/100（rice-chicken, pasta-tuna, pasta-broccoli, pasta-mushroom, pasta-chicken, oat-banana, oat-egg, oat-tofu, oat-apple, oat-tuna, rice-tomato-pilaf, oat-pancake, oat-pumpkin, pasta-soup, oat-soup, oat-egg-muffin, oat-mushroom-risotto）。全材料対応は全成分の計算を保証するものではない。新CI・実画面・実調理は未検証。Draft維持。
