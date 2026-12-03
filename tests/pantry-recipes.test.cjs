@@ -145,3 +145,25 @@ test('pantry refuses invalid inventory and failed storage writes',()=>{
   d.querySelector('[data-pantry-save]').click();assert.match(d.querySelector('[data-pantry-status]').textContent,/保存できません/);assert.equal(w.localStorage.getItem('food_cost_pantry_v1'),null);
   dom.window.close();
 });
+
+test('pantry finder checks all recipes against saved inventory only and separates missing from unknown',()=>{
+  const row=id=>'<li data-saved-recipe="'+id+'" data-shopping-materials hidden><b>'+id+'</b></li>';
+  const html=row('ready')+row('near')+row('none')+row('duplicate')+'<section data-pantry-panel hidden><select data-pantry-material></select><input data-pantry-amount><button data-pantry-add></button><button data-pantry-save></button><button data-pantry-reload></button><p data-pantry-status></p><ul data-pantry-list></ul></section><section data-pantry-finder hidden><select data-pantry-finder-servings><option value="1">1</option><option value="2">2</option></select><select data-pantry-finder-mode><option value="ready">ready</option><option value="near">near</option><option value="any">any</option></select><p data-pantry-finder-status></p><ul data-pantry-finder-results></ul></section>';
+  const dom=page(html),w=dom.window,d=w.document;
+  const [a,b,c,e]=d.querySelectorAll('[data-saved-recipe]');
+  a.dataset.shoppingMaterials=JSON.stringify([['卵','1個','別途用意'],['牛乳','100ml','別途用意']]);
+  b.dataset.shoppingMaterials=JSON.stringify([['卵','1個','別途用意'],['牛乳','200ml','別途用意'],['塩','少量','別途用意']]);
+  c.dataset.shoppingMaterials=JSON.stringify([['牛乳','50g','別途用意']]);
+  e.dataset.shoppingMaterials=JSON.stringify([['卵','1個','別途用意'],['卵','1個','別途用意'],['牛乳','100ml','別途用意']]);
+  const egg=JSON.stringify(['卵','個','別途用意',false]),milk=JSON.stringify(['牛乳','ml','別途用意',false]);
+  w.localStorage.setItem('food_cost_pantry_v1',JSON.stringify([[egg,10],[milk,1500]]));w.eval(source);
+  const list=d.querySelector('[data-pantry-finder-results]'),mode=d.querySelector('[data-pantry-finder-mode]'),n=d.querySelector('[data-pantry-finder-servings]');
+  const change=(el,value)=>{el.value=value;el.dispatchEvent(new w.Event('change'))};
+  assert.equal(list.children.length,1);assert.match(list.textContent,/ready/);assert.equal(list.querySelector('a').getAttribute('href'),'../#recipe-ready');
+  change(mode,'near');assert.equal(list.children.length,2);assert.match(list.textContent,/牛乳 50ml/);assert.match(list.textContent,/塩 少量（分量要確認）/);assert.match(list.textContent,/卵 1個/);
+  change(mode,'any');assert.equal(list.children.length,3);assert.doesNotMatch(list.textContent,/none/);
+  change(mode,'ready');change(n,'2');assert.equal(list.children.length,0);change(n,'1');
+  d.querySelector('[data-pantry-material]').value=egg;d.querySelector('[data-pantry-amount]').value='2';d.querySelector('[data-pantry-add]').click();assert.equal(list.children.length,1);
+  d.querySelector('[data-pantry-save]').click();assert.equal(list.children.length,2);
+  dom.window.close();
+});

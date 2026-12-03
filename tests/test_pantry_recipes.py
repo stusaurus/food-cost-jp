@@ -546,3 +546,11 @@ class PantryRecipeTests(unittest.TestCase):
             self.assertIn(attribute, html)
         self.assertIn("使った量は自動で減りません", html)
         self.assertIn("端末間同期や消費期限管理は行いません", html)
+
+    def test_pantry_finder_markup(self):
+        from pantry_recipes import render_saved_recipes
+        html = render_saved_recipes()
+        for attr in ("data-pantry-finder hidden", "data-pantry-finder-servings", "data-pantry-finder-mode", "data-pantry-finder-status", "data-pantry-finder-results"):
+            self.assertIn(attr, html)
+        self.assertIn("各料理を単独で作る場合", html)
+        self.assertIn("未保存の食品庫変更は判定に反映しません", html)

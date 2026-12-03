@@ -29,6 +29,12 @@ const pantryStatus=pantryPanel?.querySelector('[data-pantry-status]');
 const pantryMaterial=pantryPanel?.querySelector('[data-pantry-material]');
 const pantryAmount=pantryPanel?.querySelector('[data-pantry-amount]');
 const pantryKeys=new Map();
+const finderPanel=document.querySelector('[data-pantry-finder]');
+const finderServings=finderPanel?.querySelector('[data-pantry-finder-servings]');
+const finderMode=finderPanel?.querySelector('[data-pantry-finder-mode]');
+const finderStatus=finderPanel?.querySelector('[data-pantry-finder-status]');
+const finderResults=finderPanel?.querySelector('[data-pantry-finder-results]');
+let committedStock=new Map();
 let stockBaseline=null,stockReadable=false,stockDirty=false;
 const pantryMessage=message=>{if(pantryStatus)pantryStatus.textContent=message};
 function readPantry(){
@@ -42,9 +48,11 @@ function readPantry(){
       if(pantryKeys.has(row[0]))next.set(row[0],String(row[1]/10));
     }
     stockInputs.clear();for(const [key,value] of next)stockInputs.set(key,value);
+    committedStock=new Map([...next].map(([key,value])=>[key,parseStock(value).value]));
     stockBaseline=raw;stockReadable=true;stockDirty=false;
+    renderPantryFinder();
     return true;
-  }catch(_){stockReadable=false;pantryMessage('保存済み食品庫を読み込めません。保存は行わず、ブラウザの保存設定を確認してください。');return false}
+  }catch(_){stockReadable=false;committedStock.clear();renderPantryFinder();pantryMessage('保存済み食品庫を読み込めません。保存は行わず、ブラウザの保存設定を確認してください。');return false}
 }
 function markPantryDirty(){
   if(!pantryPanel)return;
@@ -60,11 +68,11 @@ function savePantry(){
     entries.push([key,parsed.value]);
   }
   try{
-    if(localStorage.getItem(STOCK_KEY)!==stockBaseline){pantryMessage('別の画面で食品庫が変更されました。保存済みを読み直してください。');return}
+    if(localStorage.getItem(STOCK_KEY)!==stockBaseline){stockReadable=false;renderPantryFinder();pantryMessage('別の画面で食品庫が変更されました。保存済みを読み直してください。');return}
     const raw=JSON.stringify(entries);
     localStorage.setItem(STOCK_KEY,raw);
     if(localStorage.getItem(STOCK_KEY)!==raw)throw Error('write failed');
-    stockBaseline=raw;stockDirty=false;pantryMessage('食品庫を保存しました。');
+    stockBaseline=raw;stockDirty=false;committedStock=new Map(entries);renderPantryFinder();pantryMessage('食品庫を保存しました。');
   }catch(_){pantryMessage('食品庫を保存できませんでした。入力内容はこの画面に残っています。')}
 }
 function renderPantry(){
@@ -115,6 +123,55 @@ function parseShoppingQuantity(raw){
   }
   return null;
 }
+function evaluatePantryRecipe(row,n){
+  let materials;
+  try{materials=JSON.parse(row.dataset.shoppingMaterials)}catch(_){return null}
+  if(!Array.isArray(materials)||materials.length===0)return null;
+  const combined=new Map(),unknown=[];
+  for(const item of materials){
+    if(!Array.isArray(item)||item.length!==3||item.some(v=>typeof v!=='string'))return null;
+    const [label,quantity,kind]=item,parsed=parseShoppingQuantity(quantity);
+    if(!parsed){unknown.push(label+' '+quantity+'（分量要確認）');continue}
+    const key=JSON.stringify([label,parsed.unit,kind,parsed.prefix]);
+    if(!combined.has(key))combined.set(key,{label,kind,unit:parsed.unit,prefix:parsed.prefix,value:0});
+    combined.get(key).value+=parsed.value*n;
+  }
+  const missing=[];let enough=0;
+  const fmt=(value,item)=>item.prefix?item.unit+String(value/10):String(value/10)+item.unit;
+  for(const [key,item] of combined){
+    if(!committedStock.has(key)){
+      unknown.push(item.label+' '+fmt(item.value,item)+'（在庫未登録）');continue;
+    }
+    const deficit=Math.max(0,item.value-committedStock.get(key));
+    if(deficit>0)missing.push(item.label+' '+fmt(deficit,item));else enough++;
+  }
+  return {id:row.dataset.savedRecipe,title:row.querySelector('b')?.textContent||row.dataset.savedRecipe,enough,missing,unknown,total:enough+missing.length+unknown.length};
+}
+function renderPantryFinder(){
+  if(!finderPanel||!finderServings||!finderMode||!finderResults||!finderStatus)return;
+  finderPanel.hidden=false;finderResults.replaceChildren();
+  if(!stockReadable){finderStatus.textContent='食品庫を確認できないため判定できません。保存済みを読み直してください。';return}
+  if(committedStock.size===0){finderStatus.textContent='まず食品庫に食材を登録して保存してください。';return}
+  const n=Number(finderServings.value),mode=finderMode.value;
+  if(!Number.isInteger(n)||n<1||n>6||!['ready','near','any'].includes(mode))return;
+  const all=shoppingRows.map(row=>evaluatePantryRecipe(row,n)).filter(Boolean);
+  const gap=p=>p.missing.length+p.unknown.length;
+  const candidates=all.filter(p=>p.enough>0&&(mode==='any'||(mode==='ready'?gap(p)===0:gap(p)>=1&&gap(p)<=2)));
+  candidates.sort((a,b)=>gap(a)-gap(b)||a.unknown.length-b.unknown.length||b.enough-a.enough||a.id.localeCompare(b.id));
+  finderStatus.textContent=candidates.length+' / '+all.length+'料理（'+n+'人前）'+(candidates.length?'':'。条件を変更するか食品庫を更新してください。');
+  for(const p of candidates){
+    if(!valid(p.id))continue;
+    const li=document.createElement('li'),head=document.createElement('div'),title=document.createElement('b'),state=document.createElement('span'),link=document.createElement('a');
+    title.textContent=p.title;state.textContent=gap(p)===0?'全登録材料が足りる':'不足 '+p.missing.length+'項目・要確認 '+p.unknown.length+'項目';
+    state.className='recipe-pantry-finder-state';if(gap(p)===0)state.dataset.ready='true';
+    link.href='../#recipe-'+p.id;link.textContent='材料・作り方を見る →';head.append(title,state);li.appendChild(head);
+    if(p.missing.length){const small=document.createElement('small');small.textContent='買い足す：'+p.missing.join('、');li.appendChild(small)}
+    if(p.unknown.length){const small=document.createElement('small');small.textContent='確認する：'+p.unknown.join('、');li.appendChild(small)}
+    li.appendChild(link);finderResults.appendChild(li);
+  }
+}
+finderServings?.addEventListener('change',renderPantryFinder);
+finderMode?.addEventListener('change',renderPantryFinder);
 function initPantry(){
   if(!pantryPanel||!pantryMaterial||!pantryAmount)return;
   for(const row of shoppingRows){
@@ -251,7 +308,7 @@ document.querySelectorAll('[data-recipe-remove]').forEach(b=>b.addEventListener(
 window.addEventListener('storage',e=>{
   if(e.key===KEY||e.key===null){saved=read();render()}
   if(pantryPanel&&(e.key===STOCK_KEY||e.key===null)){
-    if(stockDirty)pantryMessage('別の画面で食品庫が変更されました。保存済みを読み直してください。');
+    if(stockDirty){stockReadable=false;renderPantryFinder();pantryMessage('別の画面で食品庫が変更されました。保存済みを読み直してください。');}
     else if(readPantry()){renderPantry();renderShopping();pantryMessage('食品庫を更新しました。')}
   }
 });
