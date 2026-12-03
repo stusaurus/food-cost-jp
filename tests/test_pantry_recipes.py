@@ -538,3 +538,11 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn('data-shopping-stock-empty hidden', html)
         self.assertIn('不足量未確認', html)
         self.assertIn('別単位、適量・少量は自動換算しません', html)
+
+    def test_my_pantry_explicit_storage_controls(self):
+        from pantry_recipes import render_saved_recipes
+        html = render_saved_recipes()
+        for attribute in ("data-pantry-panel hidden", "data-pantry-material", "data-pantry-amount", "data-pantry-add", "data-pantry-save", "data-pantry-reload"):
+            self.assertIn(attribute, html)
+        self.assertIn("使った量は自動で減りません", html)
+        self.assertIn("端末間同期や消費期限管理は行いません", html)

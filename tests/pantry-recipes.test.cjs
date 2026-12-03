@@ -109,3 +109,39 @@ test('shopping inventory subtracts exact quantities, preserves inputs and exclud
   put(0,'0');assert.match(list.children[0].textContent,/買い足す量 300ml/);
   d.querySelector('[data-shopping-stock-clear]').click();assert.equal(input(0).value,'');assert.equal(list.children[0].dataset.stockState,'unknown');assert.equal(w.localStorage.length,1);dom.window.close();
 });
+
+test('pantry explicit save, reload, edit and delete work even with no selected recipes',()=>{
+  const stockKey='food_cost_pantry_v1',key=JSON.stringify(['牛乳','ml','別途用意',false]);
+  const html='<li data-saved-recipe="a" data-shopping-materials hidden><b>料理</b><div data-shopping-choice hidden><input type="checkbox" data-shopping-include checked><select data-shopping-servings><option value="1">1</option></select></div></li><section data-shopping-panel hidden><p data-shopping-status></p><ul data-shopping-list></ul></section><section data-pantry-panel hidden><select data-pantry-material></select><input data-pantry-amount><button data-pantry-add>追加</button><button data-pantry-save>保存</button><button data-pantry-reload>読込</button><p data-pantry-status></p><ul data-pantry-list></ul></section>';
+  function setup(raw,selected=true){
+    const dom=page(html),w=dom.window,d=w.document;
+    d.querySelector('[data-saved-recipe]').dataset.shoppingMaterials=JSON.stringify([['牛乳','150ml','別途用意'],['牛乳','50g','別途用意']]);
+    if(selected)w.localStorage.setItem(KEY,JSON.stringify(['a']));
+    if(raw!==null)w.localStorage.setItem(stockKey,raw);
+    w.eval(source);return dom;
+  }
+  const dom=setup(null),w=dom.window,d=w.document;
+  const input=d.querySelector('[data-shopping-list] input[type=text]');input.value='100';input.dispatchEvent(new w.Event('input'));
+  assert.equal(w.localStorage.getItem(stockKey),null);
+  d.querySelector('[data-pantry-save]').click();const raw=w.localStorage.getItem(stockKey);assert.deepEqual(JSON.parse(raw),[[key,1000]]);
+  const next=setup(raw,false),nd=next.window.document;
+  assert.equal(nd.querySelector('[data-pantry-panel]').hidden,false);assert.match(nd.querySelector('[data-pantry-list]').textContent,/牛乳 100ml/);
+  nd.querySelector('[data-pantry-list] button').click();assert.equal(nd.querySelector('[data-pantry-amount]').value,'100');
+  nd.querySelector('[data-pantry-amount]').value='200';nd.querySelector('[data-pantry-add]').click();nd.querySelector('[data-pantry-save]').click();
+  assert.deepEqual(JSON.parse(next.window.localStorage.getItem(stockKey)),[[key,2000]]);
+  nd.querySelector('[data-pantry-list] button[aria-label$="削除"]').click();nd.querySelector('[data-pantry-save]').click();assert.deepEqual(JSON.parse(next.window.localStorage.getItem(stockKey)),[]);
+  const third=setup(raw),td=third.window.document;
+  assert.match(td.querySelector('[data-shopping-list]').textContent,/買い足す量 50ml/);
+  third.window.localStorage.setItem(stockKey,'[]');td.querySelector('[data-pantry-save]').click();assert.match(td.querySelector('[data-pantry-status]').textContent,/別の画面/);
+  td.querySelector('[data-pantry-reload]').click();assert.equal(td.querySelector('[data-shopping-list] input[type=text]').value,'');
+  dom.window.close();next.window.close();third.window.close();
+});
+test('pantry refuses invalid inventory and failed storage writes',()=>{
+  const dom=page('<li data-saved-recipe="a" data-shopping-materials hidden></li><section data-pantry-panel hidden><select data-pantry-material></select><input data-pantry-amount><button data-pantry-add></button><button data-pantry-save></button><p data-pantry-status></p><ul data-pantry-list></ul></section>'),w=dom.window,d=w.document;
+  d.querySelector('li').dataset.shoppingMaterials=JSON.stringify([['卵','1個','別途用意']]);w.eval(source);
+  d.querySelector('[data-pantry-amount]').value='-1';d.querySelector('[data-pantry-add]').click();assert.match(d.querySelector('[data-pantry-status]').textContent,/入力/);
+  d.querySelector('[data-pantry-amount]').value='2';d.querySelector('[data-pantry-add]').click();
+  Object.defineProperty(w.Storage.prototype,'setItem',{value(){throw Error('disabled')}});
+  d.querySelector('[data-pantry-save]').click();assert.match(d.querySelector('[data-pantry-status]').textContent,/保存できません/);assert.equal(w.localStorage.getItem('food_cost_pantry_v1'),null);
+  dom.window.close();
+});

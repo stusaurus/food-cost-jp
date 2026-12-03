@@ -1,4 +1,4 @@
-/* Persist recipe IDs, never offer prices or URLs. */
+/* Persist recipe IDs and explicitly saved pantry amounts; never offer prices or URLs. */
 (()=>{
 'use strict';
 const KEY='food_cost_recipes_v1';
@@ -21,7 +21,69 @@ const shoppingStatus=shoppingPanel?.querySelector('[data-shopping-status]');
 const shoppingRows=rows.filter(row=>row.hasAttribute('data-shopping-materials'));
 const shortageOnly=shoppingPanel?.querySelector('[data-shopping-shortage-only]');
 const stockEmpty=shoppingPanel?.querySelector('[data-shopping-stock-empty]');
-const stockInputs=new Map(); // Session in memory only; never persist household inventory.
+const stockInputs=new Map(); // Editable draft; only explicit save writes inventory.
+const STOCK_KEY='food_cost_pantry_v1';
+const pantryPanel=document.querySelector('[data-pantry-panel]');
+const pantryList=pantryPanel?.querySelector('[data-pantry-list]');
+const pantryStatus=pantryPanel?.querySelector('[data-pantry-status]');
+const pantryMaterial=pantryPanel?.querySelector('[data-pantry-material]');
+const pantryAmount=pantryPanel?.querySelector('[data-pantry-amount]');
+const pantryKeys=new Map();
+let stockBaseline=null,stockReadable=false,stockDirty=false;
+const pantryMessage=message=>{if(pantryStatus)pantryStatus.textContent=message};
+function readPantry(){
+  try{
+    const raw=localStorage.getItem(STOCK_KEY);
+    const entries=raw===null?[]:JSON.parse(raw);
+    if(!Array.isArray(entries)||entries.length>1000)throw Error('invalid stock');
+    const next=new Map();
+    for(const row of entries){
+      if(!Array.isArray(row)||row.length!==2||typeof row[0]!=='string'||!Number.isSafeInteger(row[1])||row[1]<0||row[1]>1000000)throw Error('invalid stock row');
+      if(pantryKeys.has(row[0]))next.set(row[0],String(row[1]/10));
+    }
+    stockInputs.clear();for(const [key,value] of next)stockInputs.set(key,value);
+    stockBaseline=raw;stockReadable=true;stockDirty=false;
+    return true;
+  }catch(_){stockReadable=false;pantryMessage('保存済み食品庫を読み込めません。保存は行わず、ブラウザの保存設定を確認してください。');return false}
+}
+function markPantryDirty(){
+  if(!pantryPanel)return;
+  stockDirty=true;pantryMessage('未保存の変更があります。「食品庫に保存」で確定してください。');
+  renderPantry();
+}
+function savePantry(){
+  if(!stockReadable){pantryMessage('保存済み食品庫を読み込めていないため保存できません。');return}
+  const entries=[];
+  for(const [key,raw] of stockInputs){
+    const parsed=parseStock(raw);
+    if(parsed.state!=='valid'||!pantryKeys.has(key)){pantryMessage('入力値を確認してから保存してください。');return}
+    entries.push([key,parsed.value]);
+  }
+  try{
+    if(localStorage.getItem(STOCK_KEY)!==stockBaseline){pantryMessage('別の画面で食品庫が変更されました。保存済みを読み直してください。');return}
+    const raw=JSON.stringify(entries);
+    localStorage.setItem(STOCK_KEY,raw);
+    if(localStorage.getItem(STOCK_KEY)!==raw)throw Error('write failed');
+    stockBaseline=raw;stockDirty=false;pantryMessage('食品庫を保存しました。');
+  }catch(_){pantryMessage('食品庫を保存できませんでした。入力内容はこの画面に残っています。')}
+}
+function renderPantry(){
+  if(!pantryList)return;
+  pantryList.replaceChildren();
+  for(const [key,raw] of stockInputs){
+    const material=pantryKeys.get(key);if(!material)continue;
+    const li=document.createElement('li'),label=document.createElement('span'),edit=document.createElement('button'),remove=document.createElement('button');
+    const parsed=parseStock(raw);
+    label.textContent=material.label+' '+(parsed.state==='valid'?(material.prefix?material.unit+raw:raw+material.unit):'入力要確認')+'（'+material.kind+'）';
+    edit.type=remove.type='button';edit.textContent='編集';remove.textContent='削除';
+    edit.setAttribute('aria-label',material.label+' '+material.unit+'の編集');
+    remove.setAttribute('aria-label',material.label+' '+material.unit+'の削除');
+    edit.addEventListener('click',()=>{if(pantryMaterial&&pantryAmount){pantryMaterial.value=key;pantryAmount.value=raw;pantryAmount.focus()}});
+    remove.addEventListener('click',()=>{stockInputs.delete(key);markPantryDirty();renderShopping()});
+    li.append(label,edit,remove);pantryList.appendChild(li);
+  }
+  if(!pantryList.children.length){const li=document.createElement('li');li.textContent='登録された食材はありません。';pantryList.appendChild(li)}
+}
 function parseStock(raw){
   if(raw==='')return {state:'blank'};
   if(!/^\d{1,6}(?:\.\d)?$/.test(raw))return {state:'invalid'};
@@ -34,7 +96,11 @@ function applyShortageFilter(){
   if(stockEmpty)stockEmpty.hidden=!(shortageOnly?.checked&&shoppingList.children.length>0&&[...shoppingList.children].every(row=>row.hidden));
 }
 shortageOnly?.addEventListener('change',applyShortageFilter);
-shoppingPanel?.querySelector('[data-shopping-stock-clear]')?.addEventListener('click',()=>{stockInputs.clear();renderShopping()});
+shoppingPanel?.querySelector('[data-shopping-stock-clear]')?.addEventListener('click',()=>{
+  // Clear only currently displayed material keys, not the entire pantry.
+  for(const row of shoppingList?.children||[])if(row.dataset.stockKey)stockInputs.delete(row.dataset.stockKey);
+  markPantryDirty();renderShopping()
+});
 function parseShoppingQuantity(raw){
   // Exact decimal tenths or half units; refuse vague quantities and unlike units.
   let match=/^(\d+(?:\.\d)?|1\/2)(g|ml|個|本|玉|枚|パック|食|袋)$/.exec(raw);
@@ -48,6 +114,35 @@ function parseShoppingQuantity(raw){
     if(Number.isSafeInteger(value)&&value>0&&value<=1000000)return {value,unit:match[1],prefix:true};
   }
   return null;
+}
+function initPantry(){
+  if(!pantryPanel||!pantryMaterial||!pantryAmount)return;
+  for(const row of shoppingRows){
+    let materials;try{materials=JSON.parse(row.dataset.shoppingMaterials)}catch(_){continue}
+    if(!Array.isArray(materials))continue;
+    for(const item of materials){
+      if(!Array.isArray(item)||item.length!==3||item.some(v=>typeof v!=='string'))continue;
+      const [label,quantity,kind]=item,parsed=parseShoppingQuantity(quantity);
+      if(!parsed)continue;
+      const key=JSON.stringify([label,parsed.unit,kind,parsed.prefix]);
+      pantryKeys.set(key,{label,unit:parsed.unit,kind,prefix:parsed.prefix});
+    }
+  }
+  for(const [key,material] of [...pantryKeys].sort((a,b)=>a[1].label.localeCompare(b[1].label,'ja'))){
+    const option=document.createElement('option');option.value=key;option.textContent=material.label+'（'+material.unit+'・'+material.kind+'）';pantryMaterial.appendChild(option);
+  }
+  pantryPanel.hidden=false;
+  if(readPantry())pantryMessage('保存済みの食品庫を読み込みました。');
+  renderPantry();
+  pantryPanel.querySelector('[data-pantry-add]')?.addEventListener('click',()=>{
+    const key=pantryMaterial.value,raw=pantryAmount.value,parsed=parseStock(raw);
+    if(!pantryKeys.has(key)||parsed.state!=='valid'){pantryMessage('食材を選び、0以上100000以下、小数第1位までの量を入力してください。');return}
+    stockInputs.set(key,String(parsed.value/10));pantryAmount.value='';markPantryDirty();renderShopping();
+  });
+  pantryPanel.querySelector('[data-pantry-save]')?.addEventListener('click',savePantry);
+  pantryPanel.querySelector('[data-pantry-reload]')?.addEventListener('click',()=>{
+    if(readPantry()){pantryMessage('保存済みの食品庫を読み直しました。未保存の変更は破棄しました。');renderPantry();renderShopping()}
+  });
 }
 function renderShopping(){
   if(!shoppingPanel||!shoppingList||!shoppingStatus)return;
@@ -82,6 +177,7 @@ function renderShopping(){
     body.textContent=label+' '+quantity;meta.textContent=kind+(detail?'｜'+detail:'');body.appendChild(meta);
     wrap.append(check,body);li.appendChild(wrap);
     if(stock){
+      li.dataset.stockKey=stock.key;
       const format=value=>stock.prefix?stock.unit+String(value/10):String(value/10)+stock.unit;
       const stockLabel=document.createElement('label'),input=document.createElement('input'),result=document.createElement('p');
       stockLabel.className='recipe-stock-input';
@@ -105,7 +201,7 @@ function renderShopping(){
       };
       input.addEventListener('input',()=>{
         if(input.value==='')stockInputs.delete(stock.key);else stockInputs.set(stock.key,input.value);
-        check.checked=false;update();
+        check.checked=false;update();markPantryDirty();
         // Do not hide the focused input while the user is typing.
       });
       input.addEventListener('change',applyShortageFilter);
@@ -152,7 +248,13 @@ function toggle(id,remove=false){
 }
 buttons.forEach(b=>b.addEventListener('click',()=>toggle(b.dataset.recipeSave)));
 document.querySelectorAll('[data-recipe-remove]').forEach(b=>b.addEventListener('click',()=>toggle(b.dataset.recipeRemove,true)));
-window.addEventListener('storage',e=>{if(e.key===KEY||e.key===null){saved=read();render()}});
+window.addEventListener('storage',e=>{
+  if(e.key===KEY||e.key===null){saved=read();render()}
+  if(pantryPanel&&(e.key===STOCK_KEY||e.key===null)){
+    if(stockDirty)pantryMessage('別の画面で食品庫が変更されました。保存済みを読み直してください。');
+    else if(readPantry()){renderPantry();renderShopping();pantryMessage('食品庫を更新しました。')}
+  }
+});
 // Progressive enhancement: the complete recipe library remains available without JS.
 const shelf=document.querySelector('#pantry-recipes');
 const filters=shelf?.querySelector('[data-recipe-filters]');
@@ -268,5 +370,5 @@ function reveal(){
   if(method)method.open=true;
   card.scrollIntoView?.({block:'start'});
 }
-render();reveal();window.addEventListener('hashchange',reveal);
+initPantry();render();reveal();window.addEventListener('hashchange',reveal);
 })();
