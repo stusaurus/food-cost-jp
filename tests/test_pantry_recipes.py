@@ -126,6 +126,26 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertNotIn('data-affiliate=',saved)
         self.assertIn('assets/pantry-recipes.js',saved_watch_page(self.now))
 
+    def test_shared_collection_mount_and_saved_fallback_contract(self):
+        import re
+        from pantry_recipes import render_saved_recipes
+        from build_site import recipe_collection_page
+        for prefix in ("", "../"):
+            compact = render_recipe_shelf(self.catalog(), self.now, prefix=prefix, defer_collection=True)
+            full = render_recipe_shelf(self.catalog(), self.now, prefix=prefix)
+            self.assertIn(f'data-recipe-collection="{prefix}recipes/"', compact)
+            self.assertIn('data-recipe-total="116"', compact)
+            self.assertEqual(compact.count('data-recipe="'), 3)
+            self.assertEqual(full.count('data-recipe="'), 116)
+            self.assertLess(len(compact.encode()), len(full.encode()) // 5)
+            pattern = r'data-recipe-revision="([a-z0-9]+)"'
+            self.assertEqual(re.search(pattern, compact).group(1),re.search(pattern,full).group(1))
+        catalog_page = recipe_collection_page(self.catalog(), self.now)
+        self.assertIn('class="recipe-library" open', catalog_page)
+        self.assertIn('application/ld+json', catalog_page)
+        self.assertNotIn('data-recipe-collection=', catalog_page)
+        self.assertIn('href="../recipes/#recipe-rice-koshari-pantry"',render_saved_recipes(collection_route=True))
+
     def test_expanded_library_integrity(self):
         from pantry_recipe_library import LIBRARY, ANCHORS
         from pantry_recipes import RECIPES

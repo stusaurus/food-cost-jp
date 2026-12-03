@@ -51,6 +51,14 @@ def audit(before, after):
         x, y = Estimates(), Estimates()
         for parser, page in ((x, a), (y, b)):
             parser.feed(page.decode())
+        detail_page = Path(after, "recipes/index.html")
+        if detail_page.is_file() and 'data-recipe-collection=' in b.decode():
+            full = Estimates()
+            full.feed(detail_page.read_text())
+            for slug, summary in y.payloads.items():
+                if slug not in full.payloads or unpack(summary) != unpack(full.payloads[slug]):
+                    raise ValueError(f"featured recipes disagree with shared collection: {file} {slug}")
+            y = full
         if not x.payloads or set(x.payloads.keys()) - set(y.payloads.keys()):
             raise ValueError(f"lost recipes in {file}")
         for slug, data in x.payloads.items():

@@ -2,6 +2,7 @@
 from datetime import date, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP, ROUND_CEILING
 import json
+from hashlib import sha256
 import re
 from html import escape
 from statistics import median
@@ -222,10 +223,10 @@ def render_serving_calculator(plan):
             '手持ち在庫・追加食材の価格・配送先別送料は含みません。栄養合計は登録材料の参考値です。</p></details>')
 
 
-def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_items=3):
+def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_items=3, defer_collection=False, open_collection=False):
     plans = select_recipes(results, updated.date())
     cards = []
-    for index, p in enumerate(plans):
+    for index, p in enumerate(plans[:3] if defer_collection else plans):
         rows = []
         for spec, v in zip(p["ingredients"], p["chosen"]):
             category, label, _, amount, unit = spec
@@ -330,11 +331,21 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
     any_deals = any(p["deals"] for p in plans)
     message = ("価格履歴から値下がりを確認できた食材のある料理を優先しています。" if any_deals
                else "現在、この食卓の候補に値下がりを確認できた食材はありません。ストック活用のヒントとしてご覧ください。")
-    return (f'<section class="section recipe-shelf" id="pantry-recipes"><div class="section-kicker">FROM THE PANTRY</div>'
+    total = len(plans)
+    revision = sha256(json.dumps([updated.isoformat(), plans], ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()[:20]
+    collection_url = f"{prefix}recipes/"
+    collection_note = (
+        f'<p class="recipe-collection-note"><a href="{collection_url}">レシピ一覧を別ページで見る →</a></p>'
+        f'<p role="status" data-recipe-load-status></p>'
+        if defer_collection else ""
+    )
+    library_open = " open" if open_collection else ""
+    collection_attrs = f' data-recipe-collection="{collection_url}"' if defer_collection else ""
+    return (f'<section class="section recipe-shelf" id="pantry-recipes" data-recipe-total="{total}" data-recipe-revision="{revision}"{collection_attrs}><div class="section-kicker">FROM THE PANTRY</div>'
             f'<h2>お得な食材から、食卓を考える。</h2><p class="sub">通販で備えて、届いたら楽しむ一品。{message}</p>'
             f'<div class="recipe-save-tools"><a href="{prefix}saved/#saved-recipes">届いたら作るリストを見る →</a><p role="status" data-recipe-status></p></div>'
             f'{filters}<div class="recipe-grid">{"".join(cards[:3])}</div>'
-            f'<details class="recipe-library"><summary>ほかの料理 {max(0,len(cards)-3)}種類を見る</summary><div class="recipe-grid">{"".join(cards[3:])}</div></details>'
+            f'<details class="recipe-library"{library_open}><summary>ほかの料理 {max(0,total-3)}種類を見る</summary><div class="recipe-grid" data-collection-grid>{"".join(cards[3:])}</div></details>{collection_note}'
             f'<p class="fine recipe-note">価格確認：{updated:%Y-%m-%d %H:%M} JST。値下がりは同じ商品・数量の過去30日以内3日以上の取得価格中央値比5%以上。'
             f'過去送料は比較していません。使用分は購入額を内容量で按分した参考費用で、購入総額とは異なります。'
             f'掲載内最安の使用分費用から10%以内で値下がり候補を優先します。追加食材の価格は未計算です。栄養値は確認できた材料・成分に限り表示し、全登録材料の値がある成分のみ合計参考値を表示します。'
@@ -342,8 +353,9 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
             f'地域・注文時刻・在庫で到着日は変わります。当日・翌日の到着を保証するものではありません。実際の配送日・送料・調理方法・アレルギー情報は販売店や商品表示で確認してください。</p></section>')
 
 
-def render_saved_recipes():
+def render_saved_recipes(*, collection_route=False):
     """Stable recipe identity only; saved prices and delivery dates never persisted."""
+    recipe_path = "../recipes/" if collection_route else "../"
     rows = []
     for slug, tag, title, duration, steps, ingredients, note in RECIPES + recipe_specs():
         materials = [[spec[1], f"{spec[3]}{spec[4]}", "掲載食材"] for spec in ingredients]
@@ -356,7 +368,7 @@ def render_saved_recipes():
                     f'<label><input type="checkbox" data-shopping-include checked> 買い物リストに含める</label>'
                     f'<label>人数<select data-shopping-servings>{options}</select></label>'
                     '<button type="button" data-cook-preview>作った！ 在庫更新</button></div>'
-                    f'<a href="../#recipe-{slug}">材料・作り方・現在の掲載価格を見る →</a></div>'
+                    f'<a href="{recipe_path}#recipe-{slug}">材料・作り方・現在の掲載価格を見る →</a></div>'
                     f'<button type="button" data-recipe-remove="{slug}">削除</button></li>')
     return ('<section class="section recipe-shelf" id="saved-recipes">'
             '<div class="section-kicker">MY PANTRY TABLE</div><h2>届いたら作るリスト</h2>'

@@ -999,7 +999,7 @@ def deal_card_html(category: dict, item: dict, position: str = "today_deal") -> 
 </div></article>"""
 
 
-def deals_page(results: dict, updated: datetime) -> str:
+def deals_page(results: dict, updated: datetime, *, defer_recipes=False) -> str:
     deals, has_history = deal_entries(results)
     head = page_head(
         "今日のお買い得｜食品コスパ比較",
@@ -1034,7 +1034,7 @@ def deals_page(results: dict, updated: datetime) -> str:
 <div class="category-hero-art">{guide_mascot()}</div></div></header>
 {service_shortcuts_html()}
 <main class="wrap">{body}
-{render_recipe_shelf(results, updated, prefix="../", image_html=product_image_html)}
+{render_recipe_shelf(results, updated, prefix="../", image_html=product_image_html, defer_collection=defer_recipes)}
 <script defer src="../assets/pantry-recipes.js"></script>
 <section class="section explain"><h2>「今は安め」の判定について</h2>
 <p>未来の価格を予測するものではありません。実測履歴だけを使い、値下がり・30日内最安水準・過去30日との差から表示します。</p>
@@ -2002,7 +2002,7 @@ output.innerHTML='<table style="width:100%;min-width:540px;text-align:left"><the
 
 
 
-def saved_watch_page(updated: datetime) -> str:
+def saved_watch_page(updated: datetime, *, collection_route=False) -> str:
     head = page_head(
         "買い物メモ｜食品コスパ比較",
         "ブラウザに保存した食品だけを、最新価格・値下がり・記録内最安・価格履歴で確認します。",
@@ -2020,7 +2020,7 @@ def saved_watch_page(updated: datetime) -> str:
 <div class="category-hero-art">{guide_mascot()}</div></div></header>
 {service_shortcuts_html()}
 <main class="wrap">
-{render_saved_recipes()}
+{render_saved_recipes(collection_route=collection_route)}
 <script defer src="../assets/pantry-recipes.js"></script>
 <section class="section saved-dashboard">
 <div class="section-kicker">SAVED PRICE WATCH</div><h2>買い物メモ</h2>
@@ -2435,7 +2435,7 @@ def aisles_html(results):
     return ''.join(cards)
 
 
-def home_page(results: dict, updated: datetime, guide_specs: list[dict] | None = None) -> str:
+def home_page(results: dict, updated: datetime, guide_specs: list[dict] | None = None, *, defer_recipes=False) -> str:
     # Show the published 24-serving comparison near the top; keep unavailable guides unlinked.
     featured_24 = ('<a href="guides/pack-rice-24-servings-cost/">パックご飯24食の量と価格を比べる</a>'
                    if any(spec['slug'] == 'pack-rice-24-servings-cost' for spec in (guide_specs or [])) else '')
@@ -2477,7 +2477,7 @@ def home_page(results: dict, updated: datetime, guide_specs: list[dict] | None =
 {service_shortcuts_html()}
 <main class="wrap">
 {today_market_html(results, updated)}
-{render_recipe_shelf(results, updated, image_html=product_image_html)}
+{render_recipe_shelf(results, updated, image_html=product_image_html, defer_collection=defer_recipes)}
 <script defer src="assets/pantry-recipes.js"></script>
 {choice_finder_html(results)}
 {discovery_shelves_html(results)}
@@ -2526,6 +2526,20 @@ def render_sitemap(urls: list[str]) -> str:
         + "</urlset>"
     )
 
+def recipe_collection_page(results, updated):
+    title = "ストック食材のレシピ一覧｜食品コスパ比較"
+    summary = "米・乾麺・缶詰など、お得な食品が届いたら作りたい料理。材料と作り方を一覧で確認できます。"
+    page = page_head(title, summary, f"{SITE_URL}recipes/", breadcrumb_json_ld([
+        ("食品コスパ比較", SITE_URL), ("レシピ一覧", f"{SITE_URL}recipes/"),
+    ]))
+    return page + f"""<header><div class="wrap"><a class="brand" href="../">食品コスパ比較</a>
+<h1>ストック食材のレシピ一覧</h1><p class="lead">{summary}</p></div></header>
+<main class="wrap">{render_recipe_shelf(results, updated, prefix="../", image_html=product_image_html, open_collection=True)}</main>
+<script defer src="../assets/pantry-recipes.js"></script><script>{JS}</script>
+<footer><div class="wrap">当サイトは楽天アフィリエイトを利用しています。価格は取得時点の参考情報です。</div></footer>
+</body></html>"""
+
+
 def render_pages(results: dict, updated: datetime, marketplace_pair=None) -> list[dict]:
     global ACTIVE_CATEGORY_IDS
     import shutil
@@ -2554,25 +2568,28 @@ def render_pages(results: dict, updated: datetime, marketplace_pair=None) -> lis
     deals_target = OUT / "deals"
     deals_target.mkdir(parents=True, exist_ok=True)
     (deals_target / "index.html").write_text(
-        deals_page(results, updated),
+        deals_page(results, updated, defer_recipes=True),
         encoding="utf-8",
     )
 
     saved_target = OUT / "saved"
     saved_target.mkdir(parents=True, exist_ok=True)
     (saved_target / "index.html").write_text(
-        saved_watch_page(updated),
+        saved_watch_page(updated, collection_route=True),
         encoding="utf-8",
     )
 
-    (OUT / "index.html").write_text(home_page(results, updated, all_guides), encoding="utf-8")
+    recipes_target = OUT / "recipes"
+    recipes_target.mkdir(parents=True, exist_ok=True)
+    (recipes_target / "index.html").write_text(recipe_collection_page(results, updated), encoding="utf-8")
+    (OUT / "index.html").write_text(home_page(results, updated, all_guides, defer_recipes=True), encoding="utf-8")
     (OUT / '404.html').write_text(not_found_page(), encoding='utf-8')
     (OUT / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}sitemap.xml\n",
         encoding="utf-8",
     )
 
-    urls = [SITE_URL, f"{SITE_URL}deals/"] + [
+    urls = [SITE_URL, f"{SITE_URL}deals/", f"{SITE_URL}recipes/"] + [
         f"{SITE_URL}categories/{category['id']}/"
         for category in CATEGORIES if len(results.get(category["id"], ([],[]))[0]) >= MIN_CATEGORY_ITEMS
     ] + [
