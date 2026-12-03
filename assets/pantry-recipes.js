@@ -452,16 +452,44 @@ if(filters&&query&&category&&time&&discount){
   filters.querySelector('[data-recipe-reset]')?.addEventListener('click',clearFilters);
   filterRecipes();
 }
-// Per-card calculator uses server-side Decimal estimates; no new price requests.
+// Per-card calculator keeps exact server-side Decimal results. Decode the
+// strings and create the table only when someone opens or changes this card.
+function unpackServingEstimates(data){
+  if(Array.isArray(data)&&data.length===6)return data; // older cached markup
+  if(data?.v!==1||!Array.isArray(data.t)||!Array.isArray(data.p)||data.p.length!==6||
+     !data.t.every(v=>typeof v==='string'))return null;
+  const t=data.t;
+  const value=(k,nullable=false)=>{
+    if(nullable&&k===null)return null;
+    if(!Number.isInteger(k)||k<0||k>=t.length)throw new TypeError('invalid estimate');
+    return t[k];
+  };
+  const rows=(list,size)=>{
+    if(!Array.isArray(list))throw new TypeError('invalid estimate rows');
+    return list.map(row=>{
+      if(!Array.isArray(row)||row.length!==size)throw new TypeError('invalid estimate row');
+      return row.map(k=>value(k));
+    });
+  };
+  return data.p.map(p=>{
+    if(!Array.isArray(p)||p.length!==4)throw new TypeError('invalid estimate record');
+    return {rows:rows(p[0],3),used:value(p[1],true),purchase:value(p[2],true),nutrients:rows(p[3],2)};
+  });
+}
 for(const panel of document.querySelectorAll('[data-recipe-servings]')){
   const select=panel.querySelector('[data-serving-count]'),output=panel.querySelector('[data-serving-output]');
   let estimates;
-  try{estimates=JSON.parse(panel.dataset.recipeServings)}catch(_){continue}
-  if(!select||!output||!Array.isArray(estimates)||estimates.length!==6)continue;
+  if(!select||!output)continue;
   const append=(parent,tag,value)=>{
     const el=document.createElement(tag);el.textContent=value;parent.appendChild(el);return el;
   };
   const update=()=>{
+    if(!panel.isConnected||panel.hidden)return;
+    if(estimates===undefined){
+      try{estimates=unpackServingEstimates(JSON.parse(panel.dataset.recipeServings));}
+      catch(_){estimates=null;}
+    }
+    if(!estimates){panel.hidden=true;return;}
     const n=Number(select.value);
     if(!Number.isInteger(n)||n<1||n>6)return;
     const data=estimates[n-1];
@@ -485,7 +513,9 @@ for(const panel of document.querySelectorAll('[data-recipe-servings]')){
       }
     }else append(output,'p','登録材料の栄養合計は未確認です。');
   };
-  panel.hidden=false;select.addEventListener('change',update);update();
+  panel.hidden=false;select.addEventListener('change',update);
+  panel.addEventListener('toggle',()=>{if(panel.open)update();});
+  if(panel.open)update();
 }
 function reveal(){
   const hash=location.hash.slice(1);

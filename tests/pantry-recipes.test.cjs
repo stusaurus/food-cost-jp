@@ -68,7 +68,33 @@ test('serving calculator uses supplied estimates, isolates cards and preserves u
   const dom=page('<details hidden data-recipe-servings><select data-serving-count><option value="1">1</option><option value="4">4</option></select><div data-serving-output></div></details>'.repeat(2));
   const w=dom.window,d=w.document,panels=[...d.querySelectorAll('details')];panels.forEach(p=>p.dataset.recipeServings=JSON.stringify(estimates));w.eval(source);
   assert.equal(panels[0].hidden,false);const select=panels[0].querySelector('select');select.value='4';select.dispatchEvent(new w.Event('change'));
-  assert.match(panels[0].textContent,/4人前の材料/);assert.match(panels[0].textContent,/購入総額 ¥2,400/);assert.match(panels[0].textContent,/食物繊維未確認/);assert.match(panels[1].textContent,/1人前の材料/);dom.window.close();
+  assert.match(panels[0].textContent,/4人前の材料/);assert.match(panels[0].textContent,/購入総額 ¥2,400/);assert.match(panels[0].textContent,/食物繊維未確認/);assert.equal(panels[1].querySelector('[data-serving-output]').textContent,'');
+  panels[1].open=true;panels[1].dispatchEvent(new w.Event('toggle'));
+  assert.match(panels[1].textContent,/1人前の材料/);dom.window.close();
+});
+
+test('compact servings delay materialization and preserve exact estimates and missing data',()=>{
+  const dom=page('<details hidden data-recipe-servings><select data-serving-count><option value="1">1</option><option value="2">2</option></select><div data-serving-output></div></details>');
+  const w=dom.window,panel=w.document.querySelector('details');
+  const table=['ご飯','1食','使用分 ¥100','¥100','¥2,400','2食','掲載商品の価格未確認','食物繊維','未確認'];
+  const p=[[[0,1,2]],3,4,[[7,8]]],q=[[[0,5,6]],null,null,[]];
+  panel.dataset.recipeServings=JSON.stringify({v:1,t:table,p:[p,q,p,q,p,q]});
+  w.eval(source);
+  const output=panel.querySelector('[data-serving-output]'),select=panel.querySelector('select');
+  assert.equal(panel.hidden,false);assert.equal(output.textContent,'');
+  panel.open=true;panel.dispatchEvent(new w.Event('toggle'));
+  assert.match(output.textContent,/掲載食材の使用分 ¥100.*購入総額 ¥2,400/);
+  assert.match(output.textContent,/食物繊維未確認/);
+  select.value='2';select.dispatchEvent(new w.Event('change'));
+  assert.match(output.textContent,/ご飯 2食/);assert.match(output.textContent,/合計は表示しません/);
+  assert.doesNotMatch(output.textContent,/購入総額/);dom.window.close();
+});
+test('invalid compact reference fails closed on first open',()=>{
+  const dom=page('<details open data-recipe-servings><select data-serving-count><option value="1">1</option></select><div data-serving-output></div></details>');
+  const w=dom.window,panel=w.document.querySelector('details');
+  panel.dataset.recipeServings=JSON.stringify({v:1,t:['米'],p:Array.from({length:6},()=>[[[10,10,10]],null,null,[]])});
+  w.eval(source);assert.equal(panel.hidden,true);
+  assert.equal(panel.querySelector('[data-serving-output]').textContent,'');dom.window.close();
 });
 
 test('shopping list combines exact saved ingredients, scales portions, and keeps vague amounts separate',()=>{

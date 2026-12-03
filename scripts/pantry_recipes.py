@@ -185,8 +185,32 @@ def serving_estimate(plan, servings):
     return {"rows": rows, "used": used, "purchase": purchase, "nutrients": nutrients}
 
 
+def pack_serving_estimates(estimates):
+    """Keep server-calculated values lossless; repeated display strings are shared across six servings."""
+    strings, ids = [], {}
+
+    def code(value):
+        if value is None:
+            return None
+        if value not in ids:
+            ids[value] = len(strings)
+            strings.append(value)
+        return ids[value]
+
+    servings = [
+        [
+            [[code(value) for value in row] for row in entry["rows"]],
+            code(entry["used"]), code(entry["purchase"]),
+            [[code(value) for value in row] for row in entry["nutrients"]],
+        ]
+        for entry in estimates
+    ]
+    return {"v": 1, "t": strings, "p": servings}
+
+
 def render_serving_calculator(plan):
-    payload = escape(json.dumps([serving_estimate(plan, n) for n in range(1, 7)], ensure_ascii=False, separators=(",", ":")), quote=True)
+    estimates = [serving_estimate(plan, n) for n in range(1, 7)]
+    payload = escape(json.dumps(pack_serving_estimates(estimates), ensure_ascii=False, separators=(",", ":")), quote=True)
     options = "".join(f'<option value="{n}">{n}人前</option>' for n in range(1, 7))
     return (f'<details class="recipe-servings" data-recipe-servings="{payload}" hidden>'
             '<summary>人数に合わせて材料・費用を計算</summary>'
