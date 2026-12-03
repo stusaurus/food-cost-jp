@@ -584,9 +584,9 @@ class PantryRecipeTests(unittest.TestCase):
         from pantry_recipes import serving_estimate
         self.assertEqual(len(REFERENCE), 54)
         self.assertEqual(len(RECORDS), 4)
-        self.assertEqual(len(VERIFIED_REFERENCE), 9)
+        self.assertEqual(len(VERIFIED_REFERENCE), 14)
         self.assertEqual(len(VERIFIED_PRODUCTS), 0)
-        self.assertIsNone(reference_extra(("にんじん", "40g", "副菜")))
+        self.assertIsNone(reference_extra(("しめじ", "40g", "副菜")))
         self.assertIsNone(reference_extra(("ツナ水煮缶（ライト）", "50g", "主菜")))
         spec = ("oatmeal", "オートミール", "total_weight_g", 40, "g")
         self.assertEqual(reference_portion(spec)["values"]["energy"], Decimal("140"))
@@ -599,15 +599,16 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn('data-recipe-nutrition>', html)
         self.assertIn('recipe-nutrition-total', html)
         self.assertNotIn('recipe-product-nutrition', html)
-        self.assertNotIn("食品番号 06212", html)
+        self.assertNotIn("食品番号 08016", html)
+        self.assertIn("食品番号 06212", html)
         self.assertIn("食品番号 13003", html)
         self.assertIn("食品番号 01004", html)
         self.assertIn("照合日 2026-12-03", html)
-        expected = ["oat-banana"]
+        expected = ["pasta-broccoli","oat-banana","oat-apple","oat-pancake","oat-pumpkin"]
         self.assertEqual(sorted(p["slug"] for p in plans if recipe_nutrition_totals(p) is not None), sorted(expected))
         self.assertEqual(sorted(p["slug"] for p in plans if serving_estimate(p, 6)["nutrients"]), sorted(expected))
-        self.assertEqual(coverage_summary(plans)["fully_mapped_recipes"], 1)
-        self.assertEqual(coverage_summary(plans)["mapped_ingredients"], 101)
+        self.assertEqual(coverage_summary(plans)["fully_mapped_recipes"], 5)
+        self.assertEqual(coverage_summary(plans)["mapped_ingredients"], 142)
         for p in plans:
             match = __import__("re").search(r'<article[^>]+data-recipe="' + p["slug"] + r'"[^>]*>', html)
             self.assertIsNotNone(match)
@@ -615,3 +616,11 @@ class PantryRecipeTests(unittest.TestCase):
         oats = next(p for p in plans if p["slug"] == "oat-banana")
         self.assertEqual(recipe_nutrition_totals(oats)["energy"], Decimal("280.928"))
         self.assertEqual(reference_extra(("牛乳", "150ml", "牛乳・乳製品"))["values"]["energy"], Decimal("94.428"))
+
+    def test_audited_vegetables_fruit_and_oil(self):
+        from pantry_nutrition import reference_extra
+        self.assertEqual(reference_extra(("にんじん","100g","副菜"))["values"]["fiber"], Decimal("2.8"))
+        self.assertEqual(reference_extra(("なたね油","5g",""))["values"]["energy"], Decimal("44.35"))
+        self.assertEqual(reference_extra(("りんご","80g","果物"))["values"]["energy"], Decimal("44.8"))
+        self.assertEqual(reference_extra(("かぼちゃ","80g","副菜"))["values"]["energy"], Decimal("62.4"))
+        self.assertEqual(reference_extra(("ブロッコリー","100g","副菜"))["values"]["protein"], Decimal("5.4"))

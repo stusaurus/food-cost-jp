@@ -157,3 +157,25 @@
 | 06182 | 赤色トマト（果実・生） | 20 / 0.7 / 0.1 / 4.7 / 1.0 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06182_7&MODE=0) |
 
 牛乳100mL=103.2gは[文科省の食品詳細備考](https://fooddb.mext.go.jp/details/foodInfo.pl?ITEM_NO=13_13003_6&VIEW_POPUP=1)で確認。牛乳・ヨーグルトの食物繊維(0)は推定値の注記に従い0として計算。ヨーグルトの参照URLを取得できた一般成分表に修正。承認9/54、商品0/4。ソース集計では材料101/431項目、部分対応72/100料理、全登録材料対応1/100料理（oat-banana）。全材料の承認が成立した料理のみ合計・人数別計算・検索属性を提供する。未承認値は引き続き非表示。今回の出典確認はWebで取得した文科省本文に基づく。実調理・実画面・新CIは別途確認。Draft維持。
+
+## 実ページ再取得による照合記録（2026-12-03）
+文部科学省「日本食品標準成分表（八訂）増補2023年」の一般成分表をWebで実際に取得し、食品番号・形態・成分名を確認した。以下は取得本文の可食部100g当たりのエネルギー(kcal)、たんぱく質、脂質、炭水化物、食物繊維総量、食塩相当量（g）の転記。既存9行を再照合し、追加5行を承認。牛乳の[備考](https://fooddb.mext.go.jp/details/foodInfo.pl?ITEM_NO=13_13003_6&VIEW_POPUP=1)で100mL=103.2gを確認。にんじんは取得成功した一般成分表URLへ更新。なたね油の脂質100.0は数値として100に一致。(0)は原資料の推定値表記。
+
+| 食品番号 | 食品 | 6成分 | 出典 |
+|---|---|---|---|
+| 01083 | 精白米 | 342 / 6.1 / 0.9 / 77.6 / 0.5 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01083_7&MODE=0) |
+| 01063 | 乾燥パスタ | 347 / 12.9 / 1.8 / 73.1 / 5.4 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01063_7&MODE=0) |
+| 01004 | オートミール | 350 / 13.7 / 5.7 / 69.1 / 9.4 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_01004_7) |
+| 07107 | バナナ | 93 / 1.1 / 0.2 / 22.5 / 1.1 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=07_07107_7) |
+| 12004 | 鶏卵 | 142 / 12.2 / 10.2 / 0.4 / 0 / 0.4 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=12_12004_7&MODE=0) |
+| 13003 | 普通牛乳 | 61 / 3.3 / 3.8 / 4.8 / (0) / 0.1 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13003_6&MODE=0) |
+| 13025 | 全脂無糖ヨーグルト | 56 / 3.6 / 3.0 / 4.9 / (0) / 0.1 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=13_13025_6) |
+| 06061 | キャベツ | 23 / 1.2 / 0.1 / 5.2 / 1.8 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06061_7&MODE=0) |
+| 06182 | トマト | 20 / 0.7 / 0.1 / 4.7 / 1.0 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06182_7&MODE=0) |
+| 06212 | にんじん・根・皮つき・生 | 35 / 0.7 / 0.2 / 9.3 / 2.8 / 0.1 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06212_8&MODE=0) |
+| 14008 | なたね油 | 887 / 0 / 100 / 0 / 0 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=14_14008_7) |
+| 07176 | りんご・皮つき・生 | 56 / 0.2 / 0.3 / 16.2 / 1.9 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=1_07176_7) |
+| 06048 | 西洋かぼちゃ・生 | 78 / 1.9 / 0.3 / 20.6 / 3.5 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06048_7) |
+| 06263 | ブロッコリー・花序・生 | 37 / 5.4 / 0.6 / 6.6 / 5.1 / 0 | [一般成分表](https://fooddb.mext.go.jp/details/details.pl?ITEM_NO=6_06263_7) |
+
+承認14/54、商品0/4。コード上の集計：材料142/431項目、部分対応78/100料理、全登録材料対応5/100料理（pasta-broccoli, oat-banana, oat-apple, oat-pancake, oat-pumpkin）。未承認40標準食品・4商品は引き続き非表示。CI・実画面・実調理の結果は未確認。Draft維持。
