@@ -370,14 +370,35 @@ def render_saved_recipes(*, collection_route=False):
                     '<button type="button" data-cook-preview>作った！ 在庫更新</button></div>'
                     f'<a href="{recipe_path}#recipe-{slug}">材料・作り方・現在の掲載価格を見る →</a></div>'
                     f'<button type="button" data-recipe-remove="{slug}">削除</button></li>')
+    days = "月火水木金土日"
+    day_options = "".join(f'<option value="{i}">{day}曜日</option>' for i, day in enumerate(days))
+    servings_options = "".join(f'<option value="{n}">{n}人前</option>' for n in range(1, 7))
+    week_days = "".join(f'<li><button type="button" data-week-jump="{i}"><span>{day}曜</span>'
+                        f'<strong data-week-summary="{i}">未定</strong></button></li>' for i, day in enumerate(days))
+    weekly = ('<details class="recipe-week" data-recipe-week hidden id="meal-week">'
+              '<summary><span>夕食の予定</span><strong>1週間の献立</strong><small data-week-tally>0 / 7日</small></summary>'
+              '<div class="recipe-week-body"><p>保存した料理を、月曜から日曜までの夕食に。届く日が分かってから曜日を選べます。</p>'
+              f'<ol class="recipe-week-board" aria-label="曜日別の夕食">{week_days}</ol>'
+              '<div class="recipe-week-editor">'
+              f'<label>曜日<select data-week-day>{day_options}</select></label>'
+              '<label>保存した料理<select data-week-recipe><option value="">未定</option></select></label>'
+              f'<label>人数<select data-week-servings>{servings_options}</select></label>'
+              '<button type="button" data-week-save>この曜日を保存</button></div>'
+              '<p role="status" data-week-status></p>'
+              '<a href="#weekly-shopping" data-week-shop hidden>この献立の買い物リストを見る →</a>'
+              '<p class="fine">各曜日に1品。未定を選んで保存するとその曜日を空けられます。このブラウザに保存し、日付や配送予定とは連動しません。材料を買う日と調理する日は別に確認してください。</p>'
+              '</div></details>')
     return ('<section class="section recipe-shelf" id="saved-recipes">'
             '<div class="section-kicker">MY PANTRY TABLE</div><h2>届いたら作るリスト</h2>'
             '<p class="sub">気になった料理をここに保存。食品が届いたら、材料と作り方を確認できます。</p>'
             '<p data-saved-recipe-empty>まだ料理は保存されていません。</p>'
             '<p role="status" data-recipe-status></p>'
-            '<ul class="saved-recipe-list" data-saved-recipe-list>'+"".join(rows)+'</ul>'
-            '<section class="recipe-shopping" data-shopping-panel hidden aria-labelledby="recipe-shopping-heading">'
+            + weekly + '<ul class="saved-recipe-list" data-saved-recipe-list>'+"".join(rows)+'</ul>'
+            '<section class="recipe-shopping" id="weekly-shopping" data-shopping-panel hidden aria-labelledby="recipe-shopping-heading">'
             '<h3 id="recipe-shopping-heading">まとめて買い物リスト</h3>'
+            '<label class="recipe-shopping-mode" data-shopping-mode-wrap hidden>集計する料理<select data-shopping-mode>'
+            '<option value="saved">保存リストで選んだ料理</option><option value="week">1週間の献立に入れた料理</option>'
+            '</select></label>'
             '<p>選んだ料理の人数分をまとめます。同名・同単位の材料だけを合算し、適量や少量は料理別に表示します。</p>'
             '<p data-shopping-status role="status" aria-live="polite"></p>'
             '<p>手持ち量を入力すると、必要量から差し引いた不足量を表示します。未入力・不正な入力は不足量未確認として扱います。</p>'
