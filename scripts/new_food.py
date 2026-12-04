@@ -14,6 +14,7 @@ SPECS = [
 RULES = {
  'dried-wakame': PANTRY_SPECS['dried-wakame'][2:],
  'dry-udon': PANTRY_SPECS['dry-udon'][2:],
+ 'cake-flour': PANTRY_SPECS['cake-flour'][2:],
  'mineral-water': (r'ミネラルウォーター|天然水|ナチュラルウォーター|飲料水', r'炭酸|フレーバー|味付き|ジュース|お茶|緑茶|紅茶|水素|サプリ|サーバー|浄水|水筒|ボトルのみ|清涼飲料|スポーツドリンク'),
  'pasta': (r'スパゲ[ッテ]*ティ|スパゲティ|スパゲットーニ', r'ソース|調理済|冷凍|生パスタ|生麺|ギフト|ペンネ|マカロニ|フェットチーネ|ラザニア|そうめん|うどん'),
  'granola': (r'グラノーラ|フルグラ|グラノラ', r'プロテイン|サプリ|バー|クッキー|チョコレート菓子|詰め合わせ|コーンフレーク|オートミール|冷凍|フローズン|トッピング|ポン菓子|米グラノーラ|大麦シリアル'),
@@ -24,7 +25,7 @@ RULES = {
 COMMON = re.compile(r'選べ|選択|よりどり|福袋|詰め?合わ?せ|つめあわせ|アソート|ふるさと納税|返礼品|定期|初回限定|会員限定|新規限定|お試し価格|アソート|より取り|容量不明', re.I)
 
 def rejection(cid, title):
-    if cid in {'dried-wakame','dry-udon'}:
+    if cid in {'dried-wakame','dry-udon','cake-flour'}:
         return pantry_reject(cid, title)
     t = normalize(title)
     if COMMON.search(t) or COMMON_EXCLUDED.search(t): return 'restricted_or_selectable_product'
@@ -36,7 +37,7 @@ def rejection(cid, title):
 
 def parse(title, cid):
     """Parse a unique explicit pack chain; validate every remaining capacity/count."""
-    if cid in {"dried-wakame","dry-udon"}:
+    if cid in {"dried-wakame","dry-udon","cake-flour"}:
         return pantry_parse(title, cid)
     t = normalize(title)
     if COMMON.search(t): return None
@@ -129,4 +130,13 @@ def categories():
         guide=['乾燥状態の麺の重量で比較します。生麺・半生麺・冷凍・つゆ付きセットは対象外です。',
                '産地・製法・太さ・ゆで時間が異なる商品は同一商品ではありません。',
                '食べ切れる量を選び、購入前に送料・賞味期限を販売店で確認してください。']))
+    out.append(dict(id='cake-flour', name='薄力粉', emoji='🌾',
+        queries=list(PANTRY_SPECS['cake-flour'][1]),
+        primary='per_100g', primary_label='100gあたり', secondary='per_kg',
+        secondary_label='1kgあたり',
+        intro='薄力小麦粉を100g単価と購入総額で比較します。お菓子作りや料理に必要な量を選べます。',
+        filter_small='合計1kg以下', filter_large='合計1kg超',
+        guide=['薄力小麦粉のみが対象です。強力粉・中力粉・米粉・調製済みミックス粉は除きます。',
+               '銘柄・産地・製粉方法が違う商品を同一商品として扱いません。',
+               '使用量・保管場所・賞味期限を確認し、配送先別の最終送料は販売店で確認してください。']))
     return out

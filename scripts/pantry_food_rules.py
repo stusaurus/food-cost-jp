@@ -3,7 +3,7 @@ import re
 from product_quality import normalize, COMMON_EXCLUDED
 
 SPECS = {
-    "cake-flour": ("薄力粉", ("薄力粉 1kg", "薄力小麦粉 500g", "薄力小麦粉 まとめ買い"),
+    "cake-flour": ("薄力粉", ("薄力粉 1kg", "薄力小麦粉 500g", "薄力小麦粉 まとめ買い", "日清 フラワー 薄力粉 1kg 送料無料", "薄力小麦粉 2kg 送料無料"),
                    r"薄力(?:小麦)?粉", r"強力粉|中力粉|全粒粉|米粉|ミックス|天ぷら粉|お好み焼き粉"),
     "dry-somen": ("乾燥そうめん", ("そうめん 乾麺 500g", "手延べそうめん 1kg", "手延べ素麺 送料無料"),
                   r"(?=.*(?:そうめん|素麺))(?=.*(?:乾麺|乾燥|手延べ))",
@@ -15,9 +15,17 @@ SPECS = {
                      r"(?=.*(?:わかめ|ワカメ|若布))(?=.*乾燥)",
                      r"塩蔵|生わかめ|茎わかめ|めかぶ|ふりかけ|スープ|味付|混ぜご飯"),
 }
-# Exact listing reviewed on Rakuten 2026-12-04: the API title omits 18 packs.
+# Related retailer listing suggests 18 packs; exact listing could not be verified.
+# Quarantine this item when the title omits or conflicts with the stated pack count.
 # Do not reconstruct a missing multiplier from a price, JAN or product name.
 REVIEWED_PACKS = {"beisia:10206317": ("cake-flour", 200, 18)}
+
+
+def reviewed_pack_conflict(item_id, category, quantity):
+    expected = REVIEWED_PACKS.get(item_id)
+    return bool(expected and category == expected[0] and
+                (quantity.get("unit_weight_g"), quantity.get("count")) != expected[1:])
+
 RESTRICTED = re.compile(
     r"選べ|選択|よりどり|詰め.?合|アソート|セット内容|福袋|ふるさと納税|返礼品|"
     r"定期|初回限定|会員限定|訳あり|賞味期限間近|サンプル|おまけ|増量|ギフト|"
