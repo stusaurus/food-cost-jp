@@ -1,6 +1,6 @@
 const A=require('node:assert/strict'),{join}=require('node:path'),{readFileSync}=require('node:fs'),{createServer}=require('node:http');
 const pw=require(process.env.PLAYWRIGHT_PACKAGE||'playwright');
-const expectedRecipeCount=228;
+const expectedRecipeCount=236;
 const root=join(__dirname,'..','site');
 const server=createServer((req,res)=>{
  const q=new URL(req.url,'http://localhost').pathname;
@@ -102,6 +102,24 @@ const server=createServer((req,res)=>{
   await noodleBites.getByText(/中心75℃で1分以上/).waitFor();
   A.equal(await noodleBites.getAttribute('data-recipe-nutrient-energy'),null);
   if(process.env.PROOF_DIR&&width===390)await noodleBites.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-noodle-bites.png')});
+  await search.fill('キャベツの蒸しごはんカップ');
+  const steamCups=page.locator('#recipe-pack-rice-cabbage-cups-tofu-sesame');
+  await steamCups.waitFor(); A.equal((await count.textContent()).trim(),`1 / ${expectedRecipeCount}種類`);
+  await steamCups.locator('.recipe-method summary').click();
+  A.equal(await steamCups.locator('ol.recipe-steps > li').count(),3);
+  const portions=steamCups.locator('details.recipe-servings');
+  await portions.locator('summary').click();await portions.locator('select').selectOption('3');
+  A.match(await portions.textContent(),/キャベツの葉 330g/);
+  A.match(await portions.textContent(),/木綿豆腐 360g/);
+  A.equal(await steamCups.getAttribute('data-recipe-nutrient-energy'),null);
+  if(process.env.PROOF_DIR&&width===390)await steamCups.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-cabbage-cups.png')});
+  await search.fill('なめことしょうがのあん');
+  const soba=page.locator('#recipe-bag-noodles-crisp-nameko-glaze');
+  await soba.waitFor(); A.equal((await count.textContent()).trim(),`1 / ${expectedRecipeCount}種類`);
+  await soba.locator('.recipe-method summary').click();
+  await soba.getByText(/麺の中央だけにあんをかけ/).waitFor();
+  A.equal(await soba.getAttribute('data-recipe-nutrient-energy'),null);
+  if(process.env.PROOF_DIR&&width===390)await soba.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-crisp-noodles.png')});
   await search.fill('フォークニョッキ');
   const gn=page.locator('#recipe-curry-pumpkin-fork-gnocchi');
   await gn.waitFor(); A.equal((await count.textContent()).trim(),`1 / ${expectedRecipeCount}種類`);
