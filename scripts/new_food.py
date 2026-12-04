@@ -1,6 +1,7 @@
 """Conservative first-wave food candidates. No capacity guesses from descriptions."""
 import re
 from product_quality import normalize, COMMON_EXCLUDED
+from pantry_food_rules import SPECS as PANTRY_SPECS, parse as pantry_parse, reject as pantry_reject
 
 SPECS = [
     ('mineral-water', 'ミネラルウォーター', '💧', ['ミネラルウォーター 500ml 24本','天然水 2L 6本','天然水 500ml 48本'], 'per_liter','1Lあたり','per_bottle','1本あたり'),
@@ -11,6 +12,7 @@ SPECS = [
     ('cup-noodles', 'カップ麺', '🍜', ['カップ麺 12個','カップヌードル 20個','カップラーメン 12個'], 'per_serving','1食あたり',None,None),
 ]
 RULES = {
+ 'dried-wakame': PANTRY_SPECS['dried-wakame'][2:],
  'mineral-water': (r'ミネラルウォーター|天然水|ナチュラルウォーター|飲料水', r'炭酸|フレーバー|味付き|ジュース|お茶|緑茶|紅茶|水素|サプリ|サーバー|浄水|水筒|ボトルのみ|清涼飲料|スポーツドリンク'),
  'pasta': (r'スパゲ[ッテ]*ティ|スパゲティ|スパゲットーニ', r'ソース|調理済|冷凍|生パスタ|生麺|ギフト|ペンネ|マカロニ|フェットチーネ|ラザニア|そうめん|うどん'),
  'granola': (r'グラノーラ|フルグラ|グラノラ', r'プロテイン|サプリ|バー|クッキー|チョコレート菓子|詰め合わせ|コーンフレーク|オートミール|冷凍|フローズン|トッピング|ポン菓子|米グラノーラ|大麦シリアル'),
@@ -21,6 +23,8 @@ RULES = {
 COMMON = re.compile(r'選べ|選択|よりどり|福袋|詰め?合わ?せ|つめあわせ|アソート|ふるさと納税|返礼品|定期|初回限定|会員限定|新規限定|お試し価格|アソート|より取り|容量不明', re.I)
 
 def rejection(cid, title):
+    if cid == 'dried-wakame':
+        return pantry_reject(cid, title)
     t = normalize(title)
     if COMMON.search(t) or COMMON_EXCLUDED.search(t): return 'restricted_or_selectable_product'
     required, excluded = RULES[cid]
@@ -31,6 +35,8 @@ def rejection(cid, title):
 
 def parse(title, cid):
     """Parse a unique explicit pack chain; validate every remaining capacity/count."""
+    if cid == "dried-wakame":
+        return pantry_parse(title, cid)
     t = normalize(title)
     if COMMON.search(t): return None
     if cid == 'bag-noodles' and not re.search(r'\d+\s*(?:食|食パック|食入)', t): return None
@@ -104,4 +110,13 @@ def categories():
     scope = {'mineral-water':'無味・非炭酸の飲料水', 'pasta':'乾燥スパゲッティ系のパスタ', 'granola':'バー・プロテイン食品を除くグラノーラ', 'retort-curry':'ご飯付きセットを除く1食用のレトルトカレー', 'bag-noodles':'スープ付きの即席袋ラーメン', 'cup-noodles':'ミニ・大盛りを除く通常サイズのカップラーメン'}
     for cid,name,emoji,queries,primary,label,secondary,slabel in SPECS:
         out.append(dict(id=cid,name=name,emoji=emoji,queries=queries,primary=primary,primary_label=label,secondary=secondary,secondary_label=slabel,intro=f'{scope[cid]}を対象に、容量・食数を確定して{label}で比べます。',filter_small=('合計12L以下' if cid=='mineral-water' else '12食以下' if primary=='per_serving' else '合計1kg以下'),filter_large=('合計12L超' if cid=='mineral-water' else '13食以上' if primary=='per_serving' else '合計1kg超'),guide=[f'対象は{scope[cid]}です。', '内容量とセット数を一意に確認できる商品だけを掲載します。','送料込みの商品と送料別・送料不明の商品を分けています。','種類・賞味期限・保管場所は購入前に販売ページで確認してください。']))
+    out.append(dict(id='dried-wakame', name='乾燥わかめ', emoji='🌿',
+        queries=list(PANTRY_SPECS['dried-wakame'][1]),
+        primary='per_100g', primary_label='100gあたり', secondary='per_kg',
+        secondary_label='1kgあたり',
+        intro='乾燥状態の重量で100g単価と購入総額を比較。産地・カットの大きさ・食感は販売店の情報を確認してください。',
+        filter_small='合計100g以下', filter_large='合計100g超',
+        guide=['水戻し前の乾燥重量を比較します。塩蔵・味付け・スープの具材セットは対象外です。',
+               '産地や加工方法が違う商品を同一商品として扱いません。',
+               '必要量と保管場所に合わせて購入量を選び、配送先の送料・賞味期限は販売店で確認してください。']))
     return out

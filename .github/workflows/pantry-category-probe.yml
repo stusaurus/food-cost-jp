@@ -3,6 +3,8 @@ on:
   pull_request:
     paths:
       - 'scripts/pantry_category_probe.py'
+      - 'scripts/pantry_food_rules.py'
+      - 'scripts/new_food.py'
       - 'tests/test_pantry_category_probe.py'
       - '.github/workflows/pantry-category-probe.yml'
   workflow_dispatch:
@@ -31,7 +33,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Research four categories (eight searches; no publication)
+      - name: Research four categories (eleven searches; no publication)
         env:
           RAKUTEN_APPLICATION_ID: ${{ secrets.RAKUTEN_APPLICATION_ID }}
           RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
@@ -41,5 +43,7 @@ jobs:
         if: always() && hashFiles('pantry-candidate-report.json') != ''
         with:
           name: pantry-candidate-report
-          path: pantry-candidate-report.json
+          path: |
+            pantry-candidate-report.json
+            wakame-preview.html
           retention-days: 7

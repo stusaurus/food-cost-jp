@@ -4,72 +4,13 @@ from contextlib import contextmanager
 from datetime import datetime
 import json
 from pathlib import Path
-import re
 import time
 from urllib.error import HTTPError
 from zoneinfo import ZoneInfo
 
 import build_site as b
-from product_quality import normalize, COMMON_EXCLUDED
 
-SPECS = {
-    "cake-flour": ("薄力粉", ("薄力粉 1kg", "薄力小麦粉 500g", "薄力小麦粉 まとめ買い"),
-                   r"薄力(?:小麦)?粉", r"強力粉|中力粉|全粒粉|米粉|ミックス|天ぷら粉|お好み焼き粉"),
-    "dry-somen": ("乾燥そうめん", ("そうめん 乾麺 500g", "手延べそうめん 1kg", "手延べ素麺 送料無料"),
-                  r"(?=.*(?:そうめん|素麺))(?=.*(?:乾麺|乾燥|手延べ))",
-                  r"生麺|半生|生そうめん|冷凍|つゆ付|つゆ付き|スープ付|にゅうめん|即席"),
-    "dry-udon": ("乾燥うどん", ("うどん 乾麺 500g", "乾燥うどん 1kg", "うどん 乾麺 送料無料"),
-                 r"(?=.*うどん)(?=.*(?:乾麺|乾燥))",
-                 r"生麺|半生|冷凍|ゆで|茹で|つゆ付|スープ付|即席|カップ|調理済"),
-    "dried-wakame": ("乾燥わかめ", ("乾燥 カットわかめ 50g", "乾燥わかめ 100g"),
-                     r"(?=.*(?:わかめ|ワカメ|若布))(?=.*乾燥)",
-                     r"塩蔵|生わかめ|茎わかめ|めかぶ|ふりかけ|スープ|味付|混ぜご飯"),
-}
-# Exact listing reviewed on Rakuten 2026-12-04: the API title omits 18 packs.
-# Do not reconstruct a missing multiplier from a price, JAN or product name.
-REVIEWED_PACKS = {"beisia:10206317": ("cake-flour", 200, 18)}
-RESTRICTED = re.compile(
-    r"選べ|選択|よりどり|詰め.?合|アソート|セット内容|福袋|ふるさと納税|返礼品|"
-    r"定期|初回限定|会員限定|訳あり|賞味期限間近|サンプル|おまけ|増量|ギフト|"
-    r"固形量|内容総量|送料無料条件|配送不可|発送不可", re.I)
-AMOUNT = r"(?<![A-Za-z0-9.])(\d+(?:\.\d+)?)\s*(kg|g)(?=x\s*\d|[^A-Za-z0-9.]|$)"
-COUNT = r"(?:袋|個|パック|箱|ケース|セット|束|本|缶|食|枚|点|入)"
-PACKAGE = re.compile(AMOUNT + r"(?:\s*(?:入り|入))?(?:\s*x\s*(\d+)\s*" + COUNT + r"(?:入り|入)?)?", re.I)
-
-
-def reject(category, title):
-    text = normalize(title)
-    _, _, required, excluded = SPECS[category]
-    if RESTRICTED.search(text) or COMMON_EXCLUDED.search(text):
-        return "restricted_or_selectable_product"
-    if re.search(excluded, text, re.I):
-        return "wrong_product_type"
-    if not re.search(required, text, re.I):
-        return "missing_category_evidence"
-    return None
-
-
-def parse(title, category):
-    """Only one stated weight and at most one explicit pack multiplier."""
-    text = normalize(title)
-    if reject(category, text):
-        return None
-    if re.search(r"\d\s*(?:kg|g)\s*(?:あたり|当たり|当り|[~/～-]|\+|から)", text, re.I):
-        return None
-    matches = list(PACKAGE.finditer(text))
-    if len(matches) != 1:
-        return None
-    m = matches[0]
-    grams = float(m.group(1)) * (1000 if m.group(2).lower() == "kg" else 1)
-    count = int(m.group(3) or 1)
-    remainder = text[:m.start()] + " " + text[m.end():]
-    # Unparsed package counts, multipliers or different capacity units fail closed.
-    if re.search(r"x\s*\d|\d\s*x|\d+\s*" + COUNT + r"|\d+\s*(?:ml|l|mg)(?![A-Za-z])", remainder, re.I):
-        return None
-    if not 1 <= grams <= 10000 or not 1 <= count <= 100 or grams * count > 50000:
-        return None
-    return dict(unit_weight_g=grams, total_weight_g=grams * count, count=count,
-                component_counts=[count], confidence=0.99, evidence=m.group(0))
+from pantry_food_rules import SPECS, REVIEWED_PACKS, reject, parse
 
 
 def categories():
@@ -179,6 +120,13 @@ def main():
             print("REVIEW_CANDIDATE", cid, json.dumps({
                 k: item[k] for k in ("id", "raw_name", "price", "quantity", "shop")
             }, ensure_ascii=False))
+    # This preview uses only the actual fresh wakame results. It is not published.
+    wakame = report["candidates"]["dried-wakame"]
+    if wakame["minimum_candidate_count_met"]:
+        category = next(c for c in b.CATEGORIES if c["id"] == "dried-wakame")
+        Path("wakame-preview.html").write_text(b.category_page(
+            category, wakame["included_candidates"], wakame["other_candidates"],
+            datetime.fromisoformat(report["checked_at"])), encoding="utf-8")
     if any(row["audit"]["fetch_errors"] for row in report["candidates"].values()):
         raise SystemExit("Incomplete live probe; do not treat partial data as coverage.")
 

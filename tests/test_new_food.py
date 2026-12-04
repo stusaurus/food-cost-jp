@@ -61,6 +61,33 @@ class NewCategoryIntegrationTests(unittest.TestCase):
                 self.assertTrue(item['postage_included'])
                 raw['postageFlag']=1;item=b.normalize_item(raw,c);self.assertFalse(item['postage_included'])
                 raw['itemName']='【1000円OFFクーポン】'+title;item=b.normalize_item(raw,c);self.assertEqual(item['price'],2400)
+    def test_wakame_live_category_uses_same_conservative_rules(self):
+        import build_site as b
+        from test_presentation import NOW
+        c = next(c for c in b.CATEGORIES if c['id'] == 'dried-wakame')
+        rows = []
+        for i, (title, price) in enumerate([
+                ('韓国産乾燥わかめ 100g×2袋', 980),
+                ('国産 乾燥カットわかめ 90g', 1274),
+                ('三陸産 乾燥わかめ 100g', 1550)]):
+            item = b.normalize_item(dict(itemName=title, itemPrice=price,
+                itemCode=f'shop:{i}', itemUrl=f'https://example.com/{i}',
+                postageFlag=0, mediumImageUrls=['https://example.com/image.jpg']), c)
+            self.assertIsNotNone(item)
+            rows.append(item)
+        self.assertEqual(rows[0]['unit_prices']['per_100g'], 490)
+        self.assertEqual(b.bucket(rows[0], c['id']), 'large')
+        self.assertEqual(b.bucket(rows[1], c['id']), 'small')
+        self.assertIn(c, b.active_categories({c['id']: (rows, [])}))
+        page = b.category_page(c, rows, [], NOW)
+        self.assertIn('乾燥わかめ', page)
+        self.assertIn('100gあたり', page)
+        self.assertIn('水戻し前の乾燥重量', page)
+        self.assertIn('content="noindex,follow"', b.category_page(c, rows[:2], [], NOW))
+        for title in ['乾燥わかめ 50g×2', '塩蔵 乾燥わかめ 100g', '乾燥わかめ 100g 200g 選べる']:
+            self.assertIsNone(b.normalize_item(dict(itemName=title, itemPrice=1000,
+                itemUrl='https://example.com/item', postageFlag=0), c))
+
     def test_sparse_new_category_is_hidden_and_noindex(self):
         import build_site as b
         from test_presentation import sample_item,NOW
