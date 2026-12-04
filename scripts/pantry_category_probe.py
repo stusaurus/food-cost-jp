@@ -120,13 +120,17 @@ def main():
             print("REVIEW_CANDIDATE", cid, json.dumps({
                 k: item[k] for k in ("id", "raw_name", "price", "quantity", "shop")
             }, ensure_ascii=False))
-    # This preview uses only the actual fresh wakame results. It is not published.
-    wakame = report["candidates"]["dried-wakame"]
-    if wakame["minimum_candidate_count_met"]:
-        category = next(c for c in b.CATEGORIES if c["id"] == "dried-wakame")
-        Path("wakame-preview.html").write_text(b.category_page(
-            category, wakame["included_candidates"], wakame["other_candidates"],
-            datetime.fromisoformat(report["checked_at"])), encoding="utf-8")
+    # Render enabled categories using fresh live results without publication.
+    for category in b.CATEGORIES:
+        cid = category["id"]
+        if cid not in report["candidates"]:
+            continue
+        row = report["candidates"][cid]
+        if row["minimum_candidate_count_met"]:
+            filename = "wakame-preview.html" if cid == "dried-wakame" else f"{cid}-preview.html"
+            Path(filename).write_text(b.category_page(
+                category, row["included_candidates"], row["other_candidates"],
+                datetime.fromisoformat(report["checked_at"])), encoding="utf-8")
     if any(row["audit"]["fetch_errors"] for row in report["candidates"].values()):
         raise SystemExit("Incomplete live probe; do not treat partial data as coverage.")
 

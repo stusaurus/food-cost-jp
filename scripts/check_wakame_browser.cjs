@@ -3,17 +3,21 @@ const assert = require('node:assert/strict');
 const { chromium, webkit } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 
 const report = JSON.parse(fs.readFileSync('pantry-candidate-report.json','utf8'));
-const data = report.candidates['dried-wakame'];
+const cid = process.argv[2] || 'dried-wakame';
+const config = {'dried-wakame':{title:'乾燥わかめ',threshold:100,preview:'wakame-preview.html',output:'wakame-browser-evidence'},
+ 'dry-udon':{title:'乾燥うどん',threshold:1000,preview:'dry-udon-preview.html',output:'dry-udon-browser-evidence'}}[cid];
+assert(config,'unknown pantry category');
+const data = report.candidates[cid];
 const included = data.included_candidates;
 const other = data.other_candidates;
 assert(data.minimum_candidate_count_met);
 assert.equal(data.audit.fetch_errors, 0);
 assert(included.length >= 4, 'need live data to test expanded ranking');
-const html = fs.readFileSync('wakame-preview.html','utf8');
+const html = fs.readFileSync(config.preview,'utf8');
 const expected = new Map([...included,...other].map(x=>[x.id,x]));
-const output = 'wakame-browser-evidence';
+const output = config.output;
 fs.mkdirSync(output,{recursive:true});
-const url = 'http://127.0.0.1/food-cost-jp/categories/dried-wakame/';
+const url = 'http://127.0.0.1/food-cost-jp/categories/'+cid+'/';
 const results = [];
 
 async function check(engine, name) {
@@ -35,7 +39,7 @@ async function check(engine, name) {
    });
    try {
     await page.goto(url+'?test=1',{waitUntil:'domcontentloaded'});
-    assert.match(await page.locator('h1').innerText(),/乾燥わかめ/);
+    assert.match(await page.locator('h1').innerText(),new RegExp(config.title));
     assert.equal(await page.locator('meta[name="robots"]').getAttribute('content'),'index,follow');
     const top = page.locator('.podium-card');
     assert.equal(await top.count(),3);
@@ -73,7 +77,7 @@ async function check(engine, name) {
      await filter.selectOption(size);
      const visible=await rows.evaluateAll(rs=>rs.filter(r=>!r.hidden).map(r=>r.dataset.bucket));
      assert(visible.every(b=>b===size));
-     assert.equal(visible.length,included.slice(3).filter(x=>(x.quantity.total_weight_g<=100?'small':'large')===size).length);
+     assert.equal(visible.length,included.slice(3).filter(x=>(x.quantity.total_weight_g<=config.threshold?'small':'large')===size).length);
     }
     await filter.selectOption('all');
     await table.locator('[data-sort]').selectOption('price');
@@ -94,7 +98,7 @@ async function check(engine, name) {
     }));
     assert.equal(stored.saved[0].id,included[0].id);
     assert.deepEqual(stored.compared.map(x=>x.id),included.slice(0,2).map(x=>x.id));
-    assert(stored.compared.every(x=>x.category==='dried-wakame'));
+    assert(stored.compared.every(x=>x.category===cid));
     await page.locator('[data-open-compare]').first().click();
     assert(await page.locator('[data-compare-modal]').isVisible());
     await page.keyboard.press('Escape');
@@ -103,15 +107,15 @@ async function check(engine, name) {
     await purchase.evaluate(a=>a.addEventListener('click',e=>e.preventDefault(),{once:true}));
     await purchase.click();
     const click=await page.evaluate(()=>window.testEvents.find(e=>e[1]==='affiliate_click'));
-    assert(click && click[2].category_id==='dried-wakame' && click[2].operator_test==='1');
+    assert(click && click[2].category_id===cid && click[2].operator_test==='1');
     assert.equal(click[2].product_id,included[0].id);
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
     assert.deepEqual(errors,[]);
     await page.evaluate(()=>window.scrollTo(0,0));
     await page.screenshot({path:output+'/'+name+'-'+width+'.png',animations:'disabled'});
     const photos=await top.locator('img').evaluateAll(imgs=>({total:imgs.length,loaded:imgs.filter(i=>i.naturalWidth>0).length}));
-    results.push({browser:name,width,included:included.length,other:other.length,links:seen.size,photos,passed:true});
-    console.log('WAKAME_BROWSER',JSON.stringify(results.at(-1)));
+    results.push({category:cid,browser:name,width,included:included.length,other:other.length,links:seen.size,photos,passed:true});
+    console.log('PANTRY_BROWSER',JSON.stringify(results.at(-1)));
    } finally {await context.close();}
   }
  } finally {await browser.close();}

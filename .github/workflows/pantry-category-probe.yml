@@ -26,7 +26,7 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_pantry_category_probe.py' -v
   probe:
     needs: tests
-    if: github.repository == 'stusaurus/food-cost-jp' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/pantry-category-candidate-probe') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    if: github.repository == 'stusaurus/food-cost-jp' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/dry-udon-category') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Research four categories (eleven searches; no publication)
+      - name: Research four categories (twelve searches; no publication)
         env:
           RAKUTEN_APPLICATION_ID: ${{ secrets.RAKUTEN_APPLICATION_ID }}
           RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
@@ -49,6 +49,7 @@ jobs:
           path: |
             pantry-candidate-report.json
             wakame-preview.html
+            dry-udon-preview.html
           retention-days: 7
   browser:
     needs: probe
@@ -72,9 +73,12 @@ jobs:
           npm install --prefix /tmp/wakame-qa --no-audit --no-fund playwright@1.56.1
           /tmp/wakame-qa/node_modules/.bin/playwright install --with-deps chromium webkit
           node scripts/check_wakame_browser.cjs
+          node scripts/check_wakame_browser.cjs dry-udon
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('wakame-browser-evidence/results.json') != ''
         with:
           name: wakame-browser-evidence
-          path: wakame-browser-evidence/
+          path: |
+            wakame-browser-evidence/
+            dry-udon-browser-evidence/
           retention-days: 7

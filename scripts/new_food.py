@@ -13,6 +13,7 @@ SPECS = [
 ]
 RULES = {
  'dried-wakame': PANTRY_SPECS['dried-wakame'][2:],
+ 'dry-udon': PANTRY_SPECS['dry-udon'][2:],
  'mineral-water': (r'ミネラルウォーター|天然水|ナチュラルウォーター|飲料水', r'炭酸|フレーバー|味付き|ジュース|お茶|緑茶|紅茶|水素|サプリ|サーバー|浄水|水筒|ボトルのみ|清涼飲料|スポーツドリンク'),
  'pasta': (r'スパゲ[ッテ]*ティ|スパゲティ|スパゲットーニ', r'ソース|調理済|冷凍|生パスタ|生麺|ギフト|ペンネ|マカロニ|フェットチーネ|ラザニア|そうめん|うどん'),
  'granola': (r'グラノーラ|フルグラ|グラノラ', r'プロテイン|サプリ|バー|クッキー|チョコレート菓子|詰め合わせ|コーンフレーク|オートミール|冷凍|フローズン|トッピング|ポン菓子|米グラノーラ|大麦シリアル'),
@@ -23,7 +24,7 @@ RULES = {
 COMMON = re.compile(r'選べ|選択|よりどり|福袋|詰め?合わ?せ|つめあわせ|アソート|ふるさと納税|返礼品|定期|初回限定|会員限定|新規限定|お試し価格|アソート|より取り|容量不明', re.I)
 
 def rejection(cid, title):
-    if cid == 'dried-wakame':
+    if cid in {'dried-wakame','dry-udon'}:
         return pantry_reject(cid, title)
     t = normalize(title)
     if COMMON.search(t) or COMMON_EXCLUDED.search(t): return 'restricted_or_selectable_product'
@@ -35,7 +36,7 @@ def rejection(cid, title):
 
 def parse(title, cid):
     """Parse a unique explicit pack chain; validate every remaining capacity/count."""
-    if cid == "dried-wakame":
+    if cid in {"dried-wakame","dry-udon"}:
         return pantry_parse(title, cid)
     t = normalize(title)
     if COMMON.search(t): return None
@@ -119,4 +120,13 @@ def categories():
         guide=['水戻し前の乾燥重量を比較します。塩蔵・味付け・スープの具材セットは対象外です。',
                '産地や加工方法が違う商品を同一商品として扱いません。',
                '必要量と保管場所に合わせて購入量を選び、配送先の送料・賞味期限は販売店で確認してください。']))
+    out.append(dict(id='dry-udon', name='乾燥うどん', emoji='🍜',
+        queries=list(PANTRY_SPECS['dry-udon'][1]),
+        primary='per_100g', primary_label='100gあたり', secondary='per_kg',
+        secondary_label='1kgあたり',
+        intro='乾麺の重量で100g単価と購入総額を比較。ゆでる前の重量で、生麺・半生麺とは分けています。',
+        filter_small='合計1kg以下', filter_large='合計1kg超',
+        guide=['乾燥状態の麺の重量で比較します。生麺・半生麺・冷凍・つゆ付きセットは対象外です。',
+               '産地・製法・太さ・ゆで時間が異なる商品は同一商品ではありません。',
+               '食べ切れる量を選び、購入前に送料・賞味期限を販売店で確認してください。']))
     return out
