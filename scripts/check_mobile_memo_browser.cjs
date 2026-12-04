@@ -2,12 +2,13 @@ const A=require('node:assert/strict'),{join}=require('node:path'),{readFileSync}
 const pw=require(process.env.PLAYWRIGHT_PACKAGE||'playwright');
 const root=join(__dirname,'..','site');
 const server=createServer((req,res)=>{
- const q=new URL(req.url,'http://localhost').pathname;
+ const url=new URL(req.url,'http://localhost');
+ const q=url.pathname;
  const p=q.replace(/^\/food-cost-jp\//,'');
  if(!q.startsWith('/food-cost-jp/')||p.includes('..'))return res.writeHead(404).end();
  const f=p.endsWith('/')?p+'index.html':p||'index.html',ext=f.split('.').at(-1);
  const mime={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',webp:'image/webp',json:'application/json'};
- try{const b=readFileSync(join(root,f));res.writeHead(200,{'Content-Type':mime[ext]||'application/octet-stream'});res.end(b);}
+ try{const b=readFileSync(join(process.env.BEFORE_DIR && url.searchParams.has('before') ? process.env.BEFORE_DIR : root,f));res.writeHead(200,{'Content-Type':mime[ext]||'application/octet-stream'});res.end(b);}
  catch{return res.writeHead(404).end();}
 });
 (async()=>{
@@ -16,11 +17,11 @@ const server=createServer((req,res)=>{
  const browser=await pw[engine].launch();
  const base='http://127.0.0.1:'+server.address().port+'/food-cost-jp/';
  try{
-  for(const width of [320,390,1440]){
+  for(const width of process.env.ONLY_WIDTH ? [Number(process.env.ONLY_WIDTH)] : [320,390,1440]){
    const page=await browser.newPage({viewport:{width,height:844},hasTouch:width<500});
    const failures=[];page.on('pageerror',e=>failures.push(e.message));
    await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
-   for(const route of ['', 'deals/']){
+   for(const route of ['', 'deals/', 'categories/pack-rice/', 'categories/retort-curry/']){
     await page.goto(base+route);
     const memo=page.locator('[data-open-saved-mobile]'),fab=page.locator('.saved-fab');
     A.equal(await fab.isVisible(),width>=760);
@@ -32,7 +33,7 @@ const server=createServer((req,res)=>{
     if(width<760){
      A.ok((await memo.boundingBox()).height>=44);
      if(await target.count())A.match(await memo.locator('[data-saved-count]').textContent(),/^[1-9][0-9]*$/);
-     A.equal(new URL(await memo.getAttribute('href'),base).pathname,'/food-cost-jp/saved/');
+     A.equal(new URL(await memo.getAttribute('href'),base+route).pathname,'/food-cost-jp/saved/');
      await memo.click();
     }else await fab.click();
     const dialog=page.getByRole('dialog',{name:'買い物メモ'});
@@ -52,24 +53,61 @@ const server=createServer((req,res)=>{
       A.ok(await memo.evaluate(el=>el===document.activeElement));
      }
     }
-    if(width===390&&process.env.PROOF_DIR){
-     const shot=route?'deals':'home';await memo.scrollIntoViewIfNeeded();
-     await memo.locator('..').screenshot({path:join(process.env.PROOF_DIR,engine+'-'+shot+'-390.png')});
+    if(route.startsWith('categories/')){
+     const jump=page.locator('.category-navigation a[href="#included"]');
+     if(width<760){
+      await jump.click();
+      await page.waitForFunction(()=>{
+       const n=document.querySelector('.category-navigation').getBoundingClientRect();
+       const b=document.querySelector('#included').getBoundingClientRect();
+       return window.scrollY>0&&b.top>=n.bottom-1&&b.top<120;
+      },{},{timeout:5000});
+      const b=await memo.boundingBox();A.ok(b.x>=0&&b.x+b.width<=width&&b.y>=0&&b.y+b.height<88);
+      await memo.click(); A.ok(await dialog.isVisible());await page.keyboard.press('Escape');
+     }
+     const buy=page.locator('#included a[data-affiliate][href^="https://"]').first();
+     A.match(await buy.getAttribute('rel'),/sponsored/);
+     A.match(await buy.getAttribute('href'),/^https:\/\//);
+     await buy.click({trial:true});
+     if(width===390&&process.env.PROOF_DIR&&route.includes('pack-rice')){
+      const name=page.locator('#included .podium-card .podium-name').first();
+      A.ok(await name.isVisible());
+      await page.evaluate(()=>document.querySelector('#included').scrollIntoView({behavior:'instant'}));
+      await page.screenshot({path:join(process.env.PROOF_DIR,engine+'-category-after-390.png')});
+      if(process.env.BEFORE_DIR){
+       await page.goto(base+route+'?before');
+       A.ok(await page.locator('.saved-fab').isVisible());
+       await page.evaluate(()=>document.querySelector('#included').scrollIntoView({behavior:'instant'}));
+       await page.screenshot({path:join(process.env.PROOF_DIR,engine+'-category-before-390.png')});
+      }
+     }
     }
    }
-   await page.goto(base+'categories/pack-rice/');
-   A.ok(await page.locator('.saved-fab').isVisible());
    A.deepEqual(failures,[]);
    await page.close();
-   console.log(engine,width,'inline mobile / desktop drawer, count and storage, restored focus, unchanged category');
+   console.log(engine,width,'inline mobile / desktop drawer, count and storage, restored focus, category sticky menu and merchant target');
   }
-  const page=await browser.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
-  await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.fulfill({status:200,contentType:'text/html',body:'<title>saved fallback</title>'}));
-  await page.goto(base);const link=page.locator('[data-open-saved-mobile]');
-  const href=await link.getAttribute('href');
-  await Promise.all([page.waitForURL(href),link.click()]);
-  A.equal(await page.title(),'saved fallback');
-  await page.close();
-  console.log(engine,'no-JS saved URL navigation preserved');
+  if(!process.env.ONLY_WIDTH || Number(process.env.ONLY_WIDTH)===390){
+   const jsFree=await pw[engine].launch();
+   try{
+    const page=await jsFree.newPage({javaScriptEnabled:false,viewport:{width:390,height:844}});
+    await page.route('**/*',r=>{
+     const url=r.request().url();
+     if(url.startsWith(base))return r.continue();
+     if(url==='https://stusaurus.github.io/food-cost-jp/saved/'&&r.request().isNavigationRequest()){
+      return r.fulfill({status:200,contentType:'text/html; charset=utf-8',body:readFileSync(join(root,'saved','index.html'))});
+     }
+     return r.abort();
+    });
+    for(const route of ['', 'categories/pack-rice/']){
+     await page.goto(base+route);const link=page.locator('[data-open-saved-mobile]');
+     const href=new URL(await link.getAttribute('href'),base+route).href;
+     await Promise.all([page.waitForURL(href),link.click()]);
+     A.match(await page.title(),/買い物メモ/);
+    }
+    await page.close();
+    console.log(engine,'no-JS saved URL navigation preserved');
+   }finally{await jsFree.close();}
+  }
  }finally{await browser.close();server.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
