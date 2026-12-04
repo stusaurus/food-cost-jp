@@ -7,7 +7,7 @@ import re
 from html import escape
 from statistics import median
 from urllib.parse import urlsplit, parse_qs
-from pantry_recipe_library import recipe_specs, extra_ingredients, ingredient_groups
+from pantry_recipe_library import UNVERIFIED_ANCHOR_VARIANTS, recipe_specs, extra_ingredients, ingredient_groups
 from pantry_recipe_timing import EXTRA_WAIT, INCLUDED_WAIT
 from pantry_nutrition import render_reference_nutrition, NUTRIENTS
 from pantry_product_nutrition import render_product_nutrition, render_recipe_nutrition_totals, recipe_nutrition_totals
@@ -110,7 +110,8 @@ def pick_ingredient(results, spec, checked_day):
 def select_recipes(results, checked_day):
     plans = []
     for slug, tag, title, duration, steps, ingredients, note in RECIPES + recipe_specs():
-        chosen = [pick_ingredient(results, spec, checked_day) for spec in ingredients]
+        chosen = [None if slug in UNVERIFIED_ANCHOR_VARIANTS else pick_ingredient(results, spec, checked_day)
+                  for spec in ingredients]
         complete = all(v is not None for v in chosen)
         plans.append({"slug": slug, "tag": tag, "title": title, "duration": duration,
                       "steps": steps, "ingredients": ingredients, "note": note,
@@ -247,7 +248,9 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
             category_link = (f'<a class="recipe-category" href="{prefix}categories/{category}/">売り場で比較 →</a>'
                              if len(results.get(category, ([], []))[0]) >= min_items else "")
             if not v:
-                rows.append(f'<div class="recipe-ingredient"><div><b>{label} {portion}</b><small>比較可能な掲載商品なし</small>{category_link}</div></div>')
+                unconfirmed = ("条件に合う掲載商品は未確認。売り場で原材料表示をご確認ください。"
+                               if p["slug"] in UNVERIFIED_ANCHOR_VARIANTS else "比較可能な掲載商品なし")
+                rows.append(f'<div class="recipe-ingredient"><div><b>{label} {portion}</b><small>{unconfirmed}</small>{category_link}</div></div>')
                 continue
             item = v["item"]
             image = image_html(item, "recipe-product-photo") if image_html and index < 3 else ""
