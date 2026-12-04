@@ -4,6 +4,9 @@ on:
     paths:
       - 'scripts/pantry_category_probe.py'
       - 'scripts/pantry_food_rules.py'
+      - 'scripts/check_wakame_browser.cjs'
+      - 'scripts/build_site.py'
+      - 'scripts/market.js'
       - 'scripts/new_food.py'
       - 'tests/test_pantry_category_probe.py'
       - '.github/workflows/pantry-category-probe.yml'
@@ -25,7 +28,7 @@ jobs:
     needs: tests
     if: github.repository == 'stusaurus/food-cost-jp' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/pantry-category-candidate-probe') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,6 +42,16 @@ jobs:
           RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
           RAKUTEN_AFFILIATE_ID: ${{ secrets.RAKUTEN_AFFILIATE_ID }}
         run: python scripts/pantry_category_probe.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify live wakame preview on Chromium and WebKit
+        env:
+          PLAYWRIGHT_MODULE: /tmp/wakame-qa/node_modules/playwright
+        run: |
+          npm install --prefix /tmp/wakame-qa --no-audit --no-fund playwright@1.56.1
+          /tmp/wakame-qa/node_modules/.bin/playwright install --with-deps chromium webkit
+          node scripts/check_wakame_browser.cjs
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('pantry-candidate-report.json') != ''
         with:
@@ -46,4 +59,5 @@ jobs:
           path: |
             pantry-candidate-report.json
             wakame-preview.html
+            wakame-browser-evidence/
           retention-days: 7
