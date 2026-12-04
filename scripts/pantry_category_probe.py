@@ -13,18 +13,21 @@ import build_site as b
 from product_quality import normalize, COMMON_EXCLUDED
 
 SPECS = {
-    "cake-flour": ("薄力粉", ("薄力粉 1kg", "薄力小麦粉 500g"),
+    "cake-flour": ("薄力粉", ("薄力粉 1kg", "薄力小麦粉 500g", "薄力小麦粉 まとめ買い"),
                    r"薄力(?:小麦)?粉", r"強力粉|中力粉|全粒粉|米粉|ミックス|天ぷら粉|お好み焼き粉"),
-    "dry-somen": ("乾燥そうめん", ("そうめん 乾麺 500g", "手延べそうめん 1kg"),
+    "dry-somen": ("乾燥そうめん", ("そうめん 乾麺 500g", "手延べそうめん 1kg", "手延べ素麺 送料無料"),
                   r"(?=.*(?:そうめん|素麺))(?=.*(?:乾麺|乾燥|手延べ))",
                   r"生麺|半生|生そうめん|冷凍|つゆ付|つゆ付き|スープ付|にゅうめん|即席"),
-    "dry-udon": ("乾燥うどん", ("うどん 乾麺 500g", "乾燥うどん 1kg"),
+    "dry-udon": ("乾燥うどん", ("うどん 乾麺 500g", "乾燥うどん 1kg", "うどん 乾麺 送料無料"),
                  r"(?=.*うどん)(?=.*(?:乾麺|乾燥))",
                  r"生麺|半生|冷凍|ゆで|茹で|つゆ付|スープ付|即席|カップ|調理済"),
     "dried-wakame": ("乾燥わかめ", ("乾燥 カットわかめ 50g", "乾燥わかめ 100g"),
                      r"(?=.*(?:わかめ|ワカメ|若布))(?=.*乾燥)",
                      r"塩蔵|生わかめ|茎わかめ|めかぶ|ふりかけ|スープ|味付|混ぜご飯"),
 }
+# Exact listing reviewed on Rakuten 2026-12-04: the API title omits 18 packs.
+# Do not reconstruct a missing multiplier from a price, JAN or product name.
+REVIEWED_PACKS = {"beisia:10206317": ("cake-flour", 200, 18)}
 RESTRICTED = re.compile(
     r"選べ|選択|よりどり|詰め.?合|アソート|セット内容|福袋|ふるさと納税|返礼品|"
     r"定期|初回限定|会員限定|訳あり|賞味期限間近|サンプル|おまけ|増量|ギフト|"
@@ -78,8 +81,20 @@ def categories():
 def candidate_rules():
     # Reuse existing normalization, shipping checks, deduplication and price gates
     # within this process only. Restore every binding even on failure.
-    old_rules, old_reject, old_parse, old_prices = (
-        b.NEW_RULES, b.new_rejection, b.parse_new_quantity, b.unit_prices)
+    old_rules, old_reject, old_parse, old_prices, old_normalize = (
+        b.NEW_RULES, b.new_rejection, b.parse_new_quantity, b.unit_prices,
+        b.normalize_item_with_reason)
+
+    def reviewed_normalize(raw, category):
+        item, reason = old_normalize(raw, category)
+        if reason or not item:
+            return item, reason
+        expected = REVIEWED_PACKS.get(item["id"])
+        if expected and category["id"] == expected[0]:
+            q = item["quantity"]
+            if (q.get("unit_weight_g"), q.get("count")) != expected[1:]:
+                return None, "reviewed_pack_count_conflict"
+        return item, reason
     try:
         b.NEW_RULES = {**old_rules, **{cid: None for cid in SPECS}}
         b.new_rejection = lambda cid, title: reject(cid, title) if cid in SPECS else old_reject(cid, title)
@@ -87,10 +102,12 @@ def candidate_rules():
         b.unit_prices = lambda price, q, cid: (
             dict(per_100g=price * 100 / q["total_weight_g"], per_kg=price * 1000 / q["total_weight_g"])
             if cid in SPECS else old_prices(price, q, cid))
+        b.normalize_item_with_reason = reviewed_normalize
         yield
     finally:
         b.NEW_RULES, b.new_rejection, b.parse_new_quantity, b.unit_prices = (
             old_rules, old_reject, old_parse, old_prices)
+        b.normalize_item_with_reason = old_normalize
 
 
 def snapshot_counts(path):

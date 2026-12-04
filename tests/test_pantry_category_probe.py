@@ -53,12 +53,30 @@ class CandidateProbeTests(unittest.TestCase):
             self.assertIsNone(reason)
             self.assertFalse(item["postage_included"])
 
+    def test_reviewed_hidden_pack_count(self):
+        category = p.categories()[0]
+        row = dict(itemName="ニップン ハート 薄力小麦粉 200g", itemPrice=3402,
+                   itemCode="beisia:10206317", itemUrl="https://item.rakuten.co.jp/beisia/4902170046795-18/",
+                   shopName="ベイシア楽天市場店", postageFlag=0)
+        with p.candidate_rules():
+            item, reason = b.normalize_item_with_reason(row, category)
+            self.assertIsNone(item)
+            self.assertEqual(reason, "reviewed_pack_count_conflict")
+            item, reason = b.normalize_item_with_reason(
+                dict(row, itemName=row["itemName"] + "×18袋"), category)
+            self.assertIsNone(reason)
+            self.assertEqual(item["quantity"]["total_weight_g"], 3600)
+            item, reason = b.normalize_item_with_reason(
+                dict(row, itemCode="other:123"), category)
+            self.assertIsNone(reason)
+            self.assertEqual(item["quantity"]["count"], 1)
+
     def test_scope_restored_on_failure(self):
-        old = (b.NEW_RULES, b.new_rejection, b.parse_new_quantity, b.unit_prices)
+        old = (b.NEW_RULES, b.new_rejection, b.parse_new_quantity, b.unit_prices, b.normalize_item_with_reason)
         with self.assertRaises(RuntimeError):
             with p.candidate_rules():
                 raise RuntimeError("test")
-        self.assertEqual(old, (b.NEW_RULES, b.new_rejection, b.parse_new_quantity, b.unit_prices))
+        self.assertEqual(old, (b.NEW_RULES, b.new_rejection, b.parse_new_quantity, b.unit_prices, b.normalize_item_with_reason))
 
     def test_pacing_across_queries_and_categories(self):
         now = [0.0]
