@@ -14,6 +14,10 @@ def main():
     results, excluded, corrected = {}, [], []
     history = load_price_history(Path('data/price-history.json'))
     for c in build.CATEGORIES:
+        # New category has no historical data until the first successful live build.
+        # Only this explicit migration may be empty; missing existing categories fail.
+        if c['id'] == 'dried-wakame':
+            snapshot['categories'].setdefault(c['id'], {'included': [], 'shipping_unknown': []})
         payload = snapshot['categories'][c['id']]
         groups = {'included': [], 'shipping_unknown': []}
         for key in groups:

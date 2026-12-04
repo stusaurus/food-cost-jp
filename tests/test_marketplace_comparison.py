@@ -362,7 +362,16 @@ class MarketplaceComparisonTests(unittest.TestCase):
         self.assertEqual(calls,["918488-2"])
         self.assertEqual(source,"SKU_SEARCH")
         self.assertEqual([x["id"] for x in rows],[spec[1]])
-        self.assertEqual(set(build_site.REVIEWED_LOOKUPS),{c["id"] for c in CATEGORIES})
+        # New categories may begin with Rakuten-only comparisons. Never require
+        # a fabricated Yahoo match just to satisfy catalog coverage.
+        self.assertEqual(set(build_site.REVIEWED_LOOKUPS),
+                         {c["id"] for c in CATEGORIES} - {"dried-wakame"})
+        self.assertNotIn("dried-wakame", marketplace_comparison.PAIR_SPECS)
+        self.assertNotIn("dried-wakame", {spec[0] for spec in EXPANSION})
+        wakame = next(c for c in CATEGORIES if c["id"] == "dried-wakame")
+        rows, _ = reviewed_pair_candidates(
+            wakame, [], lambda q: self.fail("unreviewed category must not query a SKU"))
+        self.assertEqual(rows, [])
         self.assertEqual(build_site.REVIEWED_FALLBACK_LIMIT,3)
 
 
