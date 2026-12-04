@@ -234,9 +234,9 @@ def render_serving_calculator(plan):
             '手持ち在庫・追加食材の価格・配送先別送料は含みません。栄養合計は登録材料の参考値です。</p></details>')
 
 
-def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_items=3, defer_collection=False, open_collection=False):
+def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_items=3, defer_collection=False, open_collection=False, collection_output=None):
     plans = select_recipes(results, updated.date())
-    cards = []
+    cards, search_rows = [], []
     for index, p in enumerate(plans[:3] if defer_collection else plans):
         rows = []
         for spec, v in zip(p["ingredients"], p["chosen"]):
@@ -293,6 +293,10 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
             for key, value in totals.items()
             if key in {"energy", "protein", "fiber", "salt"} and value is not None
         )
+        if collection_output is not None and index >= 3:
+            search_rows.append([p["slug"], keywords, categories, int(minutes or 0), p["deals"],
+                                {key: format(totals[key], "f") for key in ("energy", "protein", "fiber", "salt")
+                                 if totals.get(key) is not None}])
         cards.append(f'<article class="recipe-card" id="recipe-{p["slug"]}" data-recipe="{p["slug"]}" data-recipe-deals="{p["deals"]}"'
                      f' data-recipe-categories="{escape(categories, quote=True)}" data-recipe-minutes="{minutes}" data-recipe-keywords="{escape(keywords, quote=True)}"{nutrient_attrs}>'
                      f'<div class="recipe-card-head" data-recipe-theme="{theme}">'
@@ -345,13 +349,25 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
     total = len(plans)
     revision = sha256(json.dumps([updated.isoformat(), plans], ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()[:20]
     collection_url = f"{prefix}recipes/"
+    search_folder = f"search-v1-{revision}"
+    if collection_output is not None:
+        target = collection_output / search_folder
+        target.mkdir(parents=True, exist_ok=True)
+        compact = lambda data: json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+        (target / "index.json").write_text(compact({"v": 1, "revision": revision, "rows": search_rows}), encoding="utf-8")
+        for row, card in zip(search_rows, cards[3:], strict=True):
+            slug = row[0]
+            if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", slug):
+                raise ValueError("invalid recipe fragment identity")
+            (target / f"{slug}.json").write_text(
+                compact({"v": 1, "revision": revision, "id": slug, "card": card}), encoding="utf-8")
     collection_note = (
         f'<p class="recipe-collection-note"><a href="{collection_url}">レシピ一覧を別ページで見る →</a></p>'
         f'<p role="status" data-recipe-load-status></p>'
         if defer_collection else ""
     )
     library_open = " open" if open_collection else ""
-    collection_attrs = f' data-recipe-collection="{collection_url}"' if defer_collection else ""
+    collection_attrs = f' data-recipe-collection="{collection_url}" data-recipe-search="{collection_url}{search_folder}/"' if defer_collection else ""
     return (f'<section class="section recipe-shelf" id="pantry-recipes" data-recipe-total="{total}" data-recipe-revision="{revision}"{collection_attrs}><div class="section-kicker">FROM THE PANTRY</div>'
             f'<h2>お得な食材から、食卓を考える。</h2><p class="sub">通販で備えて、届いたら楽しむ一品。{message}</p>'
             f'<div class="recipe-save-tools"><a href="{prefix}saved/#saved-recipes">届いたら作るリストを見る →</a><p role="status" data-recipe-status></p></div>'

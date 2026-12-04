@@ -523,138 +523,209 @@ const collectionSource=shelf?.dataset.recipeCollection;
 const collectionGrid=library?.querySelector('[data-collection-grid]');
 const collectionStatus=shelf?.querySelector('[data-recipe-load-status]');
 const totalCards=Number(shelf?.dataset.recipeTotal)||cards.length;
-let collectionReady=!collectionSource,collectionPromise=null;
-let pendingCards=[],collectionBase=null;
+const searchSource=shelf?.dataset.recipeSearch;
+const revision=shelf?.dataset.recipeRevision;
+const normalize=value=>String(value||'').normalize('NFKC').toLowerCase().trim();
+const nutrientKeys=['energy','protein','fiber','salt'];
+const decimal=/^\d+(?:\.\d+)?$/;
+const nutrientValue=(value)=>typeof value==='string'&&decimal.test(value)&&Number.isFinite(Number(value))?Number(value):null;
+const readCard=card=>({
+  id:card.dataset.recipe,keywords:normalize(card.dataset.recipeKeywords),
+  categories:(card.dataset.recipeCategories||'').split(' '),minutes:Number(card.dataset.recipeMinutes)||0,
+  deals:Number(card.dataset.recipeDeals)||0,
+  nutrients:Object.fromEntries(nutrientKeys.map(key=>[key,nutrientValue(card.getAttribute('data-recipe-nutrient-'+key))]))
+});
+const featured=cards.map(node=>({node,get meta(){return readCard(node);}}));
+const featuredIds=new Set(featured.map(entry=>entry.meta.id));
+let fullEntries=null,indexFetch=null,fullFetch=null,sequence=0;
+const stored=new Map(),loading=new Map();
+let filtering=false,previousLibraryOpen=false;
 const announceCollection=message=>{if(collectionStatus)collectionStatus.textContent=message;};
 function collectionFailed(){
   announceCollection('料理一覧を読み込めませんでした。「レシピ一覧を別ページで見る」からご覧ください。');
   if(count)count.textContent='検索結果を表示できませんでした';
   if(noResults)noResults.hidden=true;
 }
-function requestCollection(){
-  if(collectionReady||collectionPromise||!collectionGrid)return collectionPromise;
-  announceCollection('料理一覧を読み込んでいます。');
-  library.setAttribute('aria-busy','true');
-  collectionPromise=Promise.resolve().then(async()=>{
-    const source=new URL(collectionSource,document.baseURI);
-    if(source.origin!==location.origin)throw new Error('unexpected collection origin');
-    const response=await fetch(source.href,{credentials:'same-origin',redirect:'error'});
-    if(!response.ok)throw new Error('collection unavailable');
-    const doc=new DOMParser().parseFromString(await response.text(),'text/html');
-    const sourceShelf=doc.querySelector('#pantry-recipes');
-    if(sourceShelf?.dataset.recipeRevision!==shelf.dataset.recipeRevision||
-      Number(sourceShelf?.dataset.recipeTotal)!==totalCards)throw new Error('stale collection');
-    const extra=[...sourceShelf.querySelectorAll('details.recipe-library [data-collection-grid] > article[data-recipe]')];
-    const ids=new Set(cards.map(card=>card.dataset.recipe));
-    if(extra.length!==totalCards-cards.length)throw new Error('incomplete collection');
-    pendingCards=extra.map(card=>{
-      const id=card.dataset.recipe;
-      if(!valid(id)||card.id!=='recipe-'+id||ids.has(id))throw new Error('invalid recipe identity');
-      ids.add(id);
-      return {source:card,node:null};
-    });
-    collectionBase=source;
-    collectionReady=true;announceCollection('');filterRecipes();reveal();
-  }).catch(collectionFailed).finally(()=>{collectionPromise=null;library.removeAttribute('aria-busy');});
-  return collectionPromise;
+function sameOrigin(path,base=document.baseURI){
+  const url=new URL(path,base);
+  if(url.origin!==location.origin)throw Error('unexpected collection origin');
+  return url;
 }
-// Keep the validated snapshot inert; only attach matching recipes until the
-// visitor explicitly opens the full shelf. Attached cards keep form/disclosure state.
-function attachRecipes(matches){
+async function receive(path){
+  const response=await fetch(path,{credentials:'same-origin',redirect:'error'});
+  if(!response.ok)throw Error('collection unavailable');
+  return response;
+}
+function usableId(id){return valid(id)&&!featuredIds.has(id);}
+function requestIndex(){
+  if(!indexFetch)indexFetch=(async()=>{
+    if(!searchSource)throw Error('no compact index');
+    const base=sameOrigin(searchSource);
+    const o=await (await receive(sameOrigin('index.json',base))).json();
+    if(o?.v!==1||o.revision!==revision||!Array.isArray(o.rows)||o.rows.length!==totalCards-cards.length)throw Error('stale recipe index');
+    const ids=new Set();
+    return o.rows.map(row=>{
+      if(!Array.isArray(row)||row.length!==6)throw Error('invalid recipe index row');
+      const [id,keywords,categories,minutes,deals,nutrients]=row;
+      if(!usableId(id)||ids.has(id)||typeof keywords!=='string'||typeof categories!=='string'||
+         !Number.isSafeInteger(minutes)||minutes<0||!Number.isSafeInteger(deals)||deals<0||
+         !nutrients||typeof nutrients!=='object'||Array.isArray(nutrients)||
+         Object.entries(nutrients).some(([k,v])=>!nutrientKeys.includes(k)||nutrientValue(v)===null))throw Error('invalid recipe index values');
+      ids.add(id);
+      return {id,keywords:normalize(keywords),categories:categories.split(' '),minutes,deals,
+        nutrients:Object.fromEntries(nutrientKeys.map(key=>[key,nutrientValue(nutrients[key])]))};
+    });
+  })().catch(error=>{indexFetch=null;throw error;});
+  return indexFetch;
+}
+function requestCollection(){
+  if(fullEntries)return Promise.resolve(fullEntries);
+  if(!fullFetch)fullFetch=(async()=>{
+    const source=sameOrigin(collectionSource);
+    const doc=new DOMParser().parseFromString(await (await receive(source)).text(),'text/html');
+    const sourceShelf=doc.querySelector('#pantry-recipes');
+    if(sourceShelf?.dataset.recipeRevision!==revision||Number(sourceShelf?.dataset.recipeTotal)!==totalCards)
+      throw Error('stale collection');
+    const extra=[...sourceShelf.querySelectorAll('details.recipe-library [data-collection-grid] > article[data-recipe]')];
+    if(extra.length!==totalCards-cards.length)throw Error('incomplete collection');
+    const ids=new Set();
+    const entries=extra.map(card=>{
+      const meta=readCard(card);
+      if(!usableId(meta.id)||card.id!=='recipe-'+meta.id||ids.has(meta.id))throw Error('invalid recipe identity');
+      ids.add(meta.id);return {meta,source:card};
+    });
+    fullEntries=entries;return entries;
+  })().finally(()=>{fullFetch=null;});
+  return fullFetch;
+}
+function requestCard(meta){
+  if(stored.has(meta.id))return Promise.resolve(null);
+  if(!loading.has(meta.id)){
+    const job=(async()=>{
+      const path=sameOrigin(meta.id+'.json',sameOrigin(searchSource));
+      const data=await (await receive(path)).json();
+      if(data?.v!==1||data.revision!==revision||data.id!==meta.id||typeof data.card!=='string')
+        throw Error('stale recipe card');
+      // Parse inside an inert template. Only the current request can attach to the page.
+      const tpl=document.createElement('template');tpl.innerHTML=data.card;
+      const source=tpl.content.firstElementChild;
+      if(tpl.content.children.length!==1||!source.matches('article.recipe-card')||source.id!=='recipe-'+meta.id||
+         JSON.stringify(readCard(source))!==JSON.stringify(meta))throw Error('recipe metadata differs');
+      return source;
+    })().finally(()=>loading.delete(meta.id));
+    loading.set(meta.id,job);
+  }
+  return loading.get(meta.id);
+}
+// Preserve previously attached servings/disclosure state and reconcile in canonical order.
+function attachRecipes(entries,ordered){
   const staged=[];
-  for(const entry of pendingCards){
-    if(entry.node||!matches(entry.source))continue;
-    const source=entry.source;
-    if(source.querySelector('script,iframe,object,embed,link,style,form'))
-      throw new Error('invalid recipe details');
+  for(const {meta,source} of entries){
+    if(stored.has(meta.id))continue;
+    if(!source||source.querySelector('script,iframe,object,embed,link,style,form'))throw Error('invalid recipe details');
     const node=document.importNode(source,true);
-    for(const el of node.querySelectorAll('[href],[src]')){
+    const base=sameOrigin(collectionSource);
+    for(const el of [node,...node.querySelectorAll('*')]){
+      for(const {name} of el.attributes)if(name.startsWith('on')||name==='srcset')throw Error('unexpected card attribute');
       for(const attr of ['href','src']){
         const raw=el.getAttribute(attr);if(raw===null)continue;
-        const url=new URL(raw,collectionBase);
-        if(!['https:','http:'].includes(url.protocol))throw new Error('invalid recipe link');
+        const url=new URL(raw,base);
+        if(!['https:','http:'].includes(url.protocol))throw Error('invalid recipe link');
         el.setAttribute(attr,url.href);
       }
     }
-    staged.push([entry,node]);
+    staged.push([meta.id,{meta,node}]);
   }
-  for(const [entry,node] of staged){
-    entry.node=node;entry.source=null;
-    for(const b of node.querySelectorAll('[data-recipe-save]')){
+  for(const [id,entry] of staged){
+    stored.set(id,entry);
+    for(const b of entry.node.querySelectorAll('[data-recipe-save]')){
       buttons.push(b);bindRecipeSave(b);renderSaveButton(b);
     }
-    node.querySelectorAll('[data-recipe-servings]').forEach(bindServingPanel);
+    entry.node.querySelectorAll('[data-recipe-servings]').forEach(bindServingPanel);
   }
   let next=null;
-  for(let i=pendingCards.length-1;i>=0;i--){
-    const node=pendingCards[i].node;
+  for(let i=ordered.length-1;i>=0;i--){
+    const node=stored.get(ordered[i].id)?.node;
     if(!node)continue;
     if(!node.isConnected)collectionGrid.insertBefore(node,next);
     next=node;
   }
 }
-library?.addEventListener('toggle',()=>{
-  if(!library.open)return;
-  if(!collectionReady)requestCollection();
-  else if(!filtering)filterRecipes();
-});
-let filtering=false,previousLibraryOpen=false;
-const normalize=value=>String(value||'').normalize('NFKC').toLowerCase().trim();
-const nutrientValue=(card,key)=>{
-  const raw=card.getAttribute('data-recipe-nutrient-'+key);
-  if(raw===null||!/^\d+(?:\.\d+)?$/.test(raw))return null;
-  const value=Number(raw);
-  return Number.isFinite(value)&&value>=0?value:null;
-};
 function matchesNutrition(card,condition){
   if(!condition)return true;
-  if(condition==='known')return ['energy','protein','fiber','salt'].some(key=>nutrientValue(card,key)!==null);
+  if(condition==='known')return nutrientKeys.some(key=>card.nutrients[key]!==null);
   const rules={'energy-500':['energy',500,'max'],'protein-20':['protein',20,'min'],'fiber-5':['fiber',5,'min'],'salt-2':['salt',2,'max']};
   if(!Object.prototype.hasOwnProperty.call(rules,condition))return false;
-  const [key,limit,direction]=rules[condition],value=nutrientValue(card,key);
+  const [key,limit,direction]=rules[condition],value=card.nutrients[key];
   return value!==null&&(direction==='max'?value<=limit:value>=limit);
 }
-function filterRecipes(){
-  if(!filters)return;
-  const terms=normalize(query.value).split(/[\s、,]+/).filter(Boolean);
-  const active=!!(terms.length||category.value||time.value||discount.checked||nutrition?.value);
-  if(active&&!collectionReady){
-    if(count)count.textContent=`全${totalCards}種類から探しています…`;
-    if(noResults)noResults.hidden=true;
-    requestCollection();return;
-  }
-  if(active&&!filtering)previousLibraryOpen=!!library?.open;
-  const matchesFilter=card=>{
-    const haystack=terms.length?normalize(card.dataset.recipeKeywords):'';
-    return terms.every(term=>haystack.includes(term))
-      &&(!category.value||(card.dataset.recipeCategories||'').split(' ').includes(category.value))
-      &&(!time.value||(Number(card.dataset.recipeMinutes)>0&&Number(card.dataset.recipeMinutes)<=Number(time.value)))
-      &&(!discount.checked||Number(card.dataset.recipeDeals)>0)
-      &&matchesNutrition(card,nutrition?.value);
-  };
+function showRecipes(match,active){
   let matches=0,libraryMatches=0;
-  try{
-    if(pendingCards.length&&(active||(filtering?previousLibraryOpen:library?.open))){
-      attachRecipes(active?matchesFilter:()=>true);
-      announceCollection('');
-    }
-  }catch(_){collectionFailed();return;}
-  const update=(card,inLibrary)=>{
-    const visible=matchesFilter(card);
-    card.hidden=!visible;
-    if(visible){matches++;if(inLibrary)libraryMatches++;}
-  };
-  for(const card of cards)update(card,library?.contains(card));
-  for(const entry of pendingCards)if(entry.node)update(entry.node,true);
-  if(library){
-    library.hidden=active&&libraryMatches===0;
-    if(active)library.open=libraryMatches>0;
-    else if(filtering)library.open=previousLibraryOpen;
+  for(const entry of [...featured,...stored.values()]){
+    const visible=match(entry.meta);
+    entry.node.hidden=!visible;
+    if(visible){matches++;if(library?.contains(entry.node))libraryMatches++;}
   }
-  filtering=active;
+  if(library&&active){
+    library.hidden=libraryMatches===0;
+    library.open=libraryMatches>0;
+  }
   if(count)count.textContent=active?`${matches} / ${totalCards}種類`:`全${totalCards}種類`;
   if(noResults)noResults.hidden=!active||matches!==0;
 }
+async function filterRecipes(){
+  if(!filters)return;
+  const operation=++sequence;
+  const terms=normalize(query.value).split(/[\s、,]+/).filter(Boolean);
+  const categoryValue=category.value,timeValue=time.value,hasDiscount=discount.checked,nutritionValue=nutrition?.value;
+  const active=!!(terms.length||categoryValue||timeValue||hasDiscount||nutritionValue);
+  if(active&&!filtering)previousLibraryOpen=!!library?.open;
+  if(!active&&library){
+    library.hidden=false;
+    if(filtering)library.open=previousLibraryOpen;
+  }
+  filtering=active;
+  const match=card=>terms.every(term=>card.keywords.includes(term))
+    &&(!categoryValue||card.categories.includes(categoryValue))
+    &&(!timeValue||card.minutes>0&&card.minutes<=Number(timeValue))
+    &&(!hasDiscount||card.deals>0)&&matchesNutrition(card,nutritionValue);
+  const current=()=>operation===sequence;
+  if(!collectionSource||(!active&&!library?.open)){
+    library?.removeAttribute('aria-busy');announceCollection('');showRecipes(match,active);return;
+  }
+  // Hide mismatched previous results immediately, but don't announce a
+  // definitive count before the current result cards are ready.
+  for(const entry of [...featured,...stored.values()])entry.node.hidden=!match(entry.meta);
+  if(noResults)noResults.hidden=true;
+  if(active&&count)count.textContent=`全${totalCards}種類から探しています…`;
+  announceCollection('料理一覧を読み込んでいます。');
+  library.setAttribute('aria-busy','true');
+  const all=async()=>{
+    const entries=await requestCollection();
+    if(current())attachRecipes(entries.filter(entry=>match(entry.meta)),entries.map(entry=>entry.meta));
+  };
+  try{
+    if(active&&!fullEntries){
+      try{
+        const ordered=await requestIndex();
+        if(!current())return;
+        const selected=ordered.filter(match);
+        const missing=selected.filter(meta=>!stored.has(meta.id));
+        // Broad queries and explicit full shelves avoid many individual requests.
+        if(missing.length>8)await all();
+        else{
+          const entries=await Promise.all(missing.map(async meta=>({meta,source:await requestCard(meta)})));
+          if(current())attachRecipes(entries,ordered);
+        }
+      }catch(error){if(!current())return;await all();}
+    }else await all();
+    if(current()){announceCollection('');showRecipes(match,active);}
+  }catch(error){if(current())collectionFailed();}
+  finally{if(current())library.removeAttribute('aria-busy');}
+}
+library?.addEventListener('toggle',()=>{
+  if(!filtering&&collectionSource&&library.open&&!library.hasAttribute('aria-busy'))filterRecipes();
+});
 function clearFilters(){
   if(!filters)return;
   query.value='';category.value='';time.value='';discount.checked=false;if(nutrition)nutrition.value='';
@@ -733,21 +804,23 @@ function bindServingPanel(panel){
   if(panel.open)update();
 }
 document.querySelectorAll('[data-recipe-servings]').forEach(bindServingPanel);
-function reveal(){
+async function reveal(){
   const hash=location.hash.slice(1);
   if(!hash.startsWith('recipe-')||!valid(hash.slice(7)))return;
   let card=document.getElementById(hash);
-  if(!card){
-    if(!collectionReady){requestCollection();return;}
-    if(!pendingCards.some(({source})=>source?.id===hash))return;
-    // A deep link enters the full list, not whatever filter happened to be typed.
-    if(filtering)clearFilters();
-    library.hidden=false;library.open=true;
-    filterRecipes();
-    card=document.getElementById(hash);
-    if(!card)return;
+  if(!card&&collectionSource){
+    // Existing deep links enter the full shelf, independent of text filters.
+    try{
+      const entries=await requestCollection();
+      if(location.hash!=='#'+hash||!entries.some(entry=>entry.meta.id===hash.slice(7)))return;
+      if(filtering)clearFilters();
+      library.hidden=false;library.open=true;
+      await filterRecipes();
+      if(location.hash!=='#'+hash)return;
+      card=document.getElementById(hash);
+    }catch(error){if(location.hash==='#'+hash)collectionFailed();return;}
   }
-  if(!card.matches('[data-recipe]'))return;
+  if(!card?.matches('[data-recipe]'))return;
   if(card.hidden&&filtering)clearFilters();
   const containingLibrary=card.closest('details.recipe-library');
   if(containingLibrary)containingLibrary.open=true;

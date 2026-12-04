@@ -19,7 +19,7 @@ const server=createServer((req,res)=>{
  try{for(const width of (process.env.OFFLINE_ONLY?[]:process.env.ONLY_WIDTH?[Number(process.env.ONLY_WIDTH)]:[320,390,1440])){
   const page=await browser.newPage({viewport:{width,height:900},hasTouch:width<500});
   const requests=[],errors=[];page.on('pageerror',e=>errors.push(e.message));
-  page.on('request',e=>{if(e.url()===base+'recipes/')requests.push(e.resourceType());});
+  page.on('request',e=>{if(e.url()===base+'recipes/'||e.url().includes('/recipes/search-v1-'))requests.push(new URL(e.url()).pathname.split('/').at(-1)||'full');});
   await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await page.goto(base+'#pantry-recipes');
   const count=page.locator('[data-recipe-count]');
@@ -31,7 +31,7 @@ const server=createServer((req,res)=>{
   const card=page.locator('#recipe-rice-koshari-pantry');
   await card.waitFor();
   A.equal((await count.textContent()).trim(),`1 / ${expectedRecipeCount}種類`);
-  A.deepEqual(requests,['fetch']);
+  A.deepEqual(requests,['index.json','rice-koshari-pantry.json']);
   const link=card.getByRole('link',{name:'売り場で比較',exact:false}).first();
   await card.locator('.recipe-ingredients-panel summary').click();
   A.equal(await link.getAttribute('href'),base+'categories/rice/');

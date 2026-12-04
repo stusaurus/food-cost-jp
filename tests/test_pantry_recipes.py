@@ -147,6 +147,34 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertNotIn('data-recipe-collection=', catalog_page)
         self.assertIn('href="../recipes/#recipe-rice-koshari-pantry"',render_saved_recipes(collection_route=True))
 
+    def test_index_and_fragment_assets_are_versioned_full_catalogue_subsets(self):
+        import gzip
+        import json
+        import re
+        import tempfile
+        from pathlib import Path
+        from build_site import recipe_collection_page
+
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            full = recipe_collection_page(self.catalog(), self.now, collection_output=path)
+            source = next(path.glob("search-v1-*"))
+            index_bytes = (source / "index.json").read_bytes()
+            index = json.loads(index_bytes)
+            revision = re.search(r'data-recipe-revision="([a-f0-9]+)"', full)[1]
+            self.assertEqual((source.name, index["v"], index["revision"]), (f"search-v1-{revision}", 1, revision))
+            full_cards = re.findall(r'<article class="recipe-card".*?</article>', full, re.DOTALL)
+            self.assertEqual(len(index["rows"]), len(full_cards) - 3)
+            self.assertEqual(len(set(row[0] for row in index["rows"])), len(index["rows"]))
+            self.assertEqual(len(list(source.glob("*.json"))), len(full_cards) - 2)
+            self.assertLess(len(gzip.compress(index_bytes)), len(gzip.compress(full.encode())) // 8)
+            for row, markup in zip(index["rows"], full_cards[3:], strict=True):
+                identity, _, _, _, _, nutrients = row
+                detail = json.loads((source / f"{identity}.json").read_bytes())
+                self.assertEqual(detail, {"v": 1, "revision": revision, "id": identity, "card": markup})
+                self.assertIn(f'id="recipe-{identity}"', markup)
+                self.assertEqual(nutrients, dict(re.findall(r'data-recipe-nutrient-([a-z]+)="([^"]+)"', markup)))
+
     def test_expanded_library_integrity(self):
         from pantry_recipe_library import LIBRARY, ANCHORS
         from pantry_recipes import RECIPES

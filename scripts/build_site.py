@@ -2530,7 +2530,7 @@ def render_sitemap(urls: list[str]) -> str:
         + "</urlset>"
     )
 
-def recipe_collection_page(results, updated):
+def recipe_collection_page(results, updated, *, collection_output=None):
     title = "ストック食材のレシピ一覧｜食品コスパ比較"
     summary = "米・乾麺・缶詰など、お得な食品が届いたら作りたい料理。材料と作り方を一覧で確認できます。"
     page = page_head(title, summary, f"{SITE_URL}recipes/", breadcrumb_json_ld([
@@ -2538,7 +2538,7 @@ def recipe_collection_page(results, updated):
     ]))
     return page + f"""<header><div class="wrap"><a class="brand" href="../">食品コスパ比較</a>
 <h1>ストック食材のレシピ一覧</h1><p class="lead">{summary}</p></div></header>
-<main class="wrap">{render_recipe_shelf(results, updated, prefix="../", image_html=product_image_html, open_collection=True)}</main>
+<main class="wrap">{render_recipe_shelf(results, updated, prefix="../", image_html=product_image_html, open_collection=True, collection_output=collection_output)}</main>
 <script defer src="../assets/pantry-recipes.js"></script><script>{JS}</script>
 <footer><div class="wrap">当サイトは楽天アフィリエイトを利用しています。価格は取得時点の参考情報です。</div></footer>
 </body></html>"""
@@ -2585,7 +2585,12 @@ def render_pages(results: dict, updated: datetime, marketplace_pair=None) -> lis
 
     recipes_target = OUT / "recipes"
     recipes_target.mkdir(parents=True, exist_ok=True)
-    (recipes_target / "index.html").write_text(recipe_collection_page(results, updated), encoding="utf-8")
+    for entry in recipes_target.glob("search-v1-*"):
+        if entry.is_dir():
+            shutil.rmtree(entry)
+    (recipes_target / "index.html").write_text(
+        recipe_collection_page(results, updated, collection_output=recipes_target), encoding="utf-8",
+    )
     (OUT / "index.html").write_text(home_page(results, updated, all_guides, defer_recipes=True), encoding="utf-8")
     (OUT / '404.html').write_text(not_found_page(), encoding='utf-8')
     (OUT / "robots.txt").write_text(
