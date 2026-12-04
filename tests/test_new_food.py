@@ -61,6 +61,21 @@ class NewCategoryIntegrationTests(unittest.TestCase):
                 self.assertTrue(item['postage_included'])
                 raw['postageFlag']=1;item=b.normalize_item(raw,c);self.assertFalse(item['postage_included'])
                 raw['itemName']='【1000円OFFクーポン】'+title;item=b.normalize_item(raw,c);self.assertEqual(item['price'],2400)
+    def test_dry_udon_live_category_units_and_scope(self):
+        import build_site as b
+        from test_presentation import NOW
+        c=next(c for c in b.CATEGORIES if c['id']=='dry-udon')
+        raw=dict(itemName='北海道 うどん 乾麺 200g×5束',itemPrice=800,
+                 itemCode='shop:udon',itemUrl='https://example.com/udon',postageFlag=0)
+        item=b.normalize_item(raw,c)
+        self.assertIsNotNone(item)
+        self.assertEqual(item['quantity']['total_weight_g'],1000)
+        self.assertEqual(item['unit_prices']['per_100g'],80)
+        self.assertEqual(b.bucket(item,c['id']),'small')
+        self.assertIn('noindex,follow',b.category_page(c,[item],[],NOW))
+        for title in ['うどん 500g','うどん 乾麺 半生 500g','うどん 乾麺 500g つゆ付き','うどん 乾麺 500g×2','うどん 乾麺 500g 冷凍']:
+            self.assertIsNone(b.normalize_item(dict(raw,itemName=title),c))
+
     def test_wakame_live_category_uses_same_conservative_rules(self):
         import build_site as b
         from test_presentation import NOW

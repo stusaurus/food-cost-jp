@@ -71,6 +71,11 @@ class CandidateProbeTests(unittest.TestCase):
             self.assertIsNone(reason)
             self.assertEqual(item["quantity"]["count"], 1)
 
+    def test_dry_udon_explicit_dry_evidence(self):
+        self.assertEqual(p.parse("干しうどん 200g×5束 ゆで時間8分", "dry-udon")["total_weight_g"], 1000)
+        for title in ("干しうどん 200g 半生", "うどん 乾麺 500g ゆで麺", "乾燥うどん 500g つゆ セット", "うどん 乾麺 200g×2", "うどん 乾麺 200g 300g"):
+            self.assertIsNone(p.parse(title, "dry-udon"))
+
     def test_scope_restored_on_failure(self):
         old = (b.NEW_RULES, b.new_rejection, b.parse_new_quantity, b.unit_prices, b.normalize_item_with_reason)
         with self.assertRaises(RuntimeError):
