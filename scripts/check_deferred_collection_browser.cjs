@@ -1,6 +1,6 @@
 const A=require('node:assert/strict'),{join}=require('node:path'),{readFileSync}=require('node:fs'),{createServer}=require('node:http');
 const pw=require(process.env.PLAYWRIGHT_PACKAGE||'playwright');
-const expectedRecipeCount=252;
+const expectedRecipeCount=260;
 const root=join(__dirname,'..','site');
 const server=createServer((req,res)=>{
  const q=new URL(req.url,'http://localhost').pathname;
@@ -142,6 +142,22 @@ const server=createServer((req,res)=>{
   await chilled.getByText(/冷凍品の表示どおり十分に加熱/).waitFor();
   A.equal(await chilled.getAttribute('data-recipe-nutrient-energy'),null);
   if(process.env.PROOF_DIR&&width===390)await chilled.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-chilled.png')});
+  await search.fill('ごはんライスペーパー');
+  const parcels=page.locator('#recipe-pack-rice-crisp-rice-paper-chicken-parcels');
+  await parcels.waitFor(); A.equal((await count.textContent()).trim(),`1 / ${expectedRecipeCount}種類`);
+  await parcels.locator('.recipe-method summary').click();
+  await parcels.getByText(/中心75℃で1分以上/).waitFor();
+  const parcelServings=parcels.locator('details.recipe-servings');
+  await parcelServings.locator('summary').click();await parcelServings.locator('select').selectOption('3');
+  A.match(await parcelServings.textContent(),/鶏ひき肉 216g/);
+  A.equal(await parcels.getAttribute('data-recipe-nutrient-energy'),null);
+  if(process.env.PROOF_DIR&&width===390)await parcels.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-rice-paper.png')});
+  await search.fill('オーツグラタン');
+  const oats=page.locator('#recipe-oat-turnip-stuffed-gratin-with-stems');
+  await oats.waitFor();
+  await oats.locator('.recipe-method summary').click();
+  A.equal(await oats.locator('ol.recipe-steps > li').count(),3);
+  if(process.env.PROOF_DIR&&width===390)await oats.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-turnip-gratin.png')});
   await search.fill('オーツワッフル');
   const waffle=page.locator('#recipe-oat-savory-tomato-carrot-waffle');
   await waffle.waitFor(); A.equal((await count.textContent()).trim(),`1 / ${expectedRecipeCount}種類`);
