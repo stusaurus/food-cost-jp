@@ -7790,8 +7790,8 @@
         },
         {
           "date": "2026-12-04",
-          "price": 1420,
-          "unit": 118.33333333333333
+          "price": 1280,
+          "unit": 106.66666666666667
         }
       ],
       "product_id": "irisplaza-r:10158174",
@@ -9634,36 +9634,6 @@
       "name": "サンガリア 伊賀の天然水 強炭酸水 ライム 1L 1000ml×12本×2ケース (24本) 飲料【送料無料※一部地域は除く】",
       "points": [
         {
-          "date": "2026-10-14",
-          "price": 2780,
-          "unit": 115.83333333333333
-        },
-        {
-          "date": "2026-10-15",
-          "price": 2780,
-          "unit": 115.83333333333333
-        },
-        {
-          "date": "2026-10-16",
-          "price": 2780,
-          "unit": 115.83333333333333
-        },
-        {
-          "date": "2026-10-17",
-          "price": 2780,
-          "unit": 115.83333333333333
-        },
-        {
-          "date": "2026-10-18",
-          "price": 2780,
-          "unit": 115.83333333333333
-        },
-        {
-          "date": "2026-10-19",
-          "price": 2780,
-          "unit": 115.83333333333333
-        },
-        {
           "date": "2026-10-20",
           "price": 2780,
           "unit": 115.83333333333333
@@ -9740,6 +9710,11 @@
         },
         {
           "date": "2026-11-28",
+          "price": 2780,
+          "unit": 115.83333333333333
+        },
+        {
+          "date": "2026-12-04",
           "price": 2780,
           "unit": 115.83333333333333
         }
@@ -13944,11 +13919,6 @@
       "name": "ウィルキンソン タンサン ラベルレスボトル(500ml×48本セット)【ウィルキンソン】[炭酸水 炭酸]",
       "points": [
         {
-          "date": "2026-10-19",
-          "price": 4499,
-          "unit": 187.45833333333334
-        },
-        {
           "date": "2026-10-20",
           "price": 4499,
           "unit": 187.45833333333334
@@ -14125,6 +14095,11 @@
         },
         {
           "date": "2026-12-03",
+          "price": 4499,
+          "unit": 187.45833333333334
+        },
+        {
+          "date": "2026-12-04",
           "price": 4499,
           "unit": 187.45833333333334
         }
@@ -21513,11 +21488,6 @@
       "name": "[エントリーポイント10倍]農心 キムチ カップラーメン 86g【12個】 キムチサバル麺 韓国ラーメン",
       "points": [
         {
-          "date": "2026-10-19",
-          "price": 2280,
-          "unit": 190.0
-        },
-        {
           "date": "2026-10-20",
           "price": 2280,
           "unit": 190.0
@@ -21739,6 +21709,11 @@
         },
         {
           "date": "2026-12-03",
+          "price": 2280,
+          "unit": 190.0
+        },
+        {
+          "date": "2026-12-04",
           "price": 2280,
           "unit": 190.0
         }
@@ -22461,6 +22436,279 @@
       ],
       "product_id": "your-sales-shop:10407283",
       "quantity_key": "{\"count\":1,\"total_weight_g\":100.0,\"unit_weight_g\":100.0}"
+    },
+    "dry-udon|akitaya:10000022": {
+      "category_id": "dry-udon",
+      "name": "稲庭うどん 佐藤養助 稲庭うどん 切り落とし550g×6個 秋田 乾麺 つるつる食感 コシ 香り高い 手延べうどん ご家庭用 長期保存",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 8800,
+          "unit": 266.6666666666667
+        }
+      ],
+      "product_id": "akitaya:10000022",
+      "quantity_key": "{\"count\":6,\"total_weight_g\":3300.0,\"unit_weight_g\":550.0}"
+    },
+    "dry-udon|akitaya:10000023": {
+      "category_id": "dry-udon",
+      "name": "稲庭うどん 八代 佐藤養助 切り落とし550g×10個 秋田 乾麺 つるつる食感 コシ 香り高い 手延べうどん ご家庭用 長期保存",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 14000,
+          "unit": 254.54545454545453
+        }
+      ],
+      "product_id": "akitaya:10000023",
+      "quantity_key": "{\"count\":10,\"total_weight_g\":5500.0,\"unit_weight_g\":550.0}"
+    },
+    "dry-udon|akitaya:10000083": {
+      "category_id": "dry-udon",
+      "name": "稲庭うどん 八代 佐藤養助 切り落とし270g×6個(約18人前）秋田 乾麺 つるつる食感 コシ 香り高い 手延べうどん ご家庭用 長期保存",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 5300,
+          "unit": 327.1604938271605
+        }
+      ],
+      "product_id": "akitaya:10000083",
+      "quantity_key": "{\"count\":6,\"total_weight_g\":1620.0,\"unit_weight_g\":270.0}"
+    },
+    "dry-udon|jetprice:10328648": {
+      "category_id": "dry-udon",
+      "name": "日清製粉ウェルナ 川田製麺 讃岐うどん 400g うどん 乾麺 食材 食品",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 272,
+          "unit": 68.0
+        }
+      ],
+      "product_id": "jetprice:10328648",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":400.0,\"unit_weight_g\":400.0}"
+    },
+    "dry-udon|jyuumonjiya:10000525": {
+      "category_id": "dry-udon",
+      "name": "のりうどん 海苔うどん 東松島市 名産 200g×3袋セット 乾麺 メール便送料無料 満天☆青空レストラン 10万円でできるかな サンドウィッチマン hsk 宮城県WEB物産展",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 2180,
+          "unit": 363.3333333333333
+        }
+      ],
+      "product_id": "jyuumonjiya:10000525",
+      "quantity_key": "{\"count\":3,\"total_weight_g\":600.0,\"unit_weight_g\":200.0}"
+    },
+    "dry-udon|jyuumonjiya:10000565": {
+      "category_id": "dry-udon",
+      "name": "のりうどん 海苔うどん 東松島市 名産 200g×2袋セット 乾麺 メール便送料無料 満天☆青空レストラン 10万円でできるかな サンドウィッチマン hsk",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 1580,
+          "unit": 395.0
+        }
+      ],
+      "product_id": "jyuumonjiya:10000565",
+      "quantity_key": "{\"count\":2,\"total_weight_g\":400.0,\"unit_weight_g\":200.0}"
+    },
+    "dry-udon|kitakuranohatake:10000984": {
+      "category_id": "dry-udon",
+      "name": "うどん メール便 北海道 乾麺 干しうどん 200 g×2束 ポイント消化 メール便対応 ポスト 投函 麺類 うどん",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 458,
+          "unit": 114.5
+        }
+      ],
+      "product_id": "kitakuranohatake:10000984",
+      "quantity_key": "{\"count\":2,\"total_weight_g\":400.0,\"unit_weight_g\":200.0}"
+    },
+    "dry-udon|kitakuranohatake:10000985": {
+      "category_id": "dry-udon",
+      "name": "乾麺 うどん うどん 北海道 干しうどん 200 g×3束 饂飩 ポイント消化 メール便対応 ポスト 投函 麺類 うどん",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 550,
+          "unit": 91.66666666666667
+        }
+      ],
+      "product_id": "kitakuranohatake:10000985",
+      "quantity_key": "{\"count\":3,\"total_weight_g\":600.0,\"unit_weight_g\":200.0}"
+    },
+    "dry-udon|kitakuranohatake:10002685": {
+      "category_id": "dry-udon",
+      "name": "メール便 うどん 乾麺 北海道 乾麺 うどん 北海道地粉を使用 干しうどん 200 g×5束 価格 800 円 ポイント消化 800 うどん かんめん",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 800,
+          "unit": 80.0
+        }
+      ],
+      "product_id": "kitakuranohatake:10002685",
+      "quantity_key": "{\"count\":5,\"total_weight_g\":1000.0,\"unit_weight_g\":200.0}"
+    },
+    "dry-udon|mameya-sanei:10000482": {
+      "category_id": "dry-udon",
+      "name": "【宅配便】京家 稲庭手もみうどん【800g】稲庭うどん 切り落とし うどん 乾麺",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 1200,
+          "unit": 150.0
+        }
+      ],
+      "product_id": "mameya-sanei:10000482",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":800.0,\"unit_weight_g\":800.0}"
+    },
+    "dry-udon|misono-support:10156682": {
+      "category_id": "dry-udon",
+      "name": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]石丸製麺 国産芳純 讃岐うどん 400g×20袋入｜ うどん 乾麺 讃岐うどん 乾麺 さぬきうどん 袋麺",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 6782,
+          "unit": 84.775
+        }
+      ],
+      "product_id": "misono-support:10156682",
+      "quantity_key": "{\"count\":20,\"total_weight_g\":8000.0,\"unit_weight_g\":400.0}"
+    },
+    "dry-udon|misono-support:10156683": {
+      "category_id": "dry-udon",
+      "name": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]石丸製麺 讃岐うどん 500g×20袋入｜ うどん 乾麺 讃岐うどん 乾麺 さぬきうどん 袋麺",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 7279,
+          "unit": 72.79
+        }
+      ],
+      "product_id": "misono-support:10156683",
+      "quantity_key": "{\"count\":20,\"total_weight_g\":10000.0,\"unit_weight_g\":500.0}"
+    },
+    "dry-udon|misono-support:10157105": {
+      "category_id": "dry-udon",
+      "name": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]麺有楽 讃岐うどん 500g×20袋入｜ うどん 乾麺 袋麺",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 6717,
+          "unit": 67.17
+        }
+      ],
+      "product_id": "misono-support:10157105",
+      "quantity_key": "{\"count\":20,\"total_weight_g\":10000.0,\"unit_weight_g\":500.0}"
+    },
+    "dry-udon|misonoya:10090646": {
+      "category_id": "dry-udon",
+      "name": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]石丸製麺 国産芳純 讃岐うどん 400g×20袋入｜ うどん 乾麺 讃岐うどん 乾麺 さぬきうどん 袋麺",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 6782,
+          "unit": 84.775
+        }
+      ],
+      "product_id": "misonoya:10090646",
+      "quantity_key": "{\"count\":20,\"total_weight_g\":8000.0,\"unit_weight_g\":400.0}"
+    },
+    "dry-udon|misonoya:10090648": {
+      "category_id": "dry-udon",
+      "name": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]石丸製麺 讃岐うどん 500g×20袋入｜ うどん 乾麺 讃岐うどん 乾麺 さぬきうどん 袋麺",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 7279,
+          "unit": 72.79
+        }
+      ],
+      "product_id": "misonoya:10090648",
+      "quantity_key": "{\"count\":20,\"total_weight_g\":10000.0,\"unit_weight_g\":500.0}"
+    },
+    "dry-udon|misonoya:10091221": {
+      "category_id": "dry-udon",
+      "name": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]麺有楽 讃岐うどん 500g×20袋入｜ うどん 乾麺 袋麺",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 6717,
+          "unit": 67.17
+        }
+      ],
+      "product_id": "misonoya:10091221",
+      "quantity_key": "{\"count\":20,\"total_weight_g\":10000.0,\"unit_weight_g\":500.0}"
+    },
+    "dry-udon|mugendo:10000728": {
+      "category_id": "dry-udon",
+      "name": "稲庭うどん ひなうた 国産小麦使用 切り落とし麺 500g 5〜6人前 無限堂 秋田 手綯い製法 乾麺 お徳用 家庭用 自宅用 細麺 常温保存 長期保存 メール便 ポスト投函 お取り寄せ グルメ ご当地うどん 国産小麦うどん 麺類 保存食",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 1000,
+          "unit": 200.0
+        }
+      ],
+      "product_id": "mugendo:10000728",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":500.0,\"unit_weight_g\":500.0}"
+    },
+    "dry-udon|nozomi-market:10078574": {
+      "category_id": "dry-udon",
+      "name": "石丸製麺 国産芳純 讃岐うどん 400g×20袋入｜ うどん 乾麺 讃岐うどん 乾麺 さぬきうどん 袋麺",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 6804,
+          "unit": 85.05
+        }
+      ],
+      "product_id": "nozomi-market:10078574",
+      "quantity_key": "{\"count\":20,\"total_weight_g\":8000.0,\"unit_weight_g\":400.0}"
+    },
+    "dry-udon|nozomi-market:10078576": {
+      "category_id": "dry-udon",
+      "name": "石丸製麺 讃岐うどん 500g×20袋入｜ うどん 乾麺 讃岐うどん 乾麺 さぬきうどん 袋麺",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 7300,
+          "unit": 73.0
+        }
+      ],
+      "product_id": "nozomi-market:10078576",
+      "quantity_key": "{\"count\":20,\"total_weight_g\":10000.0,\"unit_weight_g\":500.0}"
+    },
+    "dry-udon|onegoroya:10000021": {
+      "category_id": "dry-udon",
+      "name": "本場めん処 讃岐細うどん200g×4袋 【化粧箱なし】 1000円ポッキリ ぽっきり 麺 乾麺 讃岐 細うどん うどん 粉 ポイント消化 フード おすすめ お試し フード 人気 ポスト投函 お取り寄せ プレゼント のし対応",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 1000,
+          "unit": 125.0
+        }
+      ],
+      "product_id": "onegoroya:10000021",
+      "quantity_key": "{\"count\":4,\"total_weight_g\":800.0,\"unit_weight_g\":200.0}"
+    },
+    "dry-udon|yamagatamaru:10006369": {
+      "category_id": "dry-udon",
+      "name": "うどん 乾麺 山形の味 うどん 200g x10袋入 酒井製麺 昼ごはん 買い置き 保存食 常備食 非常食",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 3456,
+          "unit": 172.8
+        }
+      ],
+      "product_id": "yamagatamaru:10006369",
+      "quantity_key": "{\"count\":10,\"total_weight_g\":2000.0,\"unit_weight_g\":200.0}"
     },
     "granola|alude:10061736": {
       "category_id": "granola",
@@ -32315,31 +32563,6 @@
       "name": "＼超激アツ価格！！／水 500ml 24本 天然水 ペットボトル ミネラルウォーター LDC 熊野古道水 軟水 熊野 鉱水 天然水 古道 ナチュラル ライフドリンクカンパニー【D】【代引き不可】",
       "points": [
         {
-          "date": "2026-10-15",
-          "price": 1280,
-          "unit": 106.66666666666667
-        },
-        {
-          "date": "2026-10-16",
-          "price": 1280,
-          "unit": 106.66666666666667
-        },
-        {
-          "date": "2026-10-17",
-          "price": 1280,
-          "unit": 106.66666666666667
-        },
-        {
-          "date": "2026-10-18",
-          "price": 1280,
-          "unit": 106.66666666666667
-        },
-        {
-          "date": "2026-10-19",
-          "price": 1280,
-          "unit": 106.66666666666667
-        },
-        {
           "date": "2026-10-20",
           "price": 1340,
           "unit": 111.66666666666667
@@ -32448,6 +32671,11 @@
           "date": "2026-11-28",
           "price": 1391,
           "unit": 115.91666666666667
+        },
+        {
+          "date": "2026-12-04",
+          "price": 1330,
+          "unit": 110.83333333333333
         }
       ],
       "product_id": "kurashikenkou:10184230",
@@ -33799,13 +34027,8 @@
     },
     "mineral-water|rakutenoriginal-daily:10000016": {
       "category_id": "mineral-water",
-      "name": "【楽天オリジナル】水 500ml×48本 天然水 ラベルレス ミネラルウォーター 飲料水 安い 業務用 家庭用 大容量 オフィス コスパ最強 500ml 48本",
+      "name": "期間限定セール【【楽天オリジナル】水 500ml×48本 天然水 ラベルレス ミネラルウォーター 飲料水 安い 業務用 家庭用 大容量 オフィス コスパ最強 500ml 48本",
       "points": [
-        {
-          "date": "2026-10-19",
-          "price": 2610,
-          "unit": 108.75
-        },
         {
           "date": "2026-10-20",
           "price": 2610,
@@ -34023,6 +34246,11 @@
         },
         {
           "date": "2026-12-03",
+          "price": 2479,
+          "unit": 103.29166666666667
+        },
+        {
+          "date": "2026-12-04",
           "price": 2479,
           "unit": 103.29166666666667
         }
@@ -47696,31 +47924,6 @@
       "name": "パックご飯 180g ×24食 レトルトご飯 パックごはん 備蓄用 アイリスオーヤマ 米 お米 ひとり暮らし 非常食 防災 仕送り ご飯 低温製法米 低温製法米のおいしいごはんパックご飯 180g ×24食",
       "points": [
         {
-          "date": "2026-10-14",
-          "price": 3780,
-          "unit": 157.5
-        },
-        {
-          "date": "2026-10-16",
-          "price": 3780,
-          "unit": 157.5
-        },
-        {
-          "date": "2026-10-17",
-          "price": 3780,
-          "unit": 157.5
-        },
-        {
-          "date": "2026-10-18",
-          "price": 3780,
-          "unit": 157.5
-        },
-        {
-          "date": "2026-10-19",
-          "price": 3780,
-          "unit": 157.5
-        },
-        {
           "date": "2026-10-20",
           "price": 3780,
           "unit": 157.5
@@ -47862,6 +48065,11 @@
         },
         {
           "date": "2026-11-28",
+          "price": 3780,
+          "unit": 157.5
+        },
+        {
+          "date": "2026-12-04",
           "price": 3780,
           "unit": 157.5
         }
@@ -48858,7 +49066,7 @@
     },
     "pack-rice|likaman:10034744": {
       "category_id": "pack-rice",
-      "name": "【12/11 9:00まで8,499円→7,799円 】【最強翌日配送】サトウのごはん 銀シャリ 5食パック (200g×5食)×8袋入 サトウ食品 レトルトご飯 そのまま おいしいごはん KOB",
+      "name": "【スーパーセール 12/11 8:59まで8,499円→7,799円 】【最強翌日配送】サトウのごはん 銀シャリ 5食パック (200g×5食)×8袋入 サトウ食品 レトルトご飯 そのまま おいしいごはん KOB",
       "points": [
         {
           "date": "2026-10-20",
@@ -49031,7 +49239,7 @@
     },
     "pack-rice|likaman:10040020": {
       "category_id": "pack-rice",
-      "name": "【12/11 8:59まで 16,300円→15,300円】【最強翌日配送】サトウのごはん 銀シャリ 5食パック (200g×5食)×16袋入 サトウ食品 レトルトご飯 そのまま おいしいごはん KOB",
+      "name": "【スーパーセール 12/11 8:59まで 16,300円→15,300円】【最強翌日配送】サトウのごはん 銀シャリ 5食パック (200g×5食)×16袋入 サトウ食品 レトルトご飯 そのまま おいしいごはん KOB",
       "points": [
         {
           "date": "2026-10-20",
@@ -50421,16 +50629,6 @@
       "name": "低温製法米のおいしいごはん(3食入×8セット(1食180g))[パックご飯 180g 24食 パック米 レトルト 米]",
       "points": [
         {
-          "date": "2026-10-18",
-          "price": 5436,
-          "unit": 226.5
-        },
-        {
-          "date": "2026-10-19",
-          "price": 5436,
-          "unit": 226.5
-        },
-        {
           "date": "2026-10-20",
           "price": 5436,
           "unit": 226.5
@@ -50512,6 +50710,11 @@
         },
         {
           "date": "2026-12-02",
+          "price": 5436,
+          "unit": 226.5
+        },
+        {
+          "date": "2026-12-04",
           "price": 5436,
           "unit": 226.5
         }
@@ -62247,28 +62450,8 @@
     },
     "pasta|wine-naotaka:10013392": {
       "category_id": "pasta",
-      "name": "【日清ウェルナ正規輸入品】ディチェコ no.12 スパゲッティ 500g 48袋 ロングパスタ 日清ウェルナ DE CECCO RSL",
+      "name": "【12/4 17時 - 12/6 24時迄 枚数限定クーポン配布中】【日清ウェルナ正規輸入品】ディチェコ no.12 スパゲッティ 500g 48袋 ロングパスタ 日清ウェルナ DE CECCO RSL",
       "points": [
-        {
-          "date": "2026-10-16",
-          "price": 17400,
-          "unit": 72.5
-        },
-        {
-          "date": "2026-10-17",
-          "price": 17400,
-          "unit": 72.5
-        },
-        {
-          "date": "2026-10-18",
-          "price": 17400,
-          "unit": 72.5
-        },
-        {
-          "date": "2026-10-19",
-          "price": 17400,
-          "unit": 72.5
-        },
         {
           "date": "2026-10-20",
           "price": 17400,
@@ -62411,6 +62594,11 @@
         },
         {
           "date": "2026-11-30",
+          "price": 17400,
+          "unit": 72.5
+        },
+        {
+          "date": "2026-12-04",
           "price": 17400,
           "unit": 72.5
         }
@@ -66133,18 +66321,8 @@
     },
     "retort-curry|misono-support:10013347": {
       "category_id": "retort-curry",
-      "name": "ハウス食品 ビーフとオニオンの欧風カレー 辛口 200g×30袋入｜ カレー レトルト 辛口",
+      "name": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]ハウス食品 ビーフとオニオンの欧風カレー 辛口 200g×30袋入｜ カレー レトルト 辛口",
       "points": [
-        {
-          "date": "2026-10-18",
-          "price": 9007,
-          "unit": 300.23333333333335
-        },
-        {
-          "date": "2026-10-19",
-          "price": 9007,
-          "unit": 300.23333333333335
-        },
         {
           "date": "2026-10-22",
           "price": 9007,
@@ -66284,6 +66462,11 @@
           "date": "2026-12-02",
           "price": 9007,
           "unit": 300.23333333333335
+        },
+        {
+          "date": "2026-12-04",
+          "price": 9007,
+          "unit": 300.23333333333335
         }
       ],
       "product_id": "misono-support:10013347",
@@ -66291,7 +66474,7 @@
     },
     "retort-curry|misono-support:10168554": {
       "category_id": "retort-curry",
-      "name": "ニチレイフーズ Restaurant Use Only(レストラン ユース オンリー) 中辛カレー ポーク 180g×30袋入｜ 一般食品 レトルト食品 カレー",
+      "name": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]ニチレイフーズ Restaurant Use Only(レストラン ユース オンリー) 中辛カレー ポーク 180g×30袋入｜ 一般食品 レトルト食品 カレー",
       "points": [
         {
           "date": "2026-10-20",
@@ -66325,6 +66508,11 @@
         },
         {
           "date": "2026-12-02",
+          "price": 4860,
+          "unit": 162.0
+        },
+        {
+          "date": "2026-12-04",
           "price": 4860,
           "unit": 162.0
         }
@@ -69570,6 +69758,11 @@
         },
         {
           "date": "2026-12-03",
+          "price": 6598,
+          "unit": 219.93333333333334
+        },
+        {
+          "date": "2026-12-04",
           "price": 6598,
           "unit": 219.93333333333334
         }
@@ -73972,6 +74165,19 @@
       "product_id": "hijikata-syoten:10000041",
       "quantity_key": "{\"count\":2,\"total_weight_g\":10000.0,\"unit_weight_g\":5000.0}"
     },
+    "rice|hijikata-syoten:10000042": {
+      "category_id": "rice",
+      "name": "【楽天SS限定！16%OFF】新米 10kg きぬむすめ 特A 岡山県産 令和8年産 単一原料米 きぬむすめ 5kg×2 白米 玄米 精米 お米 食品 新米 米10キロ 10年連続特A 米10kgきぬむすめ",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 4999,
+          "unit": 499.9
+        }
+      ],
+      "product_id": "hijikata-syoten:10000042",
+      "quantity_key": "{\"count\":2,\"total_weight_g\":10000.0,\"unit_weight_g\":5000.0}"
+    },
     "rice|hokkarimochi:10000118": {
       "category_id": "rice",
       "name": "【スーパーセール】令和7年産 新潟産 特別栽培米 コシヒカリ 玄米 10kg 食味Sランク 一等級 新米 （玄米 新潟産）10kgクラフト米袋で発送 栽培期間中ほぼ 無農薬 減農栽培農薬節減（7割減） 有機肥料栽培米・残留農薬ゼロ（検査済）ゆうパックでの発送です",
@@ -75945,16 +76151,6 @@
       "name": "【期間限定価格】新米 令和8年産 北海道産 ゆめぴりか 10kg (5kg×2袋) 白米 米 お米 鮮度保持パック変更可",
       "points": [
         {
-          "date": "2026-10-16",
-          "price": 6380,
-          "unit": 638.0
-        },
-        {
-          "date": "2026-10-17",
-          "price": 6380,
-          "unit": 638.0
-        },
-        {
           "date": "2026-10-26",
           "price": 6380,
           "unit": 638.0
@@ -75996,6 +76192,11 @@
         },
         {
           "date": "2026-11-25",
+          "price": 6380,
+          "unit": 638.0
+        },
+        {
+          "date": "2026-12-04",
           "price": 6380,
           "unit": 638.0
         }
@@ -76408,6 +76609,19 @@
         }
       ],
       "product_id": "morikawakomeya:10000105",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":5000.0,\"unit_weight_g\":5000.0}"
+    },
+    "rice|niigata-rice:10000743": {
+      "category_id": "rice",
+      "name": "令和8年産 魚沼産コシヒカリ 八海山 5kg 魚沼産 コシヒカリ 5キロ お米 白米 精米 新潟米 こしひかり 名水育ち 高級 ブランド米 ギフト 贈り物 贈答 内祝い お返し お祝 お中元 御歳暮",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 3280,
+          "unit": 656.0
+        }
+      ],
+      "product_id": "niigata-rice:10000743",
       "quantity_key": "{\"count\":1,\"total_weight_g\":5000.0,\"unit_weight_g\":5000.0}"
     },
     "rice|ocomeya3:10000567": {
@@ -77304,11 +77518,6 @@
       "name": "8年産新潟県産新之助(5kg)【田中米穀】[新潟 新之助 米 つや 艶 しっかり ブランド米 大粒]",
       "points": [
         {
-          "date": "2026-10-19",
-          "price": 3809,
-          "unit": 761.8
-        },
-        {
           "date": "2026-10-20",
           "price": 3809,
           "unit": 761.8
@@ -77397,6 +77606,11 @@
           "date": "2026-12-01",
           "price": 3809,
           "unit": 761.8
+        },
+        {
+          "date": "2026-12-04",
+          "price": 3809,
+          "unit": 761.8
         }
       ],
       "product_id": "rakuten24:10628129",
@@ -77418,6 +77632,19 @@
         }
       ],
       "product_id": "rc-kaneko:10000137",
+      "quantity_key": "{\"count\":2,\"total_weight_g\":10000.0,\"unit_weight_g\":5000.0}"
+    },
+    "rice|rice-miyagi:10005504": {
+      "category_id": "rice",
+      "name": "【5,390円】8年産 つや姫 10kg(5kg×2) 宮城県登米産【コシヒカリを凌ぐ人気！極上のお米】〔玄米/白米/無洗米〕要選択米 10kg 無洗米10kg 白米10kg",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 5390,
+          "unit": 539.0
+        }
+      ],
+      "product_id": "rice-miyagi:10005504",
       "quantity_key": "{\"count\":2,\"total_weight_g\":10000.0,\"unit_weight_g\":5000.0}"
     },
     "rice|rice-miyagi:10005759": {
@@ -77451,15 +77678,23 @@
       "product_id": "rice-smile:10000005",
       "quantity_key": "{\"count\":1,\"total_weight_g\":10000.0,\"unit_weight_g\":10000.0}"
     },
+    "rice|rice-smile:10000135": {
+      "category_id": "rice",
+      "name": "令和8年産 新米 米 10kg 広島県産 あきさかり 【5kg×2袋】 米 10kg 白米 10kg お米 10kg 白米10キロ 産地直送 低温精米 備蓄用 非常用 (北海道・沖縄・離島は別途送料追加)",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 4980,
+          "unit": 498.0
+        }
+      ],
+      "product_id": "rice-smile:10000135",
+      "quantity_key": "{\"count\":2,\"total_weight_g\":10000.0,\"unit_weight_g\":5000.0}"
+    },
     "rice|rice-smile:10000137": {
       "category_id": "rice",
       "name": "令和8年産 新米 米 5kg 広島県産 あきさかり 米 5kg 白米 5kg お米 5kg 白米5キロ 産地直送 低温精米 備蓄用 非常用 コシヒカリ好きはお試しください(北海道・沖縄・離島は別途送料追加)",
       "points": [
-        {
-          "date": "2026-10-12",
-          "price": 2680,
-          "unit": 536.0
-        },
         {
           "date": "2026-11-07",
           "price": 2680,
@@ -77482,6 +77717,11 @@
         },
         {
           "date": "2026-11-24",
+          "price": 2680,
+          "unit": 536.0
+        },
+        {
+          "date": "2026-12-04",
           "price": 2680,
           "unit": 536.0
         }
@@ -78351,6 +78591,19 @@
       "product_id": "shirakamiya:10000015",
       "quantity_key": "{\"count\":1,\"total_weight_g\":5000.0,\"unit_weight_g\":5000.0}"
     },
+    "rice|takizawa:10000187": {
+      "category_id": "rice",
+      "name": "新米入荷 【 令和8年産 】 新潟産コシヒカリ 白米 10kg 5kg×2袋 新潟県産 新潟 こしひかり お米 米 おこめ 新潟県産コシヒカリ ブランド米 こめ kome 美味しい 米10kg 米10キロ お米10キロ お米10kg 令和8年 コシヒカリ10キロ お米10 お米10kg価格 Okome10kg",
+      "points": [
+        {
+          "date": "2026-12-04",
+          "price": 5800,
+          "unit": 580.0
+        }
+      ],
+      "product_id": "takizawa:10000187",
+      "quantity_key": "{\"count\":2,\"total_weight_g\":10000.0,\"unit_weight_g\":5000.0}"
+    },
     "rice|tasaburo:10000441": {
       "category_id": "rice",
       "name": "米 10kg ブレンド米 きらめぐり 白米10kg お米 精米 10キロ 最短発送 コスパ お米10キロ 【大好評につきSALE延長】",
@@ -78792,7 +79045,7 @@
     },
     "rice|tenma-farm:10000000": {
       "category_id": "rice",
-      "name": "《500点限定★5kg 2,500円》 お米 まっしぐら 青森県産 令和8年産 白米 精米 国産 農家直送 一等米 5キロ スーパーセール 限定価格",
+      "name": "《新米5kg 2,500円★限定500点》 お米 まっしぐら 青森県産 令和8年産 白米 精米 国産 農家直送 一等米 5キロ スーパーセール 限定価格",
       "points": [
         {
           "date": "2026-12-04",
@@ -78831,7 +79084,7 @@
     },
     "rice|toyorice:10000262": {
       "category_id": "rice",
-      "name": "糖質オフ 無洗米 金芽米 ハイセレクト 9kg(4.5kg×2袋) 国内産10割 ブレンド米 工場直送 玄米の栄養を残した白米 きんめまい 国産玄米 冷めても美味しい お弁当",
+      "name": "糖質オフ 無洗米 金芽米 ハイセレクト 9kg(4.5kg×2袋) 糖質オフ 国内産10割 ブレンド米 工場直送 玄米の栄養を残した白米 きんめまい 国産玄米 冷めても美味しい お弁当",
       "points": [
         {
           "date": "2026-10-20",
