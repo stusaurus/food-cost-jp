@@ -1,6 +1,6 @@
 const A=require('node:assert/strict'),{join}=require('node:path'),{readFileSync}=require('node:fs'),{createServer}=require('node:http');
 const pw=require(process.env.PLAYWRIGHT_PACKAGE||'playwright');
-const expectedRecipeCount=244;
+const expectedRecipeCount=252;
 const root=join(__dirname,'..','site');
 const server=createServer((req,res)=>{
  const q=new URL(req.url,'http://localhost').pathname;
@@ -124,6 +124,24 @@ const server=createServer((req,res)=>{
   A.match(await s6.textContent(),/ほうれん草 420g/);
   A.equal(await sushi.getAttribute('data-recipe-nutrient-energy'),null);
   if(process.env.PROOF_DIR&&width===390)await sushi.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-sushi.png')});
+  await search.fill('お米のミルクポタージュ');
+  const potage=page.locator('#recipe-rice-turnip-milk-potage-rice-thickened');
+  await potage.waitFor(); A.equal((await count.textContent()).trim(),`1 / ${expectedRecipeCount}種類`);
+  await potage.locator('.recipe-method summary').click();
+  A.equal(await potage.locator('ol.recipe-steps > li').count(),3);
+  const pp=potage.locator('details.recipe-servings');
+  await pp.locator('summary').click();await pp.locator('select').selectOption('3');
+  A.match(await pp.textContent(),/かぶ 495g/);
+  A.match(await pp.textContent(),/牛乳 360ml/);
+  A.equal(await potage.getAttribute('data-recipe-nutrient-energy'),null);
+  if(process.env.PROOF_DIR&&width===390)await potage.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-potage.png')});
+  await search.fill('ごまだれ冷やし袋麺');
+  const chilled=page.locator('#recipe-bag-noodles-frozen-grilled-eggplant-tofu-sesame');
+  await chilled.waitFor(); A.equal((await count.textContent()).trim(),`1 / ${expectedRecipeCount}種類`);
+  await chilled.locator('.recipe-method summary').click();
+  await chilled.getByText(/冷凍品の表示どおり十分に加熱/).waitFor();
+  A.equal(await chilled.getAttribute('data-recipe-nutrient-energy'),null);
+  if(process.env.PROOF_DIR&&width===390)await chilled.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-chilled.png')});
   await search.fill('オーツワッフル');
   const waffle=page.locator('#recipe-oat-savory-tomato-carrot-waffle');
   await waffle.waitFor(); A.equal((await count.textContent()).trim(),`1 / ${expectedRecipeCount}種類`);
