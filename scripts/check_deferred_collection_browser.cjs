@@ -1,6 +1,6 @@
 const A=require('node:assert/strict'),{join}=require('node:path'),{readFileSync}=require('node:fs'),{createServer}=require('node:http');
 const pw=require(process.env.PLAYWRIGHT_PACKAGE||'playwright');
-const expectedRecipeCount=236;
+const expectedRecipeCount=244;
 const root=join(__dirname,'..','site');
 const server=createServer((req,res)=>{
  const q=new URL(req.url,'http://localhost').pathname;
@@ -113,6 +113,24 @@ const server=createServer((req,res)=>{
   A.match(await portions.textContent(),/木綿豆腐 360g/);
   A.equal(await steamCups.getAttribute('data-recipe-nutrient-energy'),null);
   if(process.env.PROOF_DIR&&width===390)await steamCups.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-cabbage-cups.png')});
+  await search.fill('型押しずし');
+  const sushi=page.locator('#recipe-pack-rice-salmon-spinach-sushi-squares');
+  await sushi.waitFor(); A.equal((await count.textContent()).trim(),`1 / ${expectedRecipeCount}種類`);
+  await sushi.locator('.recipe-method summary').click();
+  await sushi.getByText(/中心75℃で1分以上/).waitFor();
+  const s6=sushi.locator('details.recipe-servings');
+  await s6.locator('summary').click();await s6.locator('select').selectOption('6');
+  A.match(await s6.textContent(),/生鮭 450g/);
+  A.match(await s6.textContent(),/ほうれん草 420g/);
+  A.equal(await sushi.getAttribute('data-recipe-nutrient-energy'),null);
+  if(process.env.PROOF_DIR&&width===390)await sushi.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-sushi.png')});
+  await search.fill('オーツワッフル');
+  const waffle=page.locator('#recipe-oat-savory-tomato-carrot-waffle');
+  await waffle.waitFor(); A.equal((await count.textContent()).trim(),`1 / ${expectedRecipeCount}種類`);
+  await waffle.locator('.recipe-method summary').click();
+  A.equal(await waffle.locator('ol.recipe-steps > li').count(),3);
+  A.equal(await waffle.getAttribute('data-recipe-nutrient-energy'),null);
+  if(process.env.PROOF_DIR&&width===390)await waffle.screenshot({path:join(process.env.PROOF_DIR,engine+'-390-waffle.png')});
   await search.fill('なめことしょうがのあん');
   const soba=page.locator('#recipe-bag-noodles-crisp-nameko-glaze');
   await soba.waitFor(); A.equal((await count.textContent()).trim(),`1 / ${expectedRecipeCount}種類`);
