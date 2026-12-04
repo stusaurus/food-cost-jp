@@ -42,6 +42,26 @@ jobs:
           RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
           RAKUTEN_AFFILIATE_ID: ${{ secrets.RAKUTEN_AFFILIATE_ID }}
         run: python scripts/pantry_category_probe.py
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('pantry-candidate-report.json') != ''
+        with:
+          name: pantry-candidate-report
+          path: |
+            pantry-candidate-report.json
+            wakame-preview.html
+          retention-days: 7
+  browser:
+    needs: probe
+    # Pin the OS supported by the pinned Playwright release, independently of ubuntu-latest.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: pantry-candidate-report
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -53,11 +73,8 @@ jobs:
           /tmp/wakame-qa/node_modules/.bin/playwright install --with-deps chromium webkit
           node scripts/check_wakame_browser.cjs
       - uses: actions/upload-artifact@v4
-        if: always() && hashFiles('pantry-candidate-report.json') != ''
+        if: always() && hashFiles('wakame-browser-evidence/results.json') != ''
         with:
-          name: pantry-candidate-report
-          path: |
-            pantry-candidate-report.json
-            wakame-preview.html
-            wakame-browser-evidence/
+          name: wakame-browser-evidence
+          path: wakame-browser-evidence/
           retention-days: 7
