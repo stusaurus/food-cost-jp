@@ -63,6 +63,39 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn('data-position="recipe_shelf"',html)
         self.assertIn('href="../categories/pack-rice/"',render_recipe_shelf(data,self.now,prefix="../"))
 
+    def test_recipe_timing_is_visible_and_conservative_in_both_catalog_sources(self):
+        from tempfile import TemporaryDirectory
+        import json
+        from pantry_recipe_timing import EXTRA_WAIT, INCLUDED_WAIT
+
+        plans = {p["slug"]: p for p in select_recipes(self.catalog(), self.now.date())}
+        self.assertFalse(EXTRA_WAIT.keys() & INCLUDED_WAIT.keys())
+        for slug in EXTRA_WAIT.keys() | INCLUDED_WAIT.keys():
+            self.assertIn(slug, plans)
+        with TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            html = render_recipe_shelf(self.catalog(), self.now, collection_output=output)
+            index = next(output.glob("search-v1-*/index.json"))
+            rows = {row[0]: row for row in json.loads(index.read_text())["rows"]}
+            self.assertIn('aria-describedby="recipe-time-note"', html)
+            self.assertIn("別途、浸水・発酵・冷却などが必要な料理は時間指定の結果に含みません。", html)
+            for slug, message in EXTRA_WAIT.items():
+                with self.subTest(recipe=slug):
+                    self.assertIsNotNone(plans[slug]["extra_wait"])
+                    self.assertEqual(rows[slug][3], 0)
+                    card = json.loads((index.parent / f"{slug}.json").read_text())["card"]
+                    self.assertIn('data-recipe-minutes="0"', card)
+                    self.assertIn('data-recipe-wait="extra"><strong>別途</strong> ' + message, card)
+                    self.assertIn(f'調理 {plans[slug]["duration"]}', card)
+            for slug, message in INCLUDED_WAIT.items():
+                with self.subTest(recipe=slug):
+                    card = json.loads((index.parent / f"{slug}.json").read_text())["card"]
+                    self.assertGreater(rows[slug][3], 30)
+                    self.assertIn('data-recipe-wait="included">' + message, card)
+                    self.assertNotIn('<strong>別途</strong>', card)
+            self.assertGreater(rows["rice-prune-browned-onion-split-pilaf"][3], 0)
+            self.assertIn('data-recipe-minutes="10"', html)
+
     def test_no_false_savings_and_no_high_price_discount(self):
         data=self.catalog()
         rice=data["pack-rice"][0]

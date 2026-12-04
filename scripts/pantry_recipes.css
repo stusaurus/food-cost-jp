@@ -16,6 +16,8 @@
 .recipe-card-head .recipe-family{font-size:.76rem;font-weight:700;color:var(--recipe-accent,#526c48);letter-spacing:.06em}
 .recipe-card-head .recipe-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
 .recipe-card-head .recipe-meta span{padding:4px 9px;border:1px solid #77695433;border-radius:20px;background:#fffdf8;color:#453d31;font-size:.76rem}
+.recipe-wait{background:#fff5dd;border-inline-start:3px solid #a47735;border-radius:4px;margin:9px 0 0;padding:6px 9px;color:#503719;font-size:.82rem;line-height:1.5}
+.recipe-wait[data-recipe-wait="included"]{background:#fffbf1;border-inline-start-color:#bfa783}
 .recipe-nutrition{margin:12px 16px;padding:12px 0;border-top:1px solid #e8e0d3}
 .recipe-nutrition p{font-size:.78rem;font-weight:700;margin:0 0 7px;color:#514b40}
 .recipe-food-groups{display:flex;flex-wrap:wrap;gap:5px;font-size:.78rem;color:#514b40}

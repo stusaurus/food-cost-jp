@@ -8,6 +8,7 @@ from html import escape
 from statistics import median
 from urllib.parse import urlsplit, parse_qs
 from pantry_recipe_library import recipe_specs, extra_ingredients, ingredient_groups
+from pantry_recipe_timing import EXTRA_WAIT, INCLUDED_WAIT
 from pantry_nutrition import render_reference_nutrition, NUTRIENTS
 from pantry_product_nutrition import render_product_nutrition, render_recipe_nutrition_totals, recipe_nutrition_totals
 
@@ -113,6 +114,7 @@ def select_recipes(results, checked_day):
         complete = all(v is not None for v in chosen)
         plans.append({"slug": slug, "tag": tag, "title": title, "duration": duration,
                       "steps": steps, "ingredients": ingredients, "note": note,
+                      "extra_wait": EXTRA_WAIT.get(slug), "included_wait": INCLUDED_WAIT.get(slug),
                       "chosen": chosen, "complete": complete,
                       "extras": extra_ingredients(slug), "groups": ingredient_groups(slug),
                       "deals": sum(bool(v and v["percent"]) for v in chosen),
@@ -286,7 +288,17 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
         featured = " open" if index < 3 else ""
         ingredient_count = len(p["ingredients"]) + len(p["extras"])
         keywords = " ".join([p["title"], *(spec[1] for spec in p["ingredients"]), *(extra[0] for extra in p["extras"])])
-        minutes = "".join(c for c in p["duration"] if c.isdigit())
+        duration = p["duration"]
+        minutes = "".join(c for c in duration if c.isdigit())
+        wait_line = ""
+        if p["extra_wait"]:
+            # 0 already means no usable bound in the v1 search index and DOM.
+            # All positive known extra waits here also exceed the 30-minute shelf filter.
+            minutes = "0"
+            duration = f"調理 {duration}"
+            wait_line = f'<p class="recipe-wait" data-recipe-wait="extra"><strong>別途</strong> {escape(p["extra_wait"])}</p>'
+        elif p["included_wait"]:
+            wait_line = f'<p class="recipe-wait" data-recipe-wait="included">{escape(p["included_wait"])}</p>'
         totals = recipe_nutrition_totals(p) or {}
         nutrient_attrs = "".join(
             f' data-recipe-nutrient-{key}="{value:f}"'
@@ -301,7 +313,7 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
                      f' data-recipe-categories="{escape(categories, quote=True)}" data-recipe-minutes="{minutes}" data-recipe-keywords="{escape(keywords, quote=True)}"{nutrient_attrs}>'
                      f'<div class="recipe-card-head" data-recipe-theme="{theme}">'
                      f'<p class="recipe-family">{family}</p><h3>{escape(p["title"])}</h3>'
-                     f'<div class="recipe-meta"><span>{p["duration"]}</span><span>1人前</span></div></div>'
+                     f'<div class="recipe-meta"><span>{escape(duration)}</span><span>1人前</span></div>{wait_line}</div>'
                      f'<button type="button" class="recipe-save" data-recipe-save="{p["slug"]}" aria-pressed="false" hidden>＋ 届いたら作る</button>'
                      f'{cost}{render_serving_calculator(p)}{nutrition}{render_recipe_nutrition_totals(p)}{render_reference_nutrition(p["ingredients"], p["extras"])}<details class="recipe-ingredients-panel"{featured}>'
                      f'<summary>材料と購入先 <span>{ingredient_count}項目</span></summary>'
@@ -334,9 +346,10 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
         '<label>料理名・食材で探す<input type="search" data-recipe-query placeholder="例：ツナ、卵、パスタ" maxlength="80"></label>'
         '<label>掲載食材<select data-recipe-category><option value="">すべての食材</option>'
         + category_options + '</select></label>'
-        '<label>調理時間の目安<select data-recipe-time><option value="">指定なし</option>'
+        '<label>できあがり時間の目安<select data-recipe-time aria-describedby="recipe-time-note"><option value="">指定なし</option>'
         '<option value="10">10分以内</option><option value="15">15分以内</option>'
         '<option value="20">20分以内</option><option value="30">30分以内</option></select></label>'
+        '<p id="recipe-time-note" class="recipe-nutrition-filter-note">別途、浸水・発酵・冷却などが必要な料理は時間指定の結果に含みません。</p>'
         + nutrition_filter +
         '<label class="recipe-filter-check"><input type="checkbox" data-recipe-discount-only>値下がり確認食材がある料理</label>'
         '<button type="button" data-recipe-reset>条件をクリア</button>'

@@ -1,0 +1,27 @@
+"""Editorial timing notes verified against each existing recipe's steps.
+
+The stored duration counts the wait only for rows in INCLUDED_WAIT. Do not
+turn a condition (e.g. 1.5× rise) or a package instruction into a minute count.
+"""
+EXTRA_WAIT = {
+    "bag-black-vinegar-wood-ear-noodles": "きくらげの水戻し（商品表示に従う）",
+    "curry-steamed-scallion-flower-roll": "生地が約1.5倍になるまで発酵",
+    "granola-apple-black-tea-kanten-cup": "寒天を冷蔵で冷やし固める",
+    "granola-blueberry-yogurt-bites": "中心まで冷凍で固める",
+    "granola-cocoa-milk-pudding": "冷蔵で冷やし固める（商品表示が目安）",
+    "granola-orange-strained-yogurt-glass": "冷蔵で水切り 約2時間",
+    "granola-plain-yogurt-mini-cheesecake": "冷蔵で冷やし固める 2時間以上が目安",
+    "noodle-shiitake-tororo-kombu-dipping": "しいたけの冷蔵での水戻し（商品表示に従う）",
+    "oat-shiitake-soy-milk-potage": "しいたけの冷蔵での水戻し（商品表示に従う）",
+    "oat-toasted-okara-carrot-simmer": "しいたけの冷蔵での水戻し（商品表示に従う）",
+    "pack-rice-cucumber-shirasu-chilled-dashi": "だしを先に冷蔵で冷やす",
+    "pack-rice-hijiki-warm-vinegar-salad": "ひじきの水戻し（商品表示に従う）",
+    "pack-rice-scallop-snow-congee": "貝柱の冷蔵での水戻し（商品表示に従う）",
+    "rice-griddle-soaked-rice-chive-crepes": "冷蔵で浸水 約4時間",
+}
+INCLUDED_WAIT = {
+    "granola-chocolate-bites": "冷蔵で固める時間を含む",
+    "granola-fig-cocoa-fridge-salami": "冷蔵で固める時間（1時間以上）を含む",
+    "granola-yogurt-freezer-bark": "冷凍で固める時間を含む",
+    "oat-hojicha-soymilk-kanten": "冷蔵で固める時間（約1時間）を含む",
+}
