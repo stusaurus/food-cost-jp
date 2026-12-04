@@ -1,6 +1,6 @@
 const A=require('node:assert/strict'),{join}=require('node:path'),{readFileSync}=require('node:fs'),{createServer}=require('node:http');
 const pw=require(process.env.PLAYWRIGHT_PACKAGE||'playwright');
-const expectedRecipeCount=284;
+const expectedRecipeCount=292;
 const root=join(__dirname,'..','site');
 const server=createServer((req,res)=>{
  const q=new URL(req.url,'http://localhost').pathname;
