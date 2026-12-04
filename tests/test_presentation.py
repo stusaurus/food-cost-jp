@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "scripts"))
 
-from build_site import CATEGORIES, CSS, category_page, home_page
+from build_site import AISLES, CATEGORIES, CSS, category_page, home_page
 
 
 def sample_item(category_id: str, rank: int = 1):
@@ -104,7 +104,11 @@ class PresentationTests(unittest.TestCase):
             for category in CATEGORIES
         }
         html = home_page(results, NOW)
-        self.assertIn("送料込み 20商品を比較中", html)
+        # Derive the expected aisle inventory from the fixture and configured
+        # category membership, not the old fixed five-category aisle.
+        for aisle in AISLES:
+            count = sum(len(results[cid][0]) for cid in aisle['categories'])
+            self.assertIn(f"送料込み {count}商品を比較中", html)
         self.assertIn('class="aisle-links"', html)
         self.assertIn("毎日の食品を、賢く選ぶ小さなマルシェ", html)
         self.assertIn("いつもの食品を、", html)
