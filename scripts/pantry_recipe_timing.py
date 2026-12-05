@@ -31,6 +31,8 @@ EXTRA_WAIT = {
     "rice-griddle-soaked-rice-chive-crepes": "冷蔵で浸水 約4時間",
 }
 INCLUDED_WAIT = {
+    "rice-pea-cashew-saffron-absorption-pilaf": "炊き上がりの蒸らし（約10分）を含む",
+    "curry-layered-yogurt-potato-griddle-flatbread": "生地を休ませる時間（約10分）を含む",
     "rice-eggplant-mushroom-inverted-pot": "米の浸水（約20分）と蒸らし（約10分）を含む",
     "rice-toasted-sesame-roasted-carrot-pressed-pockets": "炊いたご飯を蒸らす時間（約10分）を含む",
     "rice-roast-leek-pot-rice-with-lemon": "冷蔵で浸水する時間（約30分）を含む",
