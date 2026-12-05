@@ -10,7 +10,7 @@ from zoneinfo import ZoneInfo
 
 import build_site as b
 
-from pantry_food_rules import SPECS, REVIEWED_PACKS, reject, parse
+from pantry_food_rules import SPECS, REVIEWED_PACKS, reject, parse, reviewed_pack_conflict
 
 
 def categories():
@@ -30,11 +30,8 @@ def candidate_rules():
         item, reason = old_normalize(raw, category)
         if reason or not item:
             return item, reason
-        expected = REVIEWED_PACKS.get(item["id"])
-        if expected and category["id"] == expected[0]:
-            q = item["quantity"]
-            if (q.get("unit_weight_g"), q.get("count")) != expected[1:]:
-                return None, "reviewed_pack_count_conflict"
+        if reviewed_pack_conflict(item["id"], category["id"], item["quantity"]):
+            return None, "reviewed_pack_count_conflict"
         return item, reason
     try:
         b.NEW_RULES = {**old_rules, **{cid: None for cid in SPECS}}
