@@ -281,6 +281,14 @@ def parse_quantity(title: str, category_id: str):
                         continue
                     if round(grams, 3) not in allowed:
                         return None
+                    # A separate advertised unit size may be the smaller SKU
+                    # bound to the listing's starting price. The multiplication
+                    # itself still proves a fixed bundle: 10kg（5kg×2袋）.
+                    if (count > 1 and round(grams, 3) == round(amount, 3)
+                            and wm.start() != m.start()):
+                        prefix = text[max(0, wm.start()-12):wm.start()]
+                        if not re.search(r"1\s*袋\s*(?:当り|あたり|当たり)\s*[:：]?\s*$", prefix):
+                            return None
 
             return {
                 "total_weight_g": amount * count,

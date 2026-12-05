@@ -100,6 +100,26 @@ class ProductDisplayTests(unittest.TestCase):
             "国産米 5kg",
         )
 
+    def test_rice_standalone_unit_size_cannot_borrow_bundle_price(self):
+        ambiguous = (
+            "新米 米 5kg 10kg (5kg×2) 令和8年産 福島県産 ひとめぼれ 白米",
+            "精米 10kg（5kg×2袋） または 5kg 新米",
+            "精米 5kg、10kg（5kg×2袋） 選択",
+            "お米 5kg / 5kg×2袋",
+        )
+        for title in ambiguous:
+            self.assertIsNone(parse_quantity(title, "rice"), title)
+        for title in (
+            "新米 10kg（5kg×2袋） 福島県産",
+            "精米 5kg×2袋 合計10kg",
+            "新米 10kg（5kg×2袋） 1袋あたり5kg",
+        ):
+            quantity = parse_quantity(title, "rice")
+            self.assertEqual(quantity["total_weight_g"], 10000, title)
+            self.assertEqual(quantity["count"], 2, title)
+        self.assertEqual(parse_quantity("精米 白米 5kg 新米", "rice")["total_weight_g"], 5000)
+        self.assertEqual(parse_quantity("オートミール 500g×2袋", "oatmeal")["total_weight_g"], 1000)
+
     def test_identity_and_quantity_labels_are_never_removed(self):
         titles = [
             "【サトウのごはん】200g×24食",
