@@ -199,8 +199,15 @@ class PantryRecipeTests(unittest.TestCase):
             full_cards = re.findall(r'<article class="recipe-card".*?</article>', full, re.DOTALL)
             self.assertEqual(len(index["rows"]), len(full_cards) - 3)
             self.assertEqual(len(set(row[0] for row in index["rows"])), len(index["rows"]))
-            self.assertEqual(len(list(source.glob("*.json"))), len(full_cards) - 2)
+            self.assertEqual(len(list(source.glob("*.json"))), len(full_cards) - 2 + len(index["buckets"]))
             self.assertLess(len(gzip.compress(index_bytes)), len(gzip.compress(full.encode())) // 8)
+            self.assertGreaterEqual(len(index["buckets"]), 7)
+            for key, count in index["buckets"].items():
+                package = json.loads((source / f"bucket-{key}.json").read_bytes())
+                expected = [[r[0], markup] for r, markup in zip(index["rows"], full_cards[3:], strict=True)
+                            if key in r[2].split()]
+                self.assertEqual(count, len(expected))
+                self.assertEqual(package, {"v": 1, "revision": revision, "category": key, "cards": expected})
             for row, markup in zip(index["rows"], full_cards[3:], strict=True):
                 identity, _, _, _, _, nutrients = row
                 detail = json.loads((source / f"{identity}.json").read_bytes())

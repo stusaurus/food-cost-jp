@@ -382,18 +382,30 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
     message = ("価格履歴から値下がりを確認できた食材のある料理を優先しています。" if any_deals
                else "現在、この食卓の候補に値下がりを確認できた食材はありません。ストック活用のヒントとしてご覧ください。")
     total = len(plans)
-    revision = sha256(json.dumps([updated.isoformat(), plans], ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()[:20]
+    revision = sha256(json.dumps(["indexed-category-packs-v1", updated.isoformat(), plans], ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()[:20]
     collection_url = f"{prefix}recipes/"
     search_folder = f"search-v1-{revision}"
     if collection_output is not None:
         target = collection_output / search_folder
         target.mkdir(parents=True, exist_ok=True)
         compact = lambda data: json.dumps(data, ensure_ascii=False, separators=(",", ":"))
-        (target / "index.json").write_text(compact({"v": 1, "revision": revision, "rows": search_rows}), encoding="utf-8")
+        # Category packs reduce broad-search transfer but never change which rows match.
+        # Keep only deterministic packs with enough cards to replace individual requests.
+        buckets = {}
+        for key, _ in options:
+            records = [[row[0], card] for row, card in zip(search_rows, cards[3:], strict=True)
+                       if key in row[2].split()]
+            if len(records) <= 8:
+                continue
+            buckets[key] = len(records)
+            (target / f"bucket-{key}.json").write_text(
+                compact({"v": 1, "revision": revision, "category": key, "cards": records}), encoding="utf-8")
+        (target / "index.json").write_text(
+            compact({"v": 1, "revision": revision, "rows": search_rows, "buckets": buckets}), encoding="utf-8")
         (collection_output / "budget-v1.json").write_text(compact(budget_payload(plans, updated)), encoding="utf-8")
         for row, card in zip(search_rows, cards[3:], strict=True):
             slug = row[0]
-            if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", slug):
+            if slug.startswith("bucket-") or not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", slug):
                 raise ValueError("invalid recipe fragment identity")
             (target / f"{slug}.json").write_text(
                 compact({"v": 1, "revision": revision, "id": slug, "card": card}), encoding="utf-8")

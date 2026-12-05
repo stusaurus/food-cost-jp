@@ -538,7 +538,7 @@ const readCard=card=>({
 const featured=cards.map(node=>({node,get meta(){return readCard(node);}}));
 const featuredIds=new Set(featured.map(entry=>entry.meta.id));
 let fullEntries=null,indexFetch=null,fullFetch=null,sequence=0;
-const stored=new Map(),loading=new Map();
+const stored=new Map(),loading=new Map(),bucketLoading=new Map();
 let filtering=false,previousLibraryOpen=false;
 const announceCollection=message=>{if(collectionStatus)collectionStatus.textContent=message;};
 function collectionFailed(){
@@ -564,7 +564,7 @@ function requestIndex(){
     const o=await (await receive(sameOrigin('index.json',base))).json();
     if(o?.v!==1||o.revision!==revision||!Array.isArray(o.rows)||o.rows.length!==totalCards-cards.length)throw Error('stale recipe index');
     const ids=new Set();
-    return o.rows.map(row=>{
+    const rows=o.rows.map(row=>{
       if(!Array.isArray(row)||row.length!==6)throw Error('invalid recipe index row');
       const [id,keywords,categories,minutes,deals,nutrients]=row;
       if(!usableId(id)||ids.has(id)||typeof keywords!=='string'||typeof categories!=='string'||
@@ -575,6 +575,17 @@ function requestIndex(){
       return {id,keywords:normalize(keywords),categories:categories.split(' '),minutes,deals,
         nutrients:Object.fromEntries(nutrientKeys.map(key=>[key,nutrientValue(nutrients[key])]))};
     });
+    const buckets=new Map();
+    if(o.buckets!==undefined){
+      if(!o.buckets||typeof o.buckets!=='object'||Array.isArray(o.buckets)||
+         Object.keys(o.buckets).length>12)throw Error('invalid category pack index');
+      for(const [key,count] of Object.entries(o.buckets)){
+        if(!valid(key)||!Number.isSafeInteger(count)||count<=8||rows.filter(row=>row.categories.includes(key)).length!==count)
+          throw Error('stale category pack index');
+        buckets.set(key,count);
+      }
+    }
+    return {rows,buckets};
   })().catch(error=>{indexFetch=null;throw error;});
   return indexFetch;
 }
@@ -598,6 +609,43 @@ function requestCollection(){
   })().finally(()=>{fullFetch=null;});
   return fullFetch;
 }
+function parseRecipeCard(html,meta){
+  // Parse only matching cards in an inert template. Attach only after validation.
+  const tpl=document.createElement('template');tpl.innerHTML=html;
+  const source=tpl.content.firstElementChild;
+  if(tpl.content.children.length!==1||!source.matches('article.recipe-card')||source.id!=='recipe-'+meta.id||
+     JSON.stringify(readCard(source))!==JSON.stringify(meta))throw Error('recipe metadata differs');
+  return source;
+}
+function requestCategoryPack(key,ordered){
+  if(!bucketLoading.has(key)){
+    const job=(async()=>{
+      const path=sameOrigin('bucket-'+key+'.json',sameOrigin(searchSource));
+      const data=await (await receive(path)).json();
+      const expected=ordered.filter(row=>row.categories.includes(key));
+      if(data?.v!==1||data.revision!==revision||data.category!==key||
+         !Array.isArray(data.cards)||data.cards.length!==expected.length)throw Error('stale category pack');
+      return new Map(data.cards.map((row,i)=>{
+        if(!Array.isArray(row)||row.length!==2||row[0]!==expected[i].id||typeof row[1]!=='string')
+          throw Error('invalid category pack membership');
+        return row;
+      }));
+    })().catch(error=>{bucketLoading.delete(key);throw error;});
+    bucketLoading.set(key,job);
+  }
+  return bucketLoading.get(key);
+}
+function suitableCategoryPack(missing,ordered,buckets){
+  let best;
+  for(const [key,n] of buckets){
+    const other=missing.filter(meta=>!meta.categories.includes(key));
+    // Avoid downloading most of the catalogue or launching many extra requests.
+    if(other.length>4||n>missing.length*2||n>ordered.length*.5)continue;
+    const cost=n+2*other.length;
+    if(!best||cost<best.cost)best={key,cost};
+  }
+  return best?.key;
+}
 function requestCard(meta){
   if(stored.has(meta.id))return Promise.resolve(null);
   if(!loading.has(meta.id)){
@@ -606,12 +654,7 @@ function requestCard(meta){
       const data=await (await receive(path)).json();
       if(data?.v!==1||data.revision!==revision||data.id!==meta.id||typeof data.card!=='string')
         throw Error('stale recipe card');
-      // Parse inside an inert template. Only the current request can attach to the page.
-      const tpl=document.createElement('template');tpl.innerHTML=data.card;
-      const source=tpl.content.firstElementChild;
-      if(tpl.content.children.length!==1||!source.matches('article.recipe-card')||source.id!=='recipe-'+meta.id||
-         JSON.stringify(readCard(source))!==JSON.stringify(meta))throw Error('recipe metadata differs');
-      return source;
+      return parseRecipeCard(data.card,meta);
     })().finally(()=>loading.delete(meta.id));
     loading.set(meta.id,job);
   }
@@ -707,14 +750,17 @@ async function filterRecipes(){
   try{
     if(active&&!fullEntries){
       try{
-        const ordered=await requestIndex();
+        const {rows:ordered,buckets}=await requestIndex();
         if(!current())return;
         const selected=ordered.filter(match);
         const missing=selected.filter(meta=>!stored.has(meta.id));
-        // Broad queries and explicit full shelves avoid many individual requests.
-        if(missing.length>8)await all();
+        const key=missing.length>8?suitableCategoryPack(missing,ordered,buckets):undefined;
+        if(missing.length>8&&!key)await all();
         else{
-          const entries=await Promise.all(missing.map(async meta=>({meta,source:await requestCard(meta)})));
+          const pack=key?await requestCategoryPack(key,ordered):null;
+          if(!current())return;
+          const entries=await Promise.all(missing.map(async meta=>({meta,
+            source:pack?.has(meta.id)?parseRecipeCard(pack.get(meta.id),meta):await requestCard(meta)})));
           if(current())attachRecipes(entries,ordered);
         }
       }catch(error){if(!current())return;await all();}
