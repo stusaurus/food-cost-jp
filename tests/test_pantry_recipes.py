@@ -1276,3 +1276,22 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertEqual(compare_rows(reference,[])[0]["status"], "missing")
         self.assertEqual(compare_rows(reference,[[*source[:-1],"1"]])[0]["status"], "values-mismatch")
         self.assertEqual(compare_rows(reference,[[*source[:-1],None]])[0]["status"], "invalid-values")
+
+
+class MealBudgetTests(unittest.TestCase):
+    def test_budget_payload_keeps_prices_bounded_and_unknowns_unranked(self):
+        from datetime import datetime, timezone
+        from decimal import Decimal
+        from pantry_recipes import budget_payload, serving_estimate
+        offer = {"item": {"id": "shop:test", "quantity": {"count": 3}}, "price": Decimal(1000)}
+        plan = {"slug": "test-meal", "ingredients": [("pack-rice", "ごはん", "count", 1, "食")],
+                "chosen": [offer], "complete": True, "extras": [("卵", "1個", "主菜")]}
+        assert serving_estimate(plan, 1, budget_only=True) == [334, 1000]
+        assert serving_estimate(plan, 3, budget_only=True) == [1000, 1000]
+        assert serving_estimate(plan, 4, budget_only=True) == [1334, 2000]
+        other = dict(plan, slug="missing", chosen=[None], complete=False)
+        assert budget_payload([plan, other], datetime(2026, 12, 2, tzinfo=timezone.utc)) == {
+            "v": 1, "observed": "2026-12-02T00:00:00+00:00", "total": 2,
+            "rows": [["test-meal", True, [[334, 1000], [667, 1000], [1000, 1000],
+                                          [1334, 2000], [1667, 2000], [2000, 2000]]]],
+        }

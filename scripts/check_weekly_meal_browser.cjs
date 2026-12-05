@@ -24,7 +24,7 @@ const server=createServer((req,res)=>{
   await page.goto(base+'saved/');
   const panel=page.locator('[data-recipe-week]');
   const reuse=panel.locator('[data-week-reuse]');
-  await panel.locator('summary').click();
+  await panel.locator(':scope > summary').click();
   A.ok(await panel.locator('[data-week-save]').isDisabled());
   A.equal(await panel.locator('[data-week-tally]').textContent(),'0 / 7日');
   A.ok(!(await panel.locator('[data-week-shop]').isVisible()));
@@ -34,7 +34,7 @@ const server=createServer((req,res)=>{
   const recipe=page.locator('#recipe-'+slug);
   await recipe.locator('[data-recipe-save]').click();
   await page.goto(base+'saved/');
-  await panel.locator('summary').click();
+  await panel.locator(':scope > summary').click();
   const day=panel.locator('[data-week-day]'),meal=panel.locator('[data-week-recipe]'),serves=panel.locator('[data-week-servings]'),save=panel.locator('[data-week-save]');
   await meal.selectOption(slug);await serves.selectOption('2');await save.click();
   A.ok(!(await reuse.isVisible()));
@@ -67,11 +67,11 @@ const server=createServer((req,res)=>{
   A.match(await amount.textContent(),/乾燥緑レンズ豆 30g/);
   A.match(await amount.textContent(),/買い足し不要/);
   await page.reload();
-  await panel.locator('summary').click();
+  await panel.locator(':scope > summary').click();
   A.equal(await panel.locator('[data-week-tally]').textContent(),'2 / 7日');
   await panel.locator('[data-week-shop]').click();
   const second=await ctx.newPage();await second.goto(base+'saved/');
-  const other=second.locator('[data-recipe-week]');await other.locator('summary').click();
+  const other=second.locator('[data-recipe-week]');await other.locator(':scope > summary').click();
   await other.locator('[data-week-jump="6"]').click();
   await other.locator('[data-week-recipe]').selectOption('');
   await other.locator('[data-week-save]').click();

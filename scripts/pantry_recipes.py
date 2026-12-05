@@ -150,7 +150,7 @@ def scale_extra_quantity(quantity, servings):
     return quantity if servings == 1 else f"{quantity}（人数に合わせて調整）"
 
 
-def serving_estimate(plan, servings):
+def serving_estimate(plan, servings, *, budget_only=False):
     """Keep selected offers fixed; estimate new package counts, not a new ranking."""
     if type(servings) is not int or not 1 <= servings <= 6:
         raise ValueError("servings must be 1–6")
@@ -181,8 +181,12 @@ def serving_estimate(plan, servings):
     rows.extend([label, scale_extra_quantity(quantity, servings), "別途用意・価格未確認"] for label, quantity, _ in plan["extras"])
     used = purchase = None
     if complete:
-        used = money(sum((price * required / total for _, total, price, required in packages.values()), Decimal(0)))
-        purchase = money(sum((price * (required / total).to_integral_value(rounding=ROUND_CEILING) for _, total, price, required in packages.values()), Decimal(0)))
+        used_value = sum((price * required / total for _, total, price, required in packages.values()), Decimal(0))
+        buy_value = sum((price * (required / total).to_integral_value(rounding=ROUND_CEILING) for _, total, price, required in packages.values()), Decimal(0))
+        if budget_only:
+            return [int(v.to_integral_value(rounding=ROUND_CEILING)) for v in (used_value, buy_value)]
+        used = money(used_value)
+        purchase = money(buy_value)
         shown = set()
         for row, offer in zip(rows, plan["chosen"]):
             ident = str(offer["item"]["id"])
@@ -191,6 +195,8 @@ def serving_estimate(plan, servings):
                 sets = (required / total).to_integral_value(rounding=ROUND_CEILING)
                 row[2] += f"／必要 {sets:f}セット"
                 shown.add(ident)
+    if budget_only:
+        return None
     totals = recipe_nutrition_totals(plan)
     nutrients = []
     if totals:
@@ -235,6 +241,19 @@ def render_serving_calculator(plan):
             '<div data-serving-output aria-live="polite"></div>'
             '<p class="recipe-serving-note">掲載食材の購入額は同じ商品を必要セット数だけ購入する場合の参考値。'
             '手持ち在庫・追加食材の価格・配送先別送料は含みません。栄養合計は登録材料の参考値です。</p></details>')
+
+
+def budget_payload(plans, updated):
+    """One-dish quotes only; incomplete displayed prices are not eligible."""
+    rows = []
+    for plan in plans:
+        if not plan["complete"] or not plan["ingredients"]:
+            continue
+        quotes = [serving_estimate(plan, n, budget_only=True) for n in range(1, 7)]
+        if any(q is None or not 0 < q[0] <= q[1] <= 10_000_000 for q in quotes):
+            continue
+        rows.append([plan["slug"], bool(plan["extras"]), quotes])
+    return {"v": 1, "observed": updated.isoformat(), "total": len(plans), "rows": rows}
 
 
 def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_items=3, defer_collection=False, open_collection=False, collection_output=None):
@@ -371,6 +390,7 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
         target.mkdir(parents=True, exist_ok=True)
         compact = lambda data: json.dumps(data, ensure_ascii=False, separators=(",", ":"))
         (target / "index.json").write_text(compact({"v": 1, "revision": revision, "rows": search_rows}), encoding="utf-8")
+        (collection_output / "budget-v1.json").write_text(compact(budget_payload(plans, updated)), encoding="utf-8")
         for row, card in zip(search_rows, cards[3:], strict=True):
             slug = row[0]
             if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", slug):
@@ -418,6 +438,21 @@ def render_saved_recipes(*, collection_route=False):
     servings_options = "".join(f'<option value="{n}">{n}人前</option>' for n in range(1, 7))
     week_days = "".join(f'<li><button type="button" data-week-jump="{i}"><span>{day}曜</span>'
                         f'<strong data-week-summary="{i}">未定</strong></button></li>' for i, day in enumerate(days))
+    budget = ('<details class="meal-budget" data-meal-budget hidden>'
+              '<summary>予算を決めて、献立の候補を見る</summary>'
+              '<div class="meal-budget-body"><p>食事1回・1品分の参考額です。掲載食材だけを計算し、週合計や決済額は表示しません。</p>'
+              '<div class="meal-budget-options">'
+              '<label>目安の上限（円）<input data-budget-limit type="text" value="500" inputmode="numeric" maxlength="5" autocomplete="off"></label>'
+              f'<label>何人前？<select data-budget-servings>{servings_options}</select></label>'
+              '<label>どの費用を見る？<select data-budget-mode><option value="used">使う分の費用</option>'
+              '<option value="buy">掲載食材を買う金額</option></select></label></div>'
+              '<label class="meal-budget-check"><input data-budget-partial type="checkbox"> 別途用意する食材の価格が未確認でも表示する</label>'
+              '<button type="button" data-budget-run>候補を確認</button>'
+              '<p role="status" aria-live="polite" data-budget-status></p>'
+              '<ul data-budget-results></ul>'
+              '<p class="fine">在庫・追加食材・配送先別送料は反映しません。使う分は内容量で按分し、1円未満は切り上げます。購入額は同じ掲載商品を必要セット数購入する場合です。</p>'
+              '</div></details><script defer src="../assets/meal-budget.js"></script>'
+              '<link rel="stylesheet" href="../assets/meal-budget.css">') if collection_route else ''
     weekly = ('<details class="recipe-week" data-recipe-week hidden id="meal-week">'
               '<summary><span>夕食の予定</span><strong>1週間の献立</strong><small data-week-tally>0 / 7日</small></summary>'
               '<div class="recipe-week-body"><p>保存した料理を、月曜から日曜までの夕食に。届く日が分かってから曜日を選べます。</p>'
@@ -427,7 +462,7 @@ def render_saved_recipes(*, collection_route=False):
               '<label>保存した料理<select data-week-recipe><option value="">未定</option></select></label>'
               f'<label>人数<select data-week-servings>{servings_options}</select></label>'
               '<button type="button" data-week-save>この曜日を保存</button></div>'
-              '<p role="status" data-week-status></p>'
+              '<p role="status" data-week-status></p>' + budget +
               '<section class="recipe-week-reuse" data-week-reuse hidden><h3>この献立で使い回せる食材</h3>'
               '<p>同じ食材・単位で分量が分かるものを曜日ごとに表示。必要量の目安で、在庫や消費期限は反映していません。</p>'
               '<ul></ul></section>'
