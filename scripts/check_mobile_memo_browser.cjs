@@ -21,10 +21,15 @@ const server=createServer((req,res)=>{
    const page=await browser.newPage({viewport:{width,height:844},hasTouch:width<500});
    const failures=[];page.on('pageerror',e=>failures.push(e.message));
    await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
-   for(const route of ['', 'deals/', 'categories/pack-rice/', 'categories/retort-curry/']){
+   for(const route of ['', 'deals/', 'categories/pack-rice/', 'categories/retort-curry/', 'guides/pack-rice-24-servings-cost/', 'guides/pasta-500g-cost/', 'guides/oatmeal-1kg-cost/']){
     await page.goto(base+route);
     const memo=page.locator('[data-open-saved-mobile]'),fab=page.locator('.saved-fab');
-    A.equal(await fab.isVisible(),width>=760);
+    const openDesktop=async()=>{
+     if(route==='guides/pack-rice-24-servings-cost/' && await page.locator('#pack-rice-planner').count())
+      await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+     await fab.waitFor({state:'visible'});
+    };
+    if(width<760) A.equal(await fab.isVisible(),false,route);else await openDesktop();
     const target=page.locator('[data-save-product]').first();
     if(await target.count()){
      if(await target.getAttribute('aria-pressed')!=='true')await target.click();
@@ -35,7 +40,7 @@ const server=createServer((req,res)=>{
      if(await target.count())A.match(await memo.locator('[data-saved-count]').textContent(),/^[1-9][0-9]*$/);
      A.equal(new URL(await memo.getAttribute('href'),base+route).pathname,'/food-cost-jp/saved/');
      await memo.click();
-    }else await fab.click();
+    }else{await openDesktop();await fab.click();}
     const dialog=page.getByRole('dialog',{name:'買い物メモ'});
     A.ok(await dialog.isVisible());
     const item=dialog.locator('.saved-item');
@@ -51,6 +56,39 @@ const server=createServer((req,res)=>{
       const remove=page.locator('[data-remove-compare]');
       await (await remove.isVisible()?remove:page.locator('[data-clear-compare]')).click();
       A.ok(await memo.evaluate(el=>el===document.activeElement));
+     }
+    }
+    if(route.startsWith('guides/')){
+     const buy=page.locator('main .podium-card a[data-affiliate][href^="https://"]').first();
+     if(await buy.count()){
+      A.match(await buy.getAttribute('rel'),/sponsored/);
+      await buy.click({trial:true});
+     }
+     if(width===390 && process.env.PROOF_DIR && route==='guides/pasta-500g-cost/'){
+      await page.locator('[data-toast]').waitFor({state:'hidden'});
+      const sh=tag=>page.screenshot({path:join(process.env.PROOF_DIR,engine+'-guide-'+tag+'-390.png')});
+      const claim=async (expectOverlap)=>{
+       const result=await page.evaluate((expectOverlap)=>{
+        const button=document.querySelector('.saved-fab'),b=button.getBoundingClientRect();
+        const r=document.createRange();
+        const ts=Array.from(document.querySelectorAll('.podium-name')).filter(x=>x.textContent.length>8);
+        const target=ts.find(x=>{r.selectNodeContents(x);return [...r.getClientRects()].some(z=>z.right>innerWidth-111)})||ts[0];
+        if(!target)return null;
+        r.selectNodeContents(target);
+        const line=[...r.getClientRects()].find(z=>z.right>innerWidth-111)||r.getBoundingClientRect();
+        const y=expectOverlap?b.top+b.height*.5:innerHeight-36;
+        window.scrollBy({top:line.top+line.height*.5-y,behavior:'instant'});
+        r.selectNodeContents(target);
+        return {visible:!!button.getClientRects().length, overlap:[...r.getClientRects()].some(z=>z.bottom>b.top&&z.top<b.bottom&&z.right>b.left&&z.left<b.right), name:target.textContent};
+       },expectOverlap);
+       A.ok(result?.name,'need a real product label');
+       A.equal(result.visible,expectOverlap);
+       A.equal(result.overlap,expectOverlap);
+      };
+      await claim(false);await sh('after');
+      if(process.env.BEFORE_DIR){
+       await page.goto(base+route+'?before');await claim(true);await sh('before');
+      }
      }
     }
     if(route.startsWith('categories/')){
@@ -76,7 +114,6 @@ const server=createServer((req,res)=>{
       await page.screenshot({path:join(process.env.PROOF_DIR,engine+'-category-after-390.png')});
       if(process.env.BEFORE_DIR){
        await page.goto(base+route+'?before');
-       A.ok(await page.locator('.saved-fab').isVisible());
        await page.evaluate(()=>document.querySelector('#included').scrollIntoView({behavior:'instant'}));
        await page.screenshot({path:join(process.env.PROOF_DIR,engine+'-category-before-390.png')});
       }
@@ -85,7 +122,7 @@ const server=createServer((req,res)=>{
    }
    A.deepEqual(failures,[]);
    await page.close();
-   console.log(engine,width,'inline mobile / desktop drawer, count and storage, restored focus, category sticky menu and merchant target');
+   console.log(engine,width,'inline mobile / desktop drawer, count and storage, restored focus, category sticky menu, editorial guides, and merchant targets');
   }
   if(!process.env.ONLY_WIDTH || Number(process.env.ONLY_WIDTH)===390){
    const jsFree=await pw[engine].launch();
@@ -99,7 +136,7 @@ const server=createServer((req,res)=>{
      }
      return r.abort();
     });
-    for(const route of ['', 'categories/pack-rice/']){
+    for(const route of ['', 'categories/pack-rice/', 'guides/pasta-500g-cost/']){
      await page.goto(base+route);const link=page.locator('[data-open-saved-mobile]');
      const href=new URL(await link.getAttribute('href'),base+route).href;
      await Promise.all([page.waitForURL(href),link.click()]);

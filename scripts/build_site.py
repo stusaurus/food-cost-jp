@@ -1990,7 +1990,7 @@ output.innerHTML='<table style="width:100%;min-width:540px;text-align:left"><the
 <p class="note">最終価格確認: {updated:%Y-%m-%d %H:%M} JST</p></div>
 <div class="category-hero-art {category['id']}">{category_illustration(category['id'])}</div>
 </div></header>
-{service_shortcuts_html()}
+{service_shortcuts_html(mobile_memo=True)}
 <main class="wrap">
 <nav aria-label="パンくず"><a href="../../">マルシェ</a> / <a href="../../categories/{category['id']}/">{html.escape(category['name'])}</a> / {html.escape(spec['title'])}</nav>
 {planner}
@@ -2005,7 +2005,7 @@ output.innerHTML='<table style="width:100%;min-width:540px;text-align:left"><the
 {more}
 {faq_html(faqs)}
 <section class="section explain"><h2>もっと広く比較する</h2><p><a class="finder-go" href="../../categories/{category['id']}/">{html.escape(category['name'])}の全ランキングを見る →</a></p></section>
-{utility_panels_html()}
+{utility_panels_html(mobile_memo=True)}
 </main><script>{JS}</script>
 {'<script defer src="../../assets/pack-rice-planner.js"></script>' if offer_planner else ''}
 {'<script defer src="../../assets/pack-rice-quantity-only.js"></script>' if quantity_fallback else ''}
