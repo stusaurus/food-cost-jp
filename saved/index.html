@@ -264,7 +264,7 @@ gtag('config','G-GFVSZ8YDQ5',{site_id:'food_cost_jp',operator_test:window.foodCo
 <h1>保存した商品の<br>値下がりだけ追う。</h1>
 <p class="lead">「あとで見る」に入れた商品を、最新の楽天取得データと照合して確認します。</p>
 <div class="hero-tags"><span class="hero-tag">現在価格</span><span class="hero-tag">前回比</span><span class="hero-tag">記録内最安</span></div>
-<p class="note">サイト最終更新: 2026-12-06 12:25 JST</p></div>
+<p class="note">サイト最終更新: 2026-12-06 12:45 JST</p></div>
 <div class="category-hero-art"><img class="guide-mascot" src="https://stusaurus.github.io/food-cost-jp/assets/marche-rice.webp" width="768" height="512" alt="" loading="lazy"></div></div></header>
 <nav class="service-shortcuts" aria-label="主要メニュー">
 <a href="https://stusaurus.github.io/food-cost-jp/"><span>⌂</span>トップ</a>
@@ -662,7 +662,7 @@ if((saved.length||compared.length)&&typeof fetch==='function')fetch('https://stu
 </script><script>
 (()=>{
 const KEY='food_cost_saved_v1';
-const CATEGORY_META={"pack-rice": {"name": "パックご飯", "metric": "per_serving", "unit": "1食あたり"}, "rice": {"name": "米", "metric": "per_kg", "unit": "1kgあたり"}, "carbonated-water": {"name": "炭酸水", "metric": "per_liter", "unit": "1Lあたり"}, "oatmeal": {"name": "オートミール", "metric": "per_100g", "unit": "100gあたり"}, "mineral-water": {"name": "ミネラルウォーター", "metric": "per_liter", "unit": "1Lあたり"}, "pasta": {"name": "パスタ", "metric": "per_100g", "unit": "100gあたり"}, "granola": {"name": "グラノーラ", "metric": "per_100g", "unit": "100gあたり"}, "retort-curry": {"name": "レトルトカレー", "metric": "per_serving", "unit": "1食あたり"}, "bag-noodles": {"name": "袋麺", "metric": "per_serving", "unit": "1食あたり"}, "cup-noodles": {"name": "カップ麺", "metric": "per_serving", "unit": "1食あたり"}, "dried-wakame": {"name": "乾燥わかめ", "metric": "per_100g", "unit": "100gあたり"}, "dry-udon": {"name": "乾燥うどん", "metric": "per_100g", "unit": "100gあたり"}, "cake-flour": {"name": "薄力粉", "metric": "per_100g", "unit": "100gあたり"}};
+const CATEGORY_META={"pack-rice": {"name": "パックご飯", "metric": "per_serving", "unit": "1食あたり"}, "rice": {"name": "米", "metric": "per_kg", "unit": "1kgあたり"}, "carbonated-water": {"name": "炭酸水", "metric": "per_liter", "unit": "1Lあたり"}, "oatmeal": {"name": "オートミール", "metric": "per_100g", "unit": "100gあたり"}, "mineral-water": {"name": "ミネラルウォーター", "metric": "per_liter", "unit": "1Lあたり"}, "pasta": {"name": "パスタ", "metric": "per_100g", "unit": "100gあたり"}, "granola": {"name": "グラノーラ", "metric": "per_100g", "unit": "100gあたり"}, "retort-curry": {"name": "レトルトカレー", "metric": "per_serving", "unit": "1食あたり"}, "bag-noodles": {"name": "袋麺", "metric": "per_serving", "unit": "1食あたり"}, "cup-noodles": {"name": "カップ麺", "metric": "per_serving", "unit": "1食あたり"}, "dried-wakame": {"name": "乾燥わかめ", "metric": "per_100g", "unit": "100gあたり"}, "dry-udon": {"name": "乾燥うどん", "metric": "per_100g", "unit": "100gあたり"}, "cake-flour": {"name": "薄力粉", "metric": "per_100g", "unit": "100gあたり"}, "dry-somen": {"name": "乾燥そうめん", "metric": "per_100g", "unit": "100gあたり"}};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const money=n=>'¥'+Number(n||0).toLocaleString('ja-JP',{maximumFractionDigits:1});
 const compact=s=>{s=String(s||'').replace(/[【】\[\]〈〉《》]/g,' ').replace(/\s*[｜|／/]\s*/g,' ').replace(/\s+/g,' ').trim();return s.length>64?s.slice(0,63)+'…':s};

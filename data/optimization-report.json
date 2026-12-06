@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T12:25:56.103752+09:00",
+  "generated_at": "2026-12-06T12:45:02.394844+09:00",
   "site_id": "food_cost_jp",
   "inventory": {
     "pack-rice": {
@@ -186,18 +186,18 @@
         "fetch_errors": 0,
         "queries": 3,
         "fetched": 90,
-        "normalized": 39,
+        "normalized": 40,
         "exact_duplicates": 6,
         "practical_duplicates": 0,
-        "accepted_unique": 33,
+        "accepted_unique": 34,
         "included_available": 16,
-        "shipping_unknown_available": 17,
+        "shipping_unknown_available": 18,
         "displayed_included": 16,
-        "displayed_shipping_unknown": 17,
+        "displayed_shipping_unknown": 18,
         "reasons": {
           "missing_category_evidence": 18,
           "set_count_conflict": 13,
-          "ambiguous_quantity": 14,
+          "ambiguous_quantity": 13,
           "limited_purchase": 2,
           "wrong_product_type": 4
         },
@@ -279,7 +279,7 @@
         }
       },
       "included_count": 16,
-      "shipping_unknown_count": 17,
+      "shipping_unknown_count": 18,
       "history_ready_count": 16,
       "history_ready_rate": 1.0
     },
@@ -547,8 +547,8 @@
             "【ふるさと納税】キャンドル薄力小麦粉 1kg×12袋 薄力粉 小麦粉 手作り お菓子 うどん 12kg 業務用 まとめ買い"
           ],
           "missing_category_evidence": [
-            "【 スーパーSALE エントリーでP10倍 】雪和食品 デュラム小麦粉セモリナ 1kg",
-            "【楽天1位】 ドライクランベリーソフト＆モイスト 1kg"
+            "【楽天1位】 ドライクランベリーソフト＆モイスト 1kg",
+            "【 スーパーSALE エントリーでP10倍 】雪和食品 デュラム小麦粉セモリナ 1kg"
           ],
           "limited_purchase": [
             "【ふるさと納税】【全2回定期便】「麦の匠」デュラムセモリナ100％スパゲッティ300g×40袋/ パスタ 国産 貝塚産 麺 もちもち 大阪府貝塚市 | パスタ 国産パスタ 貝塚産パスタ パスタ麺 もちもちパスタ スパゲティ 国産スパゲッティ 貝塚産スパゲティ スパゲッティ",
@@ -569,17 +569,17 @@
         "fetch_errors": 0,
         "queries": 3,
         "fetched": 90,
-        "normalized": 30,
+        "normalized": 31,
         "exact_duplicates": 0,
         "practical_duplicates": 0,
-        "accepted_unique": 30,
+        "accepted_unique": 31,
         "included_available": 15,
-        "shipping_unknown_available": 15,
+        "shipping_unknown_available": 16,
         "displayed_included": 15,
-        "displayed_shipping_unknown": 15,
+        "displayed_shipping_unknown": 16,
         "reasons": {
           "wrong_product_type": 20,
-          "ambiguous_quantity": 27,
+          "ambiguous_quantity": 26,
           "restricted_or_selectable_product": 9,
           "missing_category_evidence": 2,
           "limited_purchase": 2
@@ -610,12 +610,12 @@
             "after": "フルーツグラノラ グラノーラ 脂質70％オフ ケロッグ 1kg×4袋 訳あり 賞味期限2026年12月31日 アウトレットコストコ 通販 関連商品 フルグラ フルーツグラノーラ"
           },
           {
-            "before": "【 スーパーSALE エントリーでP10倍 】アルカン マイベストグラノーラ オリジナル 200g",
-            "after": "アルカン マイベストグラノーラ オリジナル 200g"
-          },
-          {
             "before": "ラブクランチ オーガニックグラノーラ チョコ ベリー 907gx3袋 ネイチャーズパス コストコ 通販 送料無料",
             "after": "ラブクランチ オーガニックグラノーラ チョコ ベリー 907gx3袋 ネイチャーズパス コストコ 通販"
+          },
+          {
+            "before": "【 スーパーSALE エントリーでP10倍 】アルカン マイベストグラノーラ オリジナル 200g",
+            "after": "アルカン マイベストグラノーラ オリジナル 200g"
           },
           {
             "before": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]カルビー フルグラ 700g×6袋入｜ 送料無料 フルーツグラノーラ 食物繊維 オリゴ糖 ビタミン",
@@ -661,7 +661,7 @@
         }
       },
       "included_count": 15,
-      "shipping_unknown_count": 15,
+      "shipping_unknown_count": 16,
       "history_ready_count": 14,
       "history_ready_rate": 0.9333
     },
@@ -673,18 +673,18 @@
         "fetch_errors": 0,
         "queries": 5,
         "fetched": 150,
-        "normalized": 55,
-        "exact_duplicates": 4,
+        "normalized": 53,
+        "exact_duplicates": 3,
         "practical_duplicates": 0,
-        "accepted_unique": 51,
+        "accepted_unique": 50,
         "included_available": 15,
-        "shipping_unknown_available": 36,
+        "shipping_unknown_available": 35,
         "displayed_included": 15,
         "displayed_shipping_unknown": 20,
         "reasons": {
-          "restricted_or_selectable_product": 49,
+          "restricted_or_selectable_product": 52,
           "ambiguous_quantity": 25,
-          "wrong_product_type": 12,
+          "wrong_product_type": 11,
           "limited_purchase": 3,
           "missing_category_evidence": 6
         },
@@ -702,12 +702,12 @@
             "after": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]ハチ食品 スパイシーカレー お徳用 中辛 (180g×10袋)×4個入｜ Hachi レトルトカレー 10P 中辛"
           },
           {
-            "before": "カゴメ 大豆ミートのキーマカレー 180g×30個入｜ 送料無料 カレー レトルト 野菜 レトルトカレー ヴィーガン",
-            "after": "カゴメ 大豆ミートのキーマカレー 180g×30個入｜ カレー レトルト 野菜 レトルトカレー ヴィーガン"
-          },
-          {
             "before": "神戸アールティー チキンココナッツカレー 180g×10箱 ≪パッケージ版≫ 送料無料 Chicken Coconut Curry レトルトカレー マイルド 鶏肉 長期保存 常温保存 ギフト まとめ買い セット商品",
             "after": "神戸アールティー チキンココナッツカレー 180g×10箱 ≪パッケージ版≫ Chicken Coconut Curry レトルトカレー マイルド 鶏肉 長期保存 常温保存 ギフト まとめ買い セット商品"
+          },
+          {
+            "before": "カゴメ 大豆ミートのキーマカレー 180g×30個入｜ 送料無料 カレー レトルト 野菜 レトルトカレー ヴィーガン",
+            "after": "カゴメ 大豆ミートのキーマカレー 180g×30個入｜ カレー レトルト 野菜 レトルトカレー ヴィーガン"
           },
           {
             "before": "神戸アールティー トマトベースのベジタブルカレー 180g×10箱 ≪パッケージ版≫ 送料無料 Tomato Vegetable Curry レトルトカレー 野菜 長期保存 常温保存 ギフト まとめ買い セット商品",
@@ -788,8 +788,8 @@
         "displayed_included": 5,
         "displayed_shipping_unknown": 20,
         "reasons": {
-          "wrong_product_type": 29,
-          "set_count_conflict": 57,
+          "wrong_product_type": 31,
+          "set_count_conflict": 55,
           "ambiguous_quantity": 38,
           "restricted_or_selectable_product": 40,
           "missing_category_evidence": 9
@@ -804,12 +804,12 @@
             "after": "サッポロ一番 みそラーメン 5食×6袋入 30食"
           },
           {
-            "before": "サッポロ一番　塩らーめん　5食×6袋入　30食",
-            "after": "サッポロ一番 塩らーめん 5食×6袋入 30食"
-          },
-          {
             "before": "サッポロ一番　しょうゆ味　5食×6袋入　30食入",
             "after": "サッポロ一番 しょうゆ味 5食×6袋入 30食入"
+          },
+          {
+            "before": "サッポロ一番　塩らーめん　5食×6袋入　30食",
+            "after": "サッポロ一番 塩らーめん 5食×6袋入 30食"
           },
           {
             "before": "【期間限定特売】サンヨー食品 サッポロ一番 みそラーメン 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん",
@@ -857,8 +857,8 @@
           ],
           "ambiguous_quantity": [
             "サンヨー食品 サッポロ一番 みそラーメン 1箱5食入×6袋",
-            "サンヨー食品 サッポロ一番 しょうゆ味 1箱5食入×6袋",
-            "サンヨー食品 サッポロ一番 塩らーめん 1箱5食入×6袋"
+            "サンヨー食品 サッポロ一番 塩らーめん 1箱5食入×6袋",
+            "サンヨー食品 サッポロ一番 しょうゆ味 1箱5食入×6袋"
           ],
           "restricted_or_selectable_product": [
             "【選べるセット】【サンヨー食品】サッポロ一番 袋麺5食パック＜4種から選べる 6袋セット(30食分)＞ (しょうゆ/しお/みそ/塩とんこつ)",
@@ -1083,16 +1083,16 @@
         "fetch_errors": 0,
         "queries": 6,
         "fetched": 151,
-        "normalized": 31,
+        "normalized": 32,
         "exact_duplicates": 6,
         "practical_duplicates": 0,
-        "accepted_unique": 25,
-        "included_available": 5,
+        "accepted_unique": 26,
+        "included_available": 6,
         "shipping_unknown_available": 20,
-        "displayed_included": 5,
+        "displayed_included": 6,
         "displayed_shipping_unknown": 20,
         "reasons": {
-          "restricted_or_selectable_product": 75,
+          "restricted_or_selectable_product": 74,
           "missing_category_evidence": 10,
           "ambiguous_quantity": 31,
           "wrong_product_type": 2,
@@ -1174,10 +1174,10 @@
           ]
         }
       },
-      "included_count": 5,
+      "included_count": 6,
       "shipping_unknown_count": 20,
-      "history_ready_count": 4,
-      "history_ready_rate": 0.8
+      "history_ready_count": 5,
+      "history_ready_rate": 0.8333
     },
     "cake-flour": {
       "name": "薄力粉",
@@ -1187,8 +1187,8 @@
         "fetch_errors": 0,
         "queries": 5,
         "fetched": 141,
-        "normalized": 78,
-        "exact_duplicates": 8,
+        "normalized": 79,
+        "exact_duplicates": 9,
         "practical_duplicates": 0,
         "accepted_unique": 70,
         "included_available": 3,
@@ -1197,9 +1197,9 @@
         "displayed_shipping_unknown": 20,
         "reasons": {
           "wrong_product_type": 14,
-          "ambiguous_quantity": 14,
-          "missing_category_evidence": 25,
-          "restricted_or_selectable_product": 9,
+          "ambiguous_quantity": 13,
+          "missing_category_evidence": 26,
+          "restricted_or_selectable_product": 8,
           "reviewed_pack_count_conflict": 1
         },
         "cleaned_examples": [
@@ -1232,20 +1232,20 @@
             "after": "熊本製粉 熊本県産 薄力小麦粉 肥後のいずみ 800g"
           },
           {
+            "before": "【国産】岩手県産・小麦粉（薄力粉）　500g（HZ)",
+            "after": "【国産】岩手県産・小麦粉（薄力粉） 500g（HZ)"
+          },
+          {
+            "before": "【 スーパーSALE エントリーでP10倍 】桜井食品 岐阜県産 薄力粉 500g × 3袋 【国産 国内産 小麦粉 まとめ買い】",
+            "after": "桜井食品 岐阜県産 薄力粉 500g × 3袋 【国産 国内産 小麦粉 まとめ買い】"
+          },
+          {
             "before": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]桜井食品 岐阜県産 薄力粉 500g×12袋入｜ 送料無料 薄力粉 国産 小麦粉 はくりきこ",
             "after": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]桜井食品 岐阜県産 薄力粉 500g×12袋入｜ 薄力粉 国産 小麦粉 はくりきこ"
           },
           {
             "before": "共立食品 北海道産薄力粉 ドルチェ 500g×6袋入｜ 送料無料 一般食品 小麦粉 薄力粉 製菓材料 菓子材料",
             "after": "共立食品 北海道産薄力粉 ドルチェ 500g×6袋入｜ 一般食品 小麦粉 薄力粉 製菓材料 菓子材料"
-          },
-          {
-            "before": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]共立食品 北海道産薄力粉 ドルチェ 500g×6袋入｜ 送料無料 一般食品 小麦粉 薄力粉 製菓材料 菓子材料",
-            "after": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]共立食品 北海道産薄力粉 ドルチェ 500g×6袋入｜ 一般食品 小麦粉 薄力粉 製菓材料 菓子材料"
-          },
-          {
-            "before": "【国産】岩手県産・小麦粉（薄力粉）　500g（HZ)",
-            "after": "【国産】岩手県産・小麦粉（薄力粉） 500g（HZ)"
           },
           {
             "before": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]日清製粉ウェルナ 日清 フラワー チャック付 500g×12袋入｜ 送料無料 小麦粉 薄力粉 顆粒 料理",
@@ -1266,7 +1266,7 @@
           "missing_category_evidence": [
             "日清 フラワー 密封チャック付(1kg)【日清製粉ウェルナ】",
             "ムソー 北海道産 てんさい含蜜糖 500g 20袋セット",
-            "【送料無料】★まとめ買い★　日清製粉ウェルナ　日清 バイオレット　チャック付　1KG　×15個【イージャパンモール】"
+            "【 スーパーSALE エントリーでP10倍 】日穀製粉 おいしいすいとん 900g × 3袋 【すいとん粉 にっこく まとめ買い 】"
           ],
           "restricted_or_selectable_product": [
             "日清 フラワー 薄力粉小麦粉 1kg ギフト 御祝 熨斗",
@@ -1282,12 +1282,104 @@
       "shipping_unknown_count": 20,
       "history_ready_count": 0,
       "history_ready_rate": 0.0
+    },
+    "dry-somen": {
+      "name": "乾燥そうめん",
+      "comparison_unit": "100gあたり",
+      "publication_status": "active",
+      "quality_audit": {
+        "fetch_errors": 0,
+        "queries": 7,
+        "fetched": 210,
+        "normalized": 23,
+        "exact_duplicates": 1,
+        "practical_duplicates": 0,
+        "accepted_unique": 22,
+        "included_available": 7,
+        "shipping_unknown_available": 15,
+        "displayed_included": 7,
+        "displayed_shipping_unknown": 15,
+        "reasons": {
+          "restricted_or_selectable_product": 132,
+          "wrong_product_type": 13,
+          "ambiguous_quantity": 32,
+          "missing_category_evidence": 10
+        },
+        "cleaned_examples": [
+          {
+            "before": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]麺有楽 播州そうめん 500g×20袋入｜ 送料無料 そうめん 乾麺 袋麺",
+            "after": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]麺有楽 播州そうめん 500g×20袋入｜ そうめん 乾麺 袋麺"
+          },
+          {
+            "before": "麺有楽 播州そうめん 500g×20袋入｜ 送料無料 そうめん 乾麺 袋麺",
+            "after": "麺有楽 播州そうめん 500g×20袋入｜ そうめん 乾麺 袋麺"
+          },
+          {
+            "before": "麺有楽 播州そうめん 500g×20袋入｜ 送料無料 そうめん 乾麺 袋麺",
+            "after": "麺有楽 播州そうめん 500g×20袋入｜ そうめん 乾麺 袋麺"
+          },
+          {
+            "before": "手延べ素麺揖保乃糸 上級 1kg 送料無料",
+            "after": "手延べ素麺揖保乃糸 上級 1kg"
+          },
+          {
+            "before": "【ネット限定 送料無料】家庭用手延べそうめん No.90（5kg）ゆで時間90秒 (AR-63S) そうめん レシピ 三輪山本 大箱そうめん ソーメン自宅用 おいしい 素麺（そうめん）",
+            "after": "【ネット限定 】家庭用手延べそうめん No.90（5kg）ゆで時間90秒 (AR-63S) そうめん レシピ 三輪山本 大箱そうめん ソーメン自宅用 おいしい 素麺（そうめん）"
+          },
+          {
+            "before": "石丸製麺 寒造そうめん 400g×20袋入｜ 送料無料 そうめん 乾麺 袋麺",
+            "after": "石丸製麺 寒造そうめん 400g×20袋入｜ そうめん 乾麺 袋麺"
+          },
+          {
+            "before": "麺有楽 そうめん 270g×30袋入｜ 送料無料 そうめん 乾麺 袋麺",
+            "after": "麺有楽 そうめん 270g×30袋入｜ そうめん 乾麺 袋麺"
+          },
+          {
+            "before": "麺有楽 播州そうめん 500g×20袋入｜ 送料無料 そうめん 乾麺 袋麺",
+            "after": "麺有楽 播州そうめん 500g×20袋入｜ そうめん 乾麺 袋麺"
+          },
+          {
+            "before": "はくばく こどもそうめん プレーン 200g×10袋入｜ 送料無料 乾麺 袋 素麺",
+            "after": "はくばく こどもそうめん プレーン 200g×10袋入｜ 乾麺 袋 素麺"
+          },
+          {
+            "before": "【送料無料】雲仙颪 手延べ素麺 500gx18袋 島原雲仙農業協同組合",
+            "after": "雲仙颪 手延べ素麺 500gx18袋 島原雲仙農業協同組合"
+          }
+        ],
+        "rejection_samples": {
+          "restricted_or_selectable_product": [
+            "出産 内祝い お返し 播州そうめん 乾麺 (500g：250g×2)(k-s) お歳暮 ギフト 冬ギフト プレゼント 結婚内祝い 出産内祝い 新築祝い 快気祝い 香典返し お礼 食品 非常食 保存食 日持ちする 名入れ お取り寄せ グルメ 記念品 施設",
+            "乾麺 送料無料 そうめん お徳用 北海道産地粉を使用した 北海道 ソーメン 500g×2箱 40袋 藤原製麺 素麺 国産小麦 ギフト のし対応 防災 備蓄用 非常食 自宅用 買い置き",
+            "【送料込み】後文　稲庭油不入素麺　国産原料全量使用　500g×5　産地直送　秋田　秋田名産　稲庭うどん　いなにわうどん　手延べうどん　乾麺　ご当地グルメ　国産　お取り寄せ　和食　麺類　贈答用　ギフト"
+          ],
+          "wrong_product_type": [
+            "随時発送中 お徳用 そうめん 送料無料 素麺 乾麺 北海道地粉 干し ソーメン 500 g(1袋5束入)×2袋 お試し 昆布つゆ 付き ポイント消化 麺類 そーめん 1000 円 ポッキリ",
+            "【12/11(金)1:59までお買い得価格！】稲庭そうめん 稲庭素麺 切り落とし麺 切れ端麺 500g 約5人前 送料無料 メール便 無限堂 秋田県湯沢市 手延べ ノンオイル仕上げ 徳用 家庭用 自宅用 乾麺 お取り寄せグルメ 保存食 備蓄 ローリングストック にゅうめん",
+            "卵めん 吉田製麺 卵麺 500g 岩手 名産 奥州 江刺 らんめん 鶏卵 素麺 そうめん ひやむぎ セット お返し コシ 歯ごたえ 常温 日持ち 伝統 お取り寄せ グルメ 卵 郷土料理 無添加 無着色 香り 伸びにくい 食感 しゃきしゃき マツコの知らない世界 乾麺"
+          ],
+          "ambiguous_quantity": [
+            "【楽天スーパーセール 10%オフ】 [須崎屋] そうめん 謹製手延素麺「上村久人」箱 500g(50g×5束×2袋) /麺 そうめん 素麺 手延べそうめん 長崎県 島原 上村製麺 乾麺 須崎屋 手延素麺 伝統 ものづくり 島原素麺 謹製手延素麺 国産小麦",
+            "随時発送中 お徳用 そうめん 送料無料 素麺 乾麺 北海道地粉 干しそうめん ソーメン 500g×20袋 1ケース(1箱) 麺類 そーめん",
+            "麺有楽 播州そうめん 500g×20袋入×(2ケース)｜ 送料無料 そうめん 乾麺 袋麺"
+          ],
+          "missing_category_evidence": [
+            "【送料無料】★まとめ買い★　高尾製粉播州そうめん L 1Kg 　×12個【イージャパンモール】",
+            "大分県産小麦100%使用 長洲そうめん嘉市 200g 太陽と潮風を浴びた風味豊な独特なコシのある麺 四井製麺",
+            "大分県産小麦100%使用 長洲そうめん嘉市 200g 太陽と潮風を浴びた風味豊な独特なコシのある麺 四井製麺"
+          ]
+        }
+      },
+      "included_count": 7,
+      "shipping_unknown_count": 15,
+      "history_ready_count": 0,
+      "history_ready_rate": 0.0
     }
   },
   "price_history": {
-    "ready_count": 156,
-    "included_count": 161,
-    "ready_rate": 0.9689,
+    "ready_count": 157,
+    "included_count": 169,
+    "ready_rate": 0.929,
     "deal_count": 3
   },
   "auto_seo": {
@@ -1385,7 +1477,8 @@
         "cup-noodles",
         "dried-wakame",
         "dry-udon",
-        "cake-flour"
+        "cake-flour",
+        "dry-somen"
       ],
       "action": "安全な掲載候補を増やす検索・解析改善を優先"
     },
