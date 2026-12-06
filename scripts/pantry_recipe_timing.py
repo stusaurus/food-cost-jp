@@ -54,6 +54,8 @@ EXTRA_WAIT = {
     "rice-griddle-soaked-rice-chive-crepes": "冷蔵で浸水 約4時間",
 }
 INCLUDED_WAIT = {
+    "granola-poached-orange-yogurt-separate-crunch": "みかんを冷蔵で冷やす時間（約15分）を含む",
+    "rice-brown-lentil-lemon-fragrant-plain-pot": "炊飯器で白米を炊く時間を含む（機種・設定で前後）",
     "rice-mushroom-onion-covered-oven-pan-rested": "冷蔵での浸水（約30分）とフタをしたままの蒸らし（約10分）を含む",
     "rice-steamed-parsnip-caraway-peel-and-chives": "冷蔵での浸水（約30分）と火を止めた後の蒸らし（約10分）を含む",
     "granola-prune-simmered-sauce-skin-firm-pear": "ソースを冷蔵で冷やす時間（約20分）を含む",

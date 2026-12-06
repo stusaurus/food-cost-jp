@@ -4152,7 +4152,50 @@ EXPANSION_68 = (
       ("あえるのは食べる前、カップ麺とは別皿で","清潔なキッチンペーパーで野菜を軽く押さえて水気を取る。たれとあえ、表示どおり作ったカップ麺とは別の器に盛る。")), 15),
 )
 
-LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68
+EXPANSION_69 = (
+    ("pack-rice-nori-sesame-crisp-squares", "海苔ご飯を薄くのばして焼く、ごま入り四角せんべい", "pack-rice",
+     (("焼き海苔","2g",""),("白いりごま","5g",""),("片栗粉","7g",""),("水","12ml",""),("米油","6ml",""),("こいくちしょうゆ","5ml","")),
+     (("ご飯を温めて米粒を半分だけつぶす","パックご飯を表示どおりに加熱し、海苔とごま、水で溶いた片栗粉を混ぜる。粘りが出る程度に、温かいうちにヘラで米粒を半分ほどつぶす。"),
+      ("6mmの厚さで小さな四角に分ける","生地を4等分し、油を引いたフライパンに間隔を空けて置く。ヘラでそっと押し、小さな四角に整える。"),
+      ("ふたは使わず両面を焼く","弱めの中火で形が崩れない程度まで焼き、裏返す。両面の表面が乾いてきつね色になったら、しょうゆをはけで薄く塗って温かいうちに出す。")), 22),
+    ("rice-brown-lentil-lemon-fragrant-plain-pot", "茶レンズ豆を別ゆでにする、レモン香るご飯", "rice",
+     (("乾燥茶レンズ豆（浸水不要タイプ）","36g","主菜"),("玉ねぎ","50g","副菜"),("水","550ml",""),("オリーブ油","8ml",""),("レモン汁","9ml",""),("食塩","1g","")),
+     (("米を炊き始め、レンズ豆を選り洗いする","米を洗い、炊飯器の説明書どおりの最小炊飯量と目盛りを守って炊き始める。レンズ豆は異物がないか確認してすすぐ。"),
+      ("豆と玉ねぎの火入れを分ける","分量の水を鍋に沸かし、レンズ豆を商品表示どおり芯がなくなるまで煮る。玉ねぎは薄切りにし、別のフライパンで油を使ってきつね色まで炒める。"),
+      ("塩とレモン汁を最後に混ぜる","豆の水を切り、炊きたてのご飯に豆と玉ねぎ、塩をさっくり混ぜる。レモン汁を最後に回しかける。")), 70),
+    ("pasta-fork-mashed-white-bean-greens-cling", "白いんげん豆を半分つぶして、青菜のスパゲッティ", "pasta",
+     (("白いんげん豆（水煮・液切り）","88g","主菜"),("小松菜","65g","副菜"),("にんにく","4g",""),("オリーブ油","9ml",""),("水","1000ml",""),("食塩","5g","")),
+     (("小松菜を茎と葉に分ける","小松菜を洗い、茎は短く、葉は細めに切る。沸かした分量の水と塩でスパゲッティを表示どおりゆでる。"),
+      ("豆の半量だけ温かいうちにつぶす","フライパンでオリーブ油と刻んだにんにくを弱火にかけ、小松菜の茎、葉の順に加えて加熱する。豆の半分とゆで汁を加えて温め、フォークで粗くつぶす。"),
+      ("残りは粒のまま、麺に和える","ゆでた麺と残りの豆を加え、全体が熱くなり豆のソースが麺にからむまで混ぜる。乾きすぎたらゆで汁を少し足す。")), 23),
+    ("retort-curry-chickpea-tin-cup-double-toast", "ひよこ豆を薄切りパンで包む、カレーの具入りトーストカップ", "retort-curry",
+     (("食パン（8枚切り）","2枚","主食"),("ひよこ豆（水煮・液切り）","68g","主菜"),("玉ねぎ","35g","副菜"),("米油","5ml",""),("ピザ用チーズ","22g","牛乳・乳製品")),
+     (("食パンを薄く押し、金属製の型に沿わせる","食パンの耳に切れ目を入れ、手で軽く押して金属製のマフィン型2個に沿わせる。オーブンで容器の説明に従い、表面が乾くまで軽く空焼きする。"),
+      ("水気を切ったひよこ豆をカレーで煮つめる","刻んだ玉ねぎを油で炒め、ひよこ豆を加える。レトルトカレーを表示どおり温め、一部を加えてパンに詰めても流れない濃さまで煮つめる。"),
+      ("詰めて焼き、余りのカレーは横に添える","パンのくぼみに具を詰め、チーズを散らして180℃のオーブンで軽く焼き色が付くまで加熱する。温かい残りのカレーは別皿に添える。")), 35),
+    ("oatmeal-burdock-egg-covered-savory-steam-patty", "ごぼう入りオーツを卵でまとめ、蒸し焼きの薄焼き", "oatmeal",
+     (("ごぼう","52g","副菜"),("卵","1個","主菜"),("だし（無加塩）","65ml",""),("片栗粉","9g",""),("米油","7ml",""),("こいくちしょうゆ","5ml","")),
+     (("ささがきごぼうを先に柔らかく煮る","ごぼうはよく洗って短いささがきにし、分量外の湯で柔らかくなるまでゆで、水気を切る。"),
+      ("だしでオーツをふやかし、冷まして卵と混ぜる","オートミールをだしで表示どおりに加熱し、粗熱を取る。割った卵、片栗粉、ごぼうを混ぜ、卵を扱った手や器具を洗う。"),
+      ("薄く分け、ふたをして中心まで焼く","フライパンに油を引き、2枚に分けて約1cm厚に広げる。弱めの中火で両面を焼いてからふたをし、中心75℃で1分以上を目安に十分加熱する。しょうゆを添える。")), 28),
+    ("granola-poached-orange-yogurt-separate-crunch", "みかんの薄いシロップ煮とグラノーラを、ヨーグルトに別々に重ねる", "granola",
+     (("みかん（皮を除く）","95g","果物"),("プレーンヨーグルト","110g","牛乳・乳製品"),("水","45ml",""),("砂糖","5g",""),("レモン汁","3ml","")),
+     (("みかんをむいて小鍋で短く煮る","みかんを洗って皮をむき、種があれば取る。水と砂糖を沸かした小鍋に入れ、房をつぶさず弱火で2〜3分煮る。"),
+      ("浅い容器に移して冷やす","レモン汁を加え、清潔な浅い容器に移して粗熱を早く取り、冷蔵庫で15分ほど冷やす。ヨーグルトも盛るまで冷蔵する。"),
+      ("シロップの量を調整し、食べる直前に重ねる","ヨーグルトにみかんとシロップを少量のせ、グラノーラは縁に盛って食べる直前までふやけないようにする。")), 35),
+    ("bag-noodles-shredded-nori-carrot-dry-pan-finish", "にんじんを細く炒めて絡める、刻み海苔の汁なし袋麺", "bag-noodles",
+     (("にんじん","76g","副菜"),("油揚げ","28g","主菜"),("焼き海苔","2g",""),("ごま油","6ml",""),("水","40ml","")),
+     (("にんじんと油揚げを細く切る","皮をむいたにんじんと油揚げを細切りにする。フライパンにごま油を温め、にんじんがしんなりして油揚げに焼き色が付くまで炒める。"),
+      ("麺は別鍋でゆで、ざるで湯を切る","袋麺を商品表示どおり別鍋でゆで、やけどに注意して湯を切る。付属スープの一部を分量の水に溶く。"),
+      ("水分が少なくなるまで手早く絡める","フライパンに麺と溶かしたスープを加え、鍋底に汁が残りにくくなるまで混ぜて加熱する。器に移して刻み海苔を振る。")), 18),
+    ("cup-noodles-freeze-tofu-daikon-simmer-side", "凍り豆腐にだしを含ませる、大根ときぬさやの麺横小鉢", "cup-noodles",
+     (("凍り豆腐（乾燥）","17g","主菜"),("大根（皮を除く）","85g","副菜"),("きぬさや","22g","副菜"),("無加塩の昆布だし","205ml",""),("こいくちしょうゆ","6ml",""),("砂糖","4g","")),
+     (("大根を先に煮て、凍り豆腐は表示に従う","大根を薄いいちょう切りにし、だしで柔らかくなるまで煮る。凍り豆腐は戻す必要がある場合は表示どおり別に準備する。"),
+      ("凍り豆腐を落としぶたで煮含める","しょうゆと砂糖を加え、凍り豆腐を入れて落としぶたをする。製品に記載の時間を目安に煮て、中まで熱くなったことを確認する。"),
+      ("きぬさやを最後に煮て、麺と別皿で出す","筋を取ったきぬさやを加えて十分に加熱する。カップ麺は容器の指示どおりに作り、煮物はカップに加えず別の小鉢に盛る。")), 30),
+)
+
+LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69
 
 # These recipes require a specific food variant. Do not offer a broad aisle SKU
 # until a matching variant has been independently verified from its label.
