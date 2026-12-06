@@ -8,6 +8,7 @@ from html import escape
 from statistics import median
 from urllib.parse import urlsplit, parse_qs
 from pantry_recipe_library import UNVERIFIED_ANCHOR_VARIANTS, recipe_specs, extra_ingredients, ingredient_groups
+from pantry_recipe_seasons import MAFF_SEASONS, MAFF_VEGETABLES, RECIPE_SEASONS, SEASON_LABELS
 from pantry_recipe_timing import EXTRA_WAIT, INCLUDED_WAIT
 from pantry_nutrition import render_reference_nutrition, NUTRIENTS
 from pantry_product_nutrition import render_product_nutrition, render_recipe_nutrition_totals, recipe_nutrition_totals
@@ -259,6 +260,7 @@ def budget_payload(plans, updated):
 def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_items=3, defer_collection=False, open_collection=False, collection_output=None):
     plans = select_recipes(results, updated.date())
     cards, search_rows = [], []
+    selected_seasons = {p["slug"]: RECIPE_SEASONS[p["slug"]] for p in plans if p["slug"] in RECIPE_SEASONS}
     for index, p in enumerate(plans[:3] if defer_collection else plans):
         rows = []
         for spec, v in zip(p["ingredients"], p["chosen"]):
@@ -331,11 +333,14 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
             search_rows.append([p["slug"], keywords, categories, int(minutes or 0), p["deals"],
                                 {key: format(totals[key], "f") for key in ("energy", "protein", "fiber", "salt")
                                  if totals.get(key) is not None}])
+        pick = selected_seasons.get(p["slug"])
+        season_attr = f' data-recipe-season="{pick[0]}"' if pick else ""
+        season_badge = f'<span>{SEASON_LABELS[pick[0]]}の食材：{escape(pick[1])}</span>' if pick else ""
         cards.append(f'<article class="recipe-card" id="recipe-{p["slug"]}" data-recipe="{p["slug"]}" data-recipe-deals="{p["deals"]}"'
-                     f' data-recipe-categories="{escape(categories, quote=True)}" data-recipe-minutes="{minutes}" data-recipe-keywords="{escape(keywords, quote=True)}"{nutrient_attrs}>'
+                     f' data-recipe-categories="{escape(categories, quote=True)}" data-recipe-minutes="{minutes}" data-recipe-keywords="{escape(keywords, quote=True)}"{nutrient_attrs}{season_attr}>'
                      f'<div class="recipe-card-head" data-recipe-theme="{theme}">'
                      f'<p class="recipe-family">{family}</p><h3>{escape(p["title"])}</h3>'
-                     f'<div class="recipe-meta"><span>{escape(duration)}</span><span>1人前</span></div>{wait_line}</div>'
+                     f'<div class="recipe-meta"><span>{escape(duration)}</span><span>1人前</span>{season_badge}</div>{wait_line}</div>'
                      f'<button type="button" class="recipe-save" data-recipe-save="{p["slug"]}" aria-pressed="false" hidden>＋ 届いたら作る</button>'
                      f'{cost}{render_serving_calculator(p)}{nutrition}{render_recipe_nutrition_totals(p)}{render_reference_nutrition(p["ingredients"], p["extras"])}<details class="recipe-ingredients-panel"{featured}>'
                      f'<summary>材料と購入先 <span>{ingredient_count}項目</span></summary>'
@@ -363,6 +368,15 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
         '<p class="recipe-nutrition-filter-note">栄養条件は全登録材料の該当成分を計算できる料理のみ対象。丸め前の参考値で判定し、個人の必要量や健康効果は判定しません。</p>'
         if eligible else '<p class="recipe-nutrition-filter-note">栄養合計と栄養条件検索は、全登録材料の成分値を照合できた料理から順次提供します。</p>'
     )
+    season_options = "".join(
+        f'<option value="{key}">{label}の食材</option>' for key, label in SEASON_LABELS.items()
+    )
+    season_filter = (
+        '<label>季節の食材<select data-recipe-season-filter aria-describedby="recipe-season-note">'
+        '<option value="">指定なし</option>' + season_options + '</select></label>'
+        '<p id="recipe-season-note" class="recipe-nutrition-filter-note">季節を確認した料理だけを表示します。'
+        '出回る時期は地域や品種・栽培方法で異なります。価格や入荷の表示ではありません。</p>'
+    ) if selected_seasons else ""
     filters = (
         '<div class="recipe-filters" data-recipe-filters hidden>'
         '<label>料理名・食材で探す<input type="search" data-recipe-query placeholder="例：ツナ、卵、パスタ" maxlength="80"></label>'
@@ -372,7 +386,7 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
         '<option value="10">10分以内</option><option value="15">15分以内</option>'
         '<option value="20">20分以内</option><option value="30">30分以内</option></select></label>'
         '<p id="recipe-time-note" class="recipe-nutrition-filter-note">別途、浸水・発酵・冷却などが必要な料理は時間指定の結果に含みません。</p>'
-        + nutrition_filter +
+        + season_filter + nutrition_filter +
         '<label class="recipe-filter-check"><input type="checkbox" data-recipe-discount-only>値下がり確認食材がある料理</label>'
         '<button type="button" data-recipe-reset>条件をクリア</button>'
         '<p class="recipe-filter-count" role="status" aria-live="polite" data-recipe-count></p>'
@@ -382,7 +396,7 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
     message = ("価格履歴から値下がりを確認できた食材のある料理を優先しています。" if any_deals
                else "現在、この食卓の候補に値下がりを確認できた食材はありません。ストック活用のヒントとしてご覧ください。")
     total = len(plans)
-    revision = sha256(json.dumps(["indexed-category-packs-v1", updated.isoformat(), plans], ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()[:20]
+    revision = sha256(json.dumps(["indexed-category-packs-v1", updated.isoformat(), plans, selected_seasons], ensure_ascii=False, sort_keys=True, default=str).encode()).hexdigest()[:20]
     collection_url = f"{prefix}recipes/"
     search_folder = f"search-v1-{revision}"
     if collection_output is not None:
@@ -400,8 +414,9 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
             buckets[key] = len(records)
             (target / f"bucket-{key}.json").write_text(
                 compact({"v": 1, "revision": revision, "category": key, "cards": records}), encoding="utf-8")
+        compact_seasons = {row[0]: selected_seasons[row[0]][0] for row in search_rows if row[0] in selected_seasons}
         (target / "index.json").write_text(
-            compact({"v": 1, "revision": revision, "rows": search_rows, "buckets": buckets}), encoding="utf-8")
+            compact({"v": 1, "revision": revision, "rows": search_rows, "buckets": buckets, "seasons": compact_seasons}), encoding="utf-8")
         (collection_output / "budget-v1.json").write_text(compact(budget_payload(plans, updated)), encoding="utf-8")
         for row, card in zip(search_rows, cards[3:], strict=True):
             slug = row[0]
@@ -414,17 +429,34 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
         f'<p role="status" data-recipe-load-status></p>'
         if defer_collection else ""
     )
+    season_links = ""
+    if selected_seasons and (defer_collection or open_collection):
+        lists = []
+        for key, label in SEASON_LABELS.items():
+            names = []
+            for p in plans:
+                pick = selected_seasons.get(p["slug"])
+                if pick and pick[0] == key:
+                    url = f'{collection_url if defer_collection else ""}#recipe-{p["slug"]}'
+                    names.append(f'<li><a href="{url}">{escape(p["title"])}</a>（{escape(pick[1])}）</li>')
+            if names:
+                lists.append(f'<li><b>{label}</b><ul>{"".join(names)}</ul></li>')
+        season_links = (f'<noscript><div class="recipe-collection-note" data-recipe-season-links>'
+                        f'<h3>季節の食材から探す</h3><ul>{"".join(lists)}</ul>'
+                        f'<p>地域や栽培による違いがあります。<a href="{MAFF_SEASONS}">農林水産省の参考資料</a>。</p>'
+                        '</div></noscript>')
     library_open = " open" if open_collection else ""
     collection_attrs = f' data-recipe-collection="{collection_url}" data-recipe-search="{collection_url}{search_folder}/"' if defer_collection else ""
     return (f'<section class="section recipe-shelf" id="pantry-recipes" data-recipe-total="{total}" data-recipe-revision="{revision}"{collection_attrs}><div class="section-kicker">FROM THE PANTRY</div>'
             f'<h2>お得な食材から、食卓を考える。</h2><p class="sub">通販で備えて、届いたら楽しむ一品。{message}</p>'
             f'<div class="recipe-save-tools"><a href="{prefix}saved/#saved-recipes">届いたら作るリストを見る →</a><p role="status" data-recipe-status></p></div>'
-            f'{filters}<div class="recipe-grid">{"".join(cards[:3])}</div>'
+            f'{filters}{season_links}<div class="recipe-grid">{"".join(cards[:3])}</div>'
             f'<details class="recipe-library"{library_open}><summary>ほかの料理 {max(0,total-3)}種類を見る</summary><div class="recipe-grid" data-collection-grid>{"".join(cards[3:])}</div></details>{collection_note}'
             f'<p class="fine recipe-note">価格確認：{updated:%Y-%m-%d %H:%M} JST。値下がりは同じ商品・数量の過去30日以内3日以上の取得価格中央値比5%以上。'
             f'過去送料は比較していません。使用分は購入額を内容量で按分した参考費用で、購入総額とは異なります。'
             f'掲載内最安の使用分費用から10%以内で値下がり候補を優先します。追加食材の価格は未計算です。栄養値は確認できた材料・成分に限り表示し、全登録材料の値がある成分のみ合計参考値を表示します。'
             f'食材の組み合わせは<a href="https://www.maff.go.jp/j/syokuiku/kenzensyokuseikatsu/about_b_guide.html" rel="noopener">食事バランスガイド</a>を参考にしています。'
+            f'季節の表示は<a href="{MAFF_SEASONS}">農林水産省の四季の食材</a>と<a href="{MAFF_VEGETABLES}">野菜の資料</a>を参考にしています。'
             f'地域・注文時刻・在庫で到着日は変わります。当日・翌日の到着を保証するものではありません。実際の配送日・送料・調理方法・アレルギー情報は販売店や商品表示で確認してください。</p></section>')
 
 

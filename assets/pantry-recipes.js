@@ -515,6 +515,7 @@ const library=shelf?.querySelector('details.recipe-library');
 const query=filters?.querySelector('[data-recipe-query]');
 const category=filters?.querySelector('[data-recipe-category]');
 const time=filters?.querySelector('[data-recipe-time]');
+const season=filters?.querySelector('[data-recipe-season-filter]');
 const discount=filters?.querySelector('[data-recipe-discount-only]');
 const nutrition=filters?.querySelector('[data-recipe-nutrition]');
 const count=filters?.querySelector('[data-recipe-count]');
@@ -526,6 +527,7 @@ const totalCards=Number(shelf?.dataset.recipeTotal)||cards.length;
 const searchSource=shelf?.dataset.recipeSearch;
 const revision=shelf?.dataset.recipeRevision;
 const normalize=value=>String(value||'').normalize('NFKC').toLowerCase().trim();
+const seasons=new Set(['spring','summer','autumn','winter']);
 const nutrientKeys=['energy','protein','fiber','salt'];
 const decimal=/^\d+(?:\.\d+)?$/;
 const nutrientValue=(value)=>typeof value==='string'&&decimal.test(value)&&Number.isFinite(Number(value))?Number(value):null;
@@ -533,6 +535,7 @@ const readCard=card=>({
   id:card.dataset.recipe,keywords:normalize(card.dataset.recipeKeywords),
   categories:(card.dataset.recipeCategories||'').split(' '),minutes:Number(card.dataset.recipeMinutes)||0,
   deals:Number(card.dataset.recipeDeals)||0,
+  season:seasons.has(card.dataset.recipeSeason)?card.dataset.recipeSeason:'',
   nutrients:Object.fromEntries(nutrientKeys.map(key=>[key,nutrientValue(card.getAttribute('data-recipe-nutrient-'+key))]))
 });
 const featured=cards.map(node=>({node,get meta(){return readCard(node);}}));
@@ -564,6 +567,8 @@ function requestIndex(){
     const o=await (await receive(sameOrigin('index.json',base))).json();
     if(o?.v!==1||o.revision!==revision||!Array.isArray(o.rows)||o.rows.length!==totalCards-cards.length)throw Error('stale recipe index');
     const ids=new Set();
+    const seasonIndex=o.seasons??{};
+    if(!seasonIndex||typeof seasonIndex!=='object'||Array.isArray(seasonIndex)||Object.values(seasonIndex).some(v=>!seasons.has(v)))throw Error('invalid optional season index');
     const rows=o.rows.map(row=>{
       if(!Array.isArray(row)||row.length!==6)throw Error('invalid recipe index row');
       const [id,keywords,categories,minutes,deals,nutrients]=row;
@@ -573,8 +578,10 @@ function requestIndex(){
          Object.entries(nutrients).some(([k,v])=>!nutrientKeys.includes(k)||nutrientValue(v)===null))throw Error('invalid recipe index values');
       ids.add(id);
       return {id,keywords:normalize(keywords),categories:categories.split(' '),minutes,deals,
+        season:Object.hasOwn(seasonIndex,id)?seasonIndex[id]:'',
         nutrients:Object.fromEntries(nutrientKeys.map(key=>[key,nutrientValue(nutrients[key])]))};
     });
+    if(Object.keys(seasonIndex).some(id=>!ids.has(id)))throw Error('unknown seasonal card');
     const buckets=new Map();
     if(o.buckets!==undefined){
       if(!o.buckets||typeof o.buckets!=='object'||Array.isArray(o.buckets)||
@@ -720,8 +727,8 @@ async function filterRecipes(){
   if(!filters)return;
   const operation=++sequence;
   const terms=normalize(query.value).split(/[\s、,]+/).filter(Boolean);
-  const categoryValue=category.value,timeValue=time.value,hasDiscount=discount.checked,nutritionValue=nutrition?.value;
-  const active=!!(terms.length||categoryValue||timeValue||hasDiscount||nutritionValue);
+  const categoryValue=category.value,timeValue=time.value,hasDiscount=discount.checked,nutritionValue=nutrition?.value,seasonValue=season?.value;
+  const active=!!(terms.length||categoryValue||timeValue||hasDiscount||nutritionValue||seasonValue);
   if(active&&!filtering)previousLibraryOpen=!!library?.open;
   if(!active&&library){
     library.hidden=false;
@@ -731,6 +738,7 @@ async function filterRecipes(){
   const match=card=>terms.every(term=>card.keywords.includes(term))
     &&(!categoryValue||card.categories.includes(categoryValue))
     &&(!timeValue||card.minutes>0&&card.minutes<=Number(timeValue))
+    &&(!seasonValue||card.season===seasonValue)
     &&(!hasDiscount||card.deals>0)&&matchesNutrition(card,nutritionValue);
   const current=()=>operation===sequence;
   if(!collectionSource||(!active&&!library?.open)){
@@ -774,13 +782,13 @@ library?.addEventListener('toggle',()=>{
 });
 function clearFilters(){
   if(!filters)return;
-  query.value='';category.value='';time.value='';discount.checked=false;if(nutrition)nutrition.value='';
+  query.value='';category.value='';time.value='';discount.checked=false;if(nutrition)nutrition.value='';if(season)season.value='';
   filterRecipes();
 }
 if(filters&&query&&category&&time&&discount){
   filters.hidden=false;
   query.addEventListener('input',filterRecipes);
-  for(const control of [category,time,discount,nutrition].filter(Boolean))control.addEventListener('change',filterRecipes);
+  for(const control of [category,time,discount,nutrition,season].filter(Boolean))control.addEventListener('change',filterRecipes);
   filters.querySelector('[data-recipe-reset]')?.addEventListener('click',clearFilters);
   filterRecipes();
 }
