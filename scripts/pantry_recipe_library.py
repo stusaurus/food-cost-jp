@@ -3849,7 +3849,50 @@ EXPANSION_61 = (
       ("温かいうちに和え、麺とは別の器にする","粗熱が少し取れたらゆずしょうゆと白ごまで和える。表示どおり調理したカップ麺には入れず、別の器で添える。")), 22),
 )
 
-LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61
+EXPANSION_62 = (
+    ("pack-rice-buckwheat-cucumber-sesame-temaki", "パックご飯を手巻きに、きゅうりとそばの実の香ばしい芯", "pack-rice",
+     (("そばの実（加熱済み）","35g",""),("きゅうり","60g","副菜"),("焼きのり","2枚",""),("米酢","10ml",""),("白いりごま","4g",""),("食塩","0.5g","")),
+     (("ご飯を温め、のりは半分に切って用意する","表示どおり温めたパックご飯を器に移して、米酢と塩を回しかけてさっくり混ぜる。焼きのりは半分に切る。"),
+      ("細いきゅうりを切り、加熱したそばの実を乾煎りする","きゅうりを流水で洗い、水気を拭いて細長く切る。加熱済みそばの実の水気を切り、フライパンで重ならないよう短く乾煎りして白ごまと混ぜる。"),
+      ("食べる直前に細い芯を作って巻く","のりにご飯を薄く置き、きゅうりとそばの実を芯にして手で巻く。そばを含むので、そばアレルギーの人には出さない。")), 18),
+    ("rice-mushroom-walnut-miso-leaf-packets", "焼いたきのことみそを芯にする、青じその焼きご飯包み", "rice",
+     (("青じそ","8枚","副菜"),("エリンギ","70g","副菜"),("ローストくるみ（無塩）","12g",""),("みそ","9g",""),("米油","7ml",""),("水","100ml","")),
+     (("白米は炊飯器の指定で炊いておく","米を洗って、水100mlは目安に、使う量に合わせ炊飯器の白米目盛りで水を調整する。最小炊飯量に満たない場合はまとめて炊く。"),
+      ("芯のみそは焼いたきのこに絡める","エリンギを粗く刻み、油の半量で焼いてしんなりするまで加熱する。刻んだローストくるみとみそを加え、全体に絡める。"),
+      ("小判形に包み、葉の上から焼く","ご飯を小分けし、中央に具を入れて平たい小判形にする。洗って水気を拭いた青じそで上下を挟み、残りの油で両面をさっと焼く。")), 60),
+    ("pasta-carrot-gated-butter-capers-emulsion", "にんじんを細く削り、ゆで汁でまとめるケッパーバターパスタ", "pasta",
+     (("にんじん","120g","副菜"),("ケッパー（酢漬け・汁を切る）","10g",""),("無塩バター","10g",""),("レモン汁","5ml",""),("水","35ml","")),
+     (("にんじんを洗い、ピーラーで細長く削る","にんじんを洗って皮をむき、ピーラーで長いリボンにする。最後の芯は包丁で薄切りにする。ケッパーは汁を切る。"),
+      ("にんじんは少ない水で短く蒸し煮する","小さめのフライパンににんじんと水を入れてふたをし、曲げても折れなくなるまで蒸し煮にする。火を弱めてバターとケッパーを混ぜる。"),
+      ("麺をフライパンに移し、ゆで汁の中で仕上げる","パスタは表示より約1分早めに湯から上げ、ゆで汁を約50ml取っておく。にんじんのフライパンに麺とゆで汁を入れ、好みの硬さになるまで弱めの火で混ぜ、バターとなじませる。火を止めてレモン汁を加える。")), 20),
+    ("curry-broccoli-rolled-omelette-sliced-sauce", "ブロッコリーを芯に巻く薄焼き卵、別がけカレー", "retort-curry",
+     (("卵","2個","主菜"),("冷凍ブロッコリー","75g","副菜"),("水","10ml",""),("米油","6ml","")),
+     (("ブロッコリーを表示どおり加熱して細かく切る","冷凍ブロッコリーを袋の指示どおり加熱する。水気を取って細かく切る。別の器に卵を溶き、水を混ぜる。"),
+      ("卵を折り返し、ブロッコリーを芯に巻く","油を薄く広げて卵液を二、三回に分けて流し、1枚目にブロッコリーを並べる。卵が固まってから折り、次の卵を重ねて巻く。"),
+      ("中心まで加熱し、切ってカレーをかける","弱火で転がしながら加熱し、中心75℃を1分以上が目安。中心まで火が通ったら切り、表示どおり温めたレトルトカレーを別がけする。")), 22),
+    ("oatmeal-white-bean-lemon-soft-pan-cake", "白いんげん豆をつぶして両面を焼く、レモンのオーツ小判", "oatmeal",
+     (("白いんげん豆（水煮・汁を切る）","110g","主菜"),("玉ねぎ","35g","副菜"),("片栗粉","12g",""),("米油","7ml",""),("レモン汁","7ml",""),("水","35ml",""),("食塩","0.5g","")),
+     (("水煮豆をつぶし、オーツをふやかす","水煮豆を湯通しして水気を切り、フォークでつぶす。玉ねぎをみじん切りにする。オートミールは水を混ぜて5分置く。"),
+      ("玉ねぎと豆の生地を薄い小判形にする","玉ねぎは油少量で透き通るまで炒めてから豆に合わせる。オートミール、片栗粉、塩を混ぜ、厚さ1cm程度に成形する。"),
+      ("弱めの火で両面を焼き、レモンをしぼる","残りの油を温め、両面に焼き色をつける。ふたを使って中心まで十分熱くし、焼き上がりにレモン汁をかける。")), 24),
+    ("granola-rice-paper-banana-cream-rolls", "ライスペーパーで手軽に包む、バナナとグラノーラの生ロール", "granola",
+     (("ライスペーパー（生食用）","2枚",""),("バナナ（可食部）","90g","果物"),("クリームチーズ","30g","牛乳・乳製品"),("レモン汁","5ml",""),("水（戻し用）","180ml","")),
+     (("バナナを細長く切り、クリームチーズを薄く分ける","バナナの皮をむき、縦に細長く切ってレモン汁を絡める。クリームチーズは二等分し、へらで薄くのばせるようにしておく。"),
+      ("食べられる表示のあるライスペーパーを1枚ずつ戻す","清潔な皿に水を張る。ライスペーパーは製品の指示どおり戻し、まな板に広げる。次の1枚は最初の1枚を巻いてから戻すと貼りつきにくい。"),
+      ("グラノーラを芯の内側に入れ、折って巻く","手前にクリームチーズ、バナナ、グラノーラを細く並べる。左右を内側に折り、手前から巻く。歯ごたえを残すため、長く置かずに食べる。")), 14),
+    ("bag-noodles-paprika-paste-smashed-chickpea", "焼きパプリカとひよこ豆を粗くつぶす、からめる袋麺", "bag-noodles",
+     (("赤パプリカ","125g","副菜"),("水煮ひよこ豆（汁を切る）","70g","主菜"),("米油","9ml",""),("レモン汁","9ml",""),("水","50ml",""),("食塩","0.5g","")),
+     (("赤パプリカを小さめに切り、片面から焼く","パプリカを洗って種を取り、短い帯状に切る。フライパンに油を温め、皮側に少し焼き色をつける。"),
+      ("豆と水を足して蒸し煮し、へらで粗くつぶす","ひよこ豆と水を加えてふたをし、パプリカがやわらかくなるまで煮る。へらで豆の半量をつぶし、塩とレモン汁を加える。"),
+      ("麺を湯切りして温かい具に絡める","袋麺を表示どおり加熱して湯を切る。付属スープは使わず、温かい具を麺に絡める。")), 22),
+    ("cup-noodles-edamame-nori-warm-dashi-dip", "枝豆をだしでのばす、焼きのり添えの温かい小皿", "cup-noodles",
+     (("冷凍枝豆（むき身）","90g","主菜"),("かつお節","2g",""),("焼きのり","1枚",""),("米油","4ml",""),("水","45ml",""),("こいくちしょうゆ","4ml","")),
+     (("枝豆は袋の表示に従って加熱する","冷凍枝豆を袋の表示どおりに加熱する。水とかつお節は別に小鍋に入れ、沸かして香りを出し、清潔な茶こしでこす。"),
+      ("枝豆の半量をつぶし、温かいだしでのばす","枝豆の半量を器で粗くつぶし、だしを少量ずつ加えてすくえる程度にする。残りの粒、しょうゆ、油を混ぜる。"),
+      ("のりを四角に切って、麺とは分けて添える","枝豆を小皿に盛り、焼きのりで少しずつすくう。表示どおり作ったカップ麺には入れず、別の器で食べる。")), 16),
+)
+
+LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62
 
 # These recipes require a specific food variant. Do not offer a broad aisle SKU
 # until a matching variant has been independently verified from its label.
