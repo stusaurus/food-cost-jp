@@ -54,7 +54,7 @@ LEGACY_IDS = {'pack-rice', 'rice', 'carbonated-water', 'oatmeal'}
 ACTIVE_CATEGORY_IDS = {c['id'] for c in CATEGORIES}
 MIN_CATEGORY_ITEMS = 3
 AISLES = [
-    dict(id='staples', name='ごはん・主食', english='RICE & EVERYDAY STAPLES', description='毎日の食卓を、1食・1kg・100gあたりで賢く。', art='rice', categories=['rice','pack-rice','pasta','dry-udon','bag-noodles','cup-noodles']),
+    dict(id='staples', name='ごはん・主食', english='RICE & EVERYDAY STAPLES', description='毎日の食卓を、1食・1kg・100gあたりで賢く。', art='rice', categories=['rice','pack-rice','pasta','dry-udon','dry-somen','bag-noodles','cup-noodles']),
     dict(id='drinks', name='飲みもの', english='WATER & REFRESHMENTS', description='いつもの一杯も、箱買いも。容量をそろえて比べる。', art='carbonated-water', categories=['carbonated-water','mineral-water']),
     dict(id='breakfast', name='朝食・シリアル', english='A GOOD MORNING', description='朝のいつものひと皿を、100gあたりで選ぶ。', art='oatmeal', categories=['oatmeal','granola']),
     dict(id='stock', name='ストック食品', english='PANTRY FAVORITES', description='忙しい日の味方と料理の食材を、必要量に合わせて備える。', art='pack-rice', categories=['retort-curry','dried-wakame','cake-flour']),
@@ -414,7 +414,7 @@ def unit_prices(price: int, quantity: dict, category_id: str) -> dict:
     elif category_id in {"carbonated-water", "mineral-water"}:
         out["per_liter"] = price / (quantity["total_volume_ml"] / 1000)
         out["per_bottle"] = price / quantity["count"]
-    elif category_id in {"oatmeal", "pasta", "granola", "dried-wakame", "dry-udon", "cake-flour"}:
+    elif category_id in {"oatmeal", "pasta", "granola", "dried-wakame", "dry-udon", "cake-flour", "dry-somen"}:
         out["per_100g"] = price / (quantity["total_weight_g"] / 100)
         out["per_kg"] = price / (quantity["total_weight_g"] / 1000)
     return out
@@ -1501,7 +1501,7 @@ def bucket(item: dict, category_id: str) -> str:
         return "small" if q["count"] <= 12 else "large"
     if category_id == "dried-wakame":
         return "small" if q["total_weight_g"] <= 100 else "large"
-    if category_id in {"oatmeal", "pasta", "granola", "dry-udon", "cake-flour"}:
+    if category_id in {"oatmeal", "pasta", "granola", "dry-udon", "cake-flour", "dry-somen"}:
         return "small" if q["total_weight_g"] <= 1000 else "large"
     return "all"
 
