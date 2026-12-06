@@ -54,6 +54,8 @@ EXTRA_WAIT = {
     "rice-griddle-soaked-rice-chive-crepes": "冷蔵で浸水 約4時間",
 }
 INCLUDED_WAIT = {
+    "rice-steamed-parsnip-caraway-peel-and-chives": "冷蔵での浸水（約30分）と火を止めた後の蒸らし（約10分）を含む",
+    "granola-prune-simmered-sauce-skin-firm-pear": "ソースを冷蔵で冷やす時間（約20分）を含む",
     "rice-roasted-burdock-shavings-nori-scallion": "冷蔵での浸水（約30分）と火を止めた後の蒸らし（約8分）を含む",
     "rice-pot-peanut-leek-greens-lemon-steam": "冷蔵での浸水（約30分）と火を止めた後の蒸らし（約8分）を含む",
     "rice-simmered-fennel-tomato-baked-grain": "火を止めた後の蒸らし（約8分）を含む",
