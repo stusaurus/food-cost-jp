@@ -4023,7 +4023,50 @@ EXPANSION_65 = (
 )
 
 
-LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65
+EXPANSION_66 = (
+    ("pack-rice-sauteed-apple-onion-cheddar-black-pepper", "りんごと玉ねぎの焼き面を残す、黒こしょう香るチーズご飯", "pack-rice",
+     (("りんご（芯を除く）","75g","果物"),("玉ねぎ","55g","副菜"),("チェダーチーズ","23g","牛乳・乳製品"),("無塩バター","7g","牛乳・乳製品"),("米酢","5ml",""),("黒こしょう","0.3g","")),
+     (("りんごをくし切りにして片面ずつ焼く","りんごは洗って芯と種を除き、薄いくし切りにする。バターの半分を溶かしたフライパンに並べ、両面に薄い焼き色が付いたら一度取り出す。"),
+      ("玉ねぎを炒めて酢で焼き汁をほどく","薄切りの玉ねぎを残りのバターで透明になって甘みが出るまで炒める。米酢を加えてへらで鍋底をなで、水っぽさがなくなったら火を止める。"),
+      ("熱いご飯にチーズを混ぜ、焼いた面は上にする","パックご飯は表示どおり温め、細かく切ったチーズと玉ねぎを混ぜる。りんごは混ぜ込まず焼き面を上に並べ、黒こしょうを散らす。")), 22),
+    ("rice-roasted-burdock-shavings-nori-scallion", "ごぼうは中に炊き、薄い皮むき片は焼いてのせる海苔ご飯", "rice",
+     (("ごぼう","75g","副菜"),("青ねぎ","12g","副菜"),("焼き海苔","1g",""),("昆布だし（無加塩）","125ml",""),("こいくちしょうゆ","6ml",""),("米油","7ml","")),
+     (("米を冷蔵で浸水し、ごぼうを二通りに切る","米を洗い、清潔な器で水に浸して冷蔵庫で約30分置く。ごぼうをよく洗い、半分以上を短いささがきに、残りをピーラーで薄く削って別にする。"),
+      ("ささがきだけを入れて炊く","米の水気を切って小鍋に入れ、だし、しょうゆ、ささがきごぼうを加える。沸いたら弱火にし、ふたをして米に芯がなくなるまで炊き、火を止めて約8分蒸らす。"),
+      ("薄く削ったごぼうを別に焼き、海苔と散らす","残りのごぼうを油で両面が香ばしくなるまで焼き、中まで火を通す。蒸らしたご飯をほぐし、洗って刻んだ青ねぎと海苔、焼いたごぼうをのせる。")), 65),
+    ("pasta-beet-glaze-white-bean-lemon", "ビーツの赤い煮汁を最後に吸わせる、白いんげんのパスタ", "pasta",
+     (("加熱済みビーツ（無塩）","95g","副菜"),("白いんげん豆（水煮・液切り）","55g","主菜"),("水","80ml",""),("オリーブ油","9ml",""),("レモン汁","7ml",""),("食塩","0.9g","")),
+     (("ビーツを切り分け、半分は薄いソースにする","加熱済みビーツの半分を粗く刻み、水とともに小鍋で温めてつぶす。残りは小さな角切りにする。水煮豆は液を切る。"),
+      ("麺をゆで、仕上げだけ赤い煮汁に移す","乾燥パスタを表示どおりゆで、芯がなくなったら湯を切る。煮立てたビーツの鍋に移して短く混ぜ、煮汁が麺に薄くからむまで温める。"),
+      ("白い豆と角切りビーツは最後まで形を残す","豆と角切りビーツを加え、中まで温まったら火を止める。油・レモン汁・塩を混ぜて器へ。豆をつぶしすぎず色と歯ごたえを残す。")), 23),
+    ("retort-curry-seared-turnip-rounds-orange-mustard", "厚切りかぶの蒸し焼き、オレンジマスタードとカレーを別添え", "retort-curry",
+     (("かぶ（根）","180g","副菜"),("オレンジ果汁","25ml",""),("粒マスタード","6g",""),("オリーブ油","8ml",""),("水","25ml",""),("塩","0.8g","")),
+     (("かぶを厚く輪切りにして焼き面を作る","かぶを洗って皮をむき、2cm程度の輪切りにする。油をひいたフライパンで重ねず並べ、両面を焼く。"),
+      ("水を加えて柔らかさを確認する","水を注いで蓋をし、弱火で蒸し焼きにする。太い片に箸が通ったら蓋を取り、水気を飛ばして塩を振る。"),
+      ("果汁は別の小鍋で短く煮詰める","果汁を小鍋で半量程度まで煮詰め、火を止めてマスタードを混ぜ、かぶに少しかける。レトルトカレーは表示どおり温め、かぶの焼き面が浸らないよう別の器に盛る。")), 24),
+    ("oatmeal-savory-tomato-miso-cracker-ridges", "味噌トマトを練って溝を入れる、薄焼きオーツクラッカー", "oatmeal",
+     (("無塩トマトペースト","15g","副菜"),("米みそ","6g",""),("水","28ml",""),("米油","8ml",""),("白いりごま","4g","")),
+     (("オーツを細かく砕き、調味液を少しずつ足す","オートミールを袋に入れて麺棒で細かく砕く。トマトペースト、みそ、水を混ぜてよく溶き、油とごま、オーツを合わせる。指で押すとまとまる固さにする。"),
+      ("紙の間で薄くのばし、切り筋を入れる","オーブン対応の紙で挟んで約2mmにのばす。上の紙を外し、フォークで穴をあけ、切りたい位置にへらで浅い筋を入れる。"),
+      ("薄いところから焦げないように焼く","170℃に予熱したオーブンで約12〜16分、中心まで乾くように焼く。焼きむらがあれば天板の向きを変える。網の上で冷まし、筋に沿って割る。")), 32),
+    ("granola-seared-firm-kiwi-honey-lime", "硬めのキウイを片面だけ焼く、はちみつライムのグラノーラ", "granola",
+     (("キウイ（皮を除く）","85g","果物"),("無糖ギリシャヨーグルト","100g","牛乳・乳製品"),("無塩バター","5g","牛乳・乳製品"),("ライム汁","5ml",""),("はちみつ","5g","")),
+     (("硬めのキウイを厚切りにする","キウイは流水で洗ってから皮をむき、1cmほどの輪切りにする。表面の水気を拭く。冷蔵していたヨーグルトを器に用意する。"),
+      ("片面だけを短く焼く","フライパンにバターを溶かし、キウイの片面だけを中火で短く焼く。縁が透けて少し色づくところで取り出し、崩れないよう裏返さない。"),
+      ("粗熱を取って焼き面を上に盛る","粗熱が取れたキウイをヨーグルトにのせる。はちみつとライム汁を混ぜて少しかけ、直前にグラノーラを散らす。はちみつ入りなので1歳未満には与えない。")), 14),
+    ("bag-noodles-shungiku-leaf-grind-stem-char", "春菊の葉をすり、焼いた茎をのせる香りだれ袋麺", "bag-noodles",
+     (("春菊","85g","副菜"),("白すりごま","12g",""),("米酢","7ml",""),("こいくちしょうゆ","8ml",""),("米油","8ml",""),("水","25ml","")),
+     (("春菊を洗い、葉と太い茎に分ける","春菊を流水で洗う。太い茎は4cmほどに切り、葉は別にして葉の中心まで火が通るようにゆで、水気をしっかり切る。"),
+      ("葉はすりつぶし、茎は別に焼く","葉を刻んで白すりごまとすり鉢ですり、酢・しょうゆ・水を加える。茎は米油で焼き、太い部分まで歯で切れる硬さにする。"),
+      ("麺に濃いだれを絡め、焼いた茎をのせる","袋麺は麺を表示どおりゆでて湯をよく切り、付属スープはこの料理には使わない。すっただれを絡め、焼いた茎をのせる。")), 20),
+    ("cup-noodles-edamame-hanpen-drop-patties-side", "枝豆を粒のまま混ぜる、はんぺんの落とし焼き", "cup-noodles",
+     (("はんぺん","75g","主菜"),("冷凍むき枝豆","45g","副菜"),("片栗粉","7g",""),("米油","8ml",""),("米酢","6ml",""),("こいくちしょうゆ","4ml","")),
+     (("枝豆を表示どおり加熱し、はんぺんは別につぶす","枝豆は表示に従って中心まで加熱し、湯を切る。はんぺんをボウルでつぶし、枝豆と片栗粉を混ぜる。"),
+      ("スプーンで落として、薄めに押さえて焼く","油をひいたフライパンに4等分して落とし、厚みが約1cmになるよう軽く押さえる。両面を焼き、中心まで熱くなるように火を通す。"),
+      ("酢じょうゆをつけ、カップ麺とは別に盛る","酢としょうゆを混ぜて小皿に入れる。落とし焼きに付けながら食べる。カップ麺は表示どおり作り、焼き物は別皿に添える。")), 18),
+)
+
+LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66
 
 # These recipes require a specific food variant. Do not offer a broad aisle SKU
 # until a matching variant has been independently verified from its label.
