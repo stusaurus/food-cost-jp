@@ -61,6 +61,28 @@ class NewCategoryIntegrationTests(unittest.TestCase):
                 self.assertTrue(item['postage_included'])
                 raw['postageFlag']=1;item=b.normalize_item(raw,c);self.assertFalse(item['postage_included'])
                 raw['itemName']='【1000円OFFクーポン】'+title;item=b.normalize_item(raw,c);self.assertEqual(item['price'],2400)
+    def test_dry_somen_live_category_scope_units_shipping(self):
+        import build_site as b
+        c = next(c for c in b.CATEGORIES if c['id']=='dry-somen')
+        raw = dict(itemName='手延べ素麺 200g×5束',itemPrice=900,
+                   itemCode='shop:somen',itemUrl='https://example.com/somen',postageFlag=0)
+        item = b.normalize_item(raw,c)
+        self.assertIsNotNone(item)
+        self.assertEqual(item['quantity']['total_weight_g'],1000)
+        self.assertEqual(item['unit_prices']['per_100g'],90)
+        self.assertEqual(item['unit_prices']['per_kg'],900)
+        self.assertEqual(b.bucket(item,c['id']),'small')
+        self.assertTrue(item['postage_included'])
+        other = b.normalize_item(dict(raw,itemName='干しそうめん 1kg×2袋',postageFlag=1),c)
+        self.assertEqual(b.bucket(other,c['id']),'large')
+        self.assertFalse(other['postage_included'])
+        for title in ['そうめん 500g','手延べ素麺 半生 500g','乾燥そうめん 500g つゆ セット',
+                      '手延べそうめん 500g×2','手延べそうめん 50g×10束 500g',
+                      '乾燥そうめん 500g 冷凍','手延べそうめん 500g ひやむぎ',
+                      '手延べ素麺 200g ゆで麺','乾燥そうめん 500g 選べる']:
+            with self.subTest(title=title):
+                self.assertIsNone(b.normalize_item(dict(raw,itemName=title),c))
+
     def test_cake_flour_live_category_and_reviewed_pack_guard(self):
         import build_site as b
         c=next(c for c in b.CATEGORIES if c['id']=='cake-flour')

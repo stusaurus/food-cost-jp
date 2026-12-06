@@ -26,7 +26,7 @@ jobs:
       - run: python -m unittest discover -s tests -p 'test_pantry_category_probe.py' -v
   probe:
     needs: tests
-    if: github.repository == 'stusaurus/food-cost-jp' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/cake-flour-category') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    if: github.repository == 'stusaurus/food-cost-jp' && ((github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'feat/dry-somen-category') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -36,7 +36,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Research four categories (sixteen searches; no publication)
+      - name: Research four categories (twenty searches; no publication)
         env:
           RAKUTEN_APPLICATION_ID: ${{ secrets.RAKUTEN_APPLICATION_ID }}
           RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
@@ -51,6 +51,7 @@ jobs:
             wakame-preview.html
             dry-udon-preview.html
             cake-flour-preview.html
+            dry-somen-preview.html
           retention-days: 7
   browser:
     needs: probe
@@ -67,7 +68,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Verify live wakame preview on Chromium and WebKit
+      - name: Verify live pantry previews on Chromium and WebKit
         env:
           PLAYWRIGHT_MODULE: /tmp/wakame-qa/node_modules/playwright
         run: |
@@ -76,6 +77,7 @@ jobs:
           node scripts/check_wakame_browser.cjs
           node scripts/check_wakame_browser.cjs dry-udon
           node scripts/check_wakame_browser.cjs cake-flour
+          node scripts/check_wakame_browser.cjs dry-somen
       - uses: actions/upload-artifact@v4
         if: always() && hashFiles('wakame-browser-evidence/results.json') != ''
         with:
@@ -84,4 +86,5 @@ jobs:
             wakame-browser-evidence/
             dry-udon-browser-evidence/
             cake-flour-browser-evidence/
+            dry-somen-browser-evidence/
           retention-days: 7
