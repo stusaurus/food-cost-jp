@@ -78,3 +78,5 @@
 .rice-planner-offer-details>summary{padding:16px 30px;font-weight:750;cursor:pointer}
 .rice-planner-offer-details .rice-planner-body{padding-top:0}
 @media(max-width:760px){.rice-planner-offer-details>summary{padding:14px 17px}}
+
+.rice-planner-size-awards { margin: .25rem 0; color: #21533b; font-weight: 750; }
