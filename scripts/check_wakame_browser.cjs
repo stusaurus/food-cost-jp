@@ -14,7 +14,9 @@ const included = data.included_candidates;
 const other = data.other_candidates;
 assert(data.minimum_candidate_count_met);
 assert.equal(data.audit.fetch_errors, 0);
-assert(included.length >= 4, 'need live data to test expanded ranking');
+// A new category must exercise the expanded ranking. Existing categories may
+// legitimately have exactly three qualifying offers after a live price refresh.
+assert(included.length >= (cid === 'dry-somen' ? 4 : 3), 'need live data for ranking');
 const html = fs.readFileSync(config.preview,'utf8');
 const expected = new Map([...included,...other].map(x=>[x.id,x]));
 const output = config.output;
@@ -70,6 +72,7 @@ async function check(engine, name) {
     for(let i=0;i<3;i++){
      assert.equal(await top.nth(i).locator('a[data-affiliate]').getAttribute('data-product-id'),included[i].id);
     }
+    if (included.length > 3) {
     await page.locator('.more-products summary').first().click();
     const table=page.locator('.more-products [data-comparison]').first();
     const rows=table.locator('tbody tr');
@@ -90,6 +93,9 @@ async function check(engine, name) {
     assert.equal(await rows.evaluateAll(rs=>rs.filter(r=>!r.hidden).length),0);
     await table.locator('[data-search]').fill('');
     await table.locator('[data-search]').dispatchEvent('change');
+    } else {
+     assert.equal(await page.locator('.more-products').count(),0,'no expanded ranking for exactly three offers');
+    }
     await page.evaluate(()=>window.scrollTo(0,0));
     await top.nth(0).locator('[data-save-product]').click();
     await top.nth(0).locator('[data-compare-product]').click();
@@ -116,7 +122,7 @@ async function check(engine, name) {
     await page.evaluate(()=>window.scrollTo(0,0));
     await page.screenshot({path:output+'/'+name+'-'+width+'.png',animations:'disabled'});
     const photos=await top.locator('img').evaluateAll(imgs=>({total:imgs.length,loaded:imgs.filter(i=>i.naturalWidth>0).length}));
-    results.push({category:cid,browser:name,width,included:included.length,other:other.length,links:seen.size,photos,passed:true});
+    results.push({category:cid,browser:name,width,included:included.length,other:other.length,links:seen.size,expandedRankingTested:included.length>3,photos,passed:true});
     console.log('PANTRY_BROWSER',JSON.stringify(results.at(-1)));
    } finally {await context.close();}
   }
