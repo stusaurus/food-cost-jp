@@ -175,7 +175,7 @@ def render_offer_details(eligible: list[dict]) -> str:
       <div><span>買い足しが必要な食数</span><strong data-rice-shortage>30食</strong></div>
       <div><span>必要な購入箱数</span><strong data-rice-boxes>{calc["boxes"]}箱</strong></div>
       <div><span>購入時の支払総額</span><strong data-rice-purchase>¥{calc["purchase_total"]:,}</strong></div>
-      <div><span>購入後・30日後に残る食数</span><strong data-rice-leftover>{calc["remaining_meals"]}食</strong></div>
+      <div><span>用意した期間の終了時に残る食数</span><strong data-rice-leftover>{calc["remaining_meals"]}食</strong></div>
       <div><span>1食あたりの価格</span><strong data-rice-unit>¥{calc["one_meal_price"]:,.1f}</strong></div>
     </div>
     <p data-rice-detail class="rice-planner-detail">1食 {first["quantity"]["unit_weight_g"]:g}g。買い足し対象の30食分の価格換算は
@@ -217,8 +217,8 @@ def render_planner(items: list[dict], updated: datetime) -> str:
     payload = json.dumps(offers, ensure_ascii=False).replace("<", "\\u003c")
     return f'''<section id="pack-rice-planner" class="section rice-planner" data-rice-planner aria-labelledby="rice-planner-title">
 <div class="rice-planner-intro">
-  <h2 id="rice-planner-title">パックご飯30日分の箱サイズを比較</h2>
-  <p>1日の食数・手持ち在庫・1食の重さを選ぶと、24食入りと他の箱サイズの購入総額や余りを比べられます。</p>
+  <h2 id="rice-planner-title">パックご飯の必要箱数と支払総額を比較</h2>
+  <p>1日に食べる量・何日分買うか・在庫を入力。1食の重さをそろえて、24食入りと他の箱サイズを比べられます。</p>
 </div>
 <div class="rice-planner-body">
   <form class="rice-planner-form" data-rice-planner-form novalidate>
@@ -229,15 +229,19 @@ def render_planner(items: list[dict], updated: datetime) -> str:
     <div class="rice-planner-number"><input id="rice-meals-day" type="number" name="meals_per_day"
       min="1" max="24" step="1" value="1" inputmode="numeric" required
       aria-describedby="rice-planner-help rice-planner-error"><span>食／日</span></div>
-    <p id="rice-planner-help" class="rice-planner-help">1〜24食の整数で入力してください。1か月は30日として計算します。</p>
+    <p id="rice-planner-help" class="rice-planner-help">1〜24食の整数で入力してください。</p>
+    <label for="rice-planner-period">何日分を用意する？</label>
+    <div class="rice-planner-number"><input id="rice-planner-period" data-rice-period-input type="number"
+      name="period_days" min="1" max="90" step="1" value="30" inputmode="numeric" required
+      aria-describedby="rice-planner-error"><span>日</span></div>
     <label for="rice-stock-meals">いま使える手持ちのご飯（食数）</label>
     <div class="rice-planner-number"><input id="rice-stock-meals" data-rice-stock-input type="number"
       name="stock_meals" min="0" max="100000" step="1" value="0" inputmode="numeric" required
       aria-describedby="rice-stock-help rice-planner-error"><span>食</span></div>
-    <p id="rice-stock-help" class="rice-planner-help">30日間に食べられる在庫を入力。入力値は保存・送信しません。</p>
+    <p id="rice-stock-help" class="rice-planner-help">用意する期間内に食べられる在庫を入力。入力値は保存・送信しません。</p>
     <label for="rice-planner-weight">1食の重さ</label>
     <select id="rice-planner-weight" data-rice-planner-weight>{weight_options}</select>
-    <p id="rice-planner-error" class="rice-planner-error" data-rice-planner-error role="alert" hidden>使用量は1〜24食、手持ちは0〜100000食の整数で入力してください。</p>
+    <p id="rice-planner-error" class="rice-planner-error" data-rice-planner-error role="alert" hidden>1日の食数は1〜24、日数は1〜90、手持ちは0〜100000食の整数で入力してください。</p>
   </form>
   <div class="rice-planner-results" data-rice-size-results hidden>
     <p class="rice-planner-decision" data-rice-size-summary role="status"></p>
@@ -245,10 +249,11 @@ def render_planner(items: list[dict], updated: datetime) -> str:
     <template data-rice-size-template>
       <article class="rice-planner-size">
         <h3 data-rice-size-count></h3>
+        <p class="rice-planner-size-awards" data-rice-size-awards hidden></p>
         <dl class="rice-planner-size-stats">
           <div><dt>必要箱数</dt><dd data-rice-size-boxes></dd></div>
-          <div><dt>支払総額</dt><dd data-rice-size-total></dd></div>
-          <div><dt>30日後の余り</dt><dd data-rice-size-left></dd></div>
+          <div><dt>送料込み総額</dt><dd data-rice-size-total></dd></div>
+          <div><dt>期間終了時の余り</dt><dd data-rice-size-left></dd></div>
           <div><dt>1食単価</dt><dd data-rice-size-unit></dd></div>
         </dl>
         <p class="rice-planner-detail" data-rice-size-product></p>
@@ -260,8 +265,9 @@ def render_planner(items: list[dict], updated: datetime) -> str:
   </div>
 </div>
 <p class="rice-planner-disclaimer">送料込み掲載価格で、箱サイズごとに最も安い出品を表示します。
-30日分の不足食数を1箱の食数で割って切り上げ、必要な箱数を計算します。
-同じ商品を必要箱数だけ買う場合の試算です。価格・在庫・配送先別の最終送料は販売店で確認してください。
+1食の重さを比較条件とし、銘柄・販売店は箱サイズによって異なる場合があります。
+1食単価は1箱の価格を食数で割った額、支払総額は必要箱数を購入する額です。
+同じ商品を必要箱数だけ買う場合の試算です。複数箱の在庫・注文上限・配送先別の最終送料は販売店で確認してください。
 価格確認：{updated:%Y-%m-%d %H:%M} JST。</p>
 {render_offer_details(exact)}
 <script type="application/json" data-rice-size-data>{payload}</script>
