@@ -73,8 +73,8 @@ async function check(engine, name) {
      assert.equal(await top.nth(i).locator('a[data-affiliate]').getAttribute('data-product-id'),included[i].id);
     }
     if (included.length > 3) {
-    await page.locator('.more-products summary').first().click();
-    const table=page.locator('.more-products [data-comparison]').first();
+    await page.locator('.after-top3 .more-products summary').first().click();
+    const table=page.locator('.after-top3 .more-products [data-comparison]').first();
     const rows=table.locator('tbody tr');
     assert.equal(await rows.count(),included.length-3);
     const filter=table.locator('[data-filter]');
@@ -94,7 +94,7 @@ async function check(engine, name) {
     await table.locator('[data-search]').fill('');
     await table.locator('[data-search]').dispatchEvent('change');
     } else {
-     assert.equal(await page.locator('.more-products').count(),0,'no expanded ranking for exactly three offers');
+     assert.equal(await page.locator('.after-top3 .more-products').count(),0,'no expanded ranking for exactly three offers');
     }
     await page.evaluate(()=>window.scrollTo(0,0));
     await top.nth(0).locator('[data-save-product]').click();
