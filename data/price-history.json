@@ -6531,6 +6531,305 @@
       "product_id": "v-drug:10112894",
       "quantity_key": "{\"count\":30}"
     },
+    "cake-flour|amicashop:10008560": {
+      "category_id": "cake-flour",
+      "name": "ジェフダ 薄力粉 きさらぎ 1kg",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 253,
+          "unit": 25.3
+        }
+      ],
+      "product_id": "amicashop:10008560",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":1000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|beisia:10041341": {
+      "category_id": "cake-flour",
+      "name": "日清製粉ウェルナ マ・マー 日清 フラワー 薄力小麦粉 チャック付 500g×12袋",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 3948,
+          "unit": 65.8
+        }
+      ],
+      "product_id": "beisia:10041341",
+      "quantity_key": "{\"count\":12,\"total_weight_g\":6000.0,\"unit_weight_g\":500.0}"
+    },
+    "cake-flour|drink-market:10108055": {
+      "category_id": "cake-flour",
+      "name": "日清製粉ウェルナ 日清 フラワー 薄力小麦粉 チャック付 1kg×15袋入｜ 小麦粉 薄力粉 粉 料理",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 6355,
+          "unit": 42.36666666666667
+        }
+      ],
+      "product_id": "drink-market:10108055",
+      "quantity_key": "{\"count\":15,\"total_weight_g\":15000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|e-godai:10063211": {
+      "category_id": "cake-flour",
+      "name": "フラワー薄力粉 1kg",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 432,
+          "unit": 43.2
+        }
+      ],
+      "product_id": "e-godai:10063211",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":1000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|gotochi:10000322": {
+      "category_id": "cake-flour",
+      "name": "【コストコ】尾張製粉 薄力小麦粉 最高級 1 等粉使用 1kg×3袋",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 1780,
+          "unit": 59.333333333333336
+        }
+      ],
+      "product_id": "gotochi:10000322",
+      "quantity_key": "{\"count\":3,\"total_weight_g\":3000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|itsumo-kitchen:10003704": {
+      "category_id": "cake-flour",
+      "name": "[ランキング入賞！] ハート 薄力小麦粉 1kgx15袋 ニップン",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 4280,
+          "unit": 28.533333333333335
+        }
+      ],
+      "product_id": "itsumo-kitchen:10003704",
+      "quantity_key": "{\"count\":15,\"total_weight_g\":15000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|itsumo-kitchen:10003705": {
+      "category_id": "cake-flour",
+      "name": "国内産薄力小麦粉 菊 900g ニップン",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 307,
+          "unit": 34.111111111111114
+        }
+      ],
+      "product_id": "itsumo-kitchen:10003705",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":900.0,\"unit_weight_g\":900.0}"
+    },
+    "cake-flour|itsumo-kitchen:10003706": {
+      "category_id": "cake-flour",
+      "name": "[ランキング入賞！] 国内産薄力小麦粉 菊 900gx15袋 ニップン",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 4780,
+          "unit": 35.407407407407405
+        }
+      ],
+      "product_id": "itsumo-kitchen:10003706",
+      "quantity_key": "{\"count\":15,\"total_weight_g\":13500.0,\"unit_weight_g\":900.0}"
+    },
+    "cake-flour|itsumo-kitchen:10006814": {
+      "category_id": "cake-flour",
+      "name": "ハート 薄力小麦粉 1kg ニップン",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 269,
+          "unit": 26.9
+        }
+      ],
+      "product_id": "itsumo-kitchen:10006814",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":1000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|jetprice:10004131": {
+      "category_id": "cake-flour",
+      "name": "日清製粉ウェルナ フラワー薄力小麦粉 密封チャック付 1kg 小麦粉 粉類 食材 食品",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 375,
+          "unit": 37.5
+        }
+      ],
+      "product_id": "jetprice:10004131",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":1000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|kago-cyoku:10000260": {
+      "category_id": "cake-flour",
+      "name": "理研農産 小麦粉 薄力粉 1kg 佐賀県産小麦100%使用 九州 佐賀 薄力小麦粉",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 350,
+          "unit": 35.0
+        }
+      ],
+      "product_id": "kago-cyoku:10000260",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":1000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|misono-support:10188231": {
+      "category_id": "cake-flour",
+      "name": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]日清製粉ウェルナ 日清 フラワー 薄力小麦粉 チャック付 1kg×15袋入｜ 小麦粉 薄力粉 粉 料理",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 6334,
+          "unit": 42.22666666666667
+        }
+      ],
+      "product_id": "misono-support:10188231",
+      "quantity_key": "{\"count\":15,\"total_weight_g\":15000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|misonoya:10108595": {
+      "category_id": "cake-flour",
+      "name": "[ポイント5倍！12/4(土)20時〜全品対象エントリー&購入]日清製粉ウェルナ 日清 フラワー 薄力小麦粉 チャック付 1kg×15袋入｜ 小麦粉 薄力粉 粉 料理",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 6334,
+          "unit": 42.22666666666667
+        }
+      ],
+      "product_id": "misonoya:10108595",
+      "quantity_key": "{\"count\":15,\"total_weight_g\":15000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|nozomi-market:10097757": {
+      "category_id": "cake-flour",
+      "name": "日清製粉ウェルナ 日清 フラワー 薄力小麦粉 チャック付 1kg×15袋入｜ 小麦粉 薄力粉 粉 料理",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 6355,
+          "unit": 42.36666666666667
+        }
+      ],
+      "product_id": "nozomi-market:10097757",
+      "quantity_key": "{\"count\":15,\"total_weight_g\":15000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|onestep:10102780": {
+      "category_id": "cake-flour",
+      "name": "日本製粉 ニップン ハート(薄力粉) 1kg",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 386,
+          "unit": 38.6
+        }
+      ],
+      "product_id": "onestep:10102780",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":1000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|owari:10000332": {
+      "category_id": "cake-flour",
+      "name": "薄力粉 1kg 【尾張製粉】「安くておいしい」とレビュー高評価！お菓子や料理に最適な薄力小麦粉ポイント2倍【3,780円(税込)以上送料無料】【RCP】",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 324,
+          "unit": 32.4
+        }
+      ],
+      "product_id": "owari:10000332",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":1000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|owari:10000373": {
+      "category_id": "cake-flour",
+      "name": "きぬあかり(愛知産 中・薄力小麦粉) 1kg【尾張製粉】国内産薄力粉 国産薄力粉 麺 お菓子 料理 に最適な 愛知県産小麦粉 チャック袋 で保存もらくらく☆【3,780円(税込)以上送料無料】",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 378,
+          "unit": 37.8
+        }
+      ],
+      "product_id": "owari:10000373",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":1000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|profoods:10011658": {
+      "category_id": "cake-flour",
+      "name": "理研 九州産薄力小麦粉 1kg｜お菓子作り パン作り 製菓材料 製パン材料 手作り お菓子材料",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 431,
+          "unit": 43.1
+        }
+      ],
+      "product_id": "profoods:10011658",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":1000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|rakuten24:11273130": {
+      "category_id": "cake-flour",
+      "name": "日清 達人厨房 薄力小麦粉(1kg×2セット)【日清製粉ウェルナ】",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 628,
+          "unit": 31.4
+        }
+      ],
+      "product_id": "rakuten24:11273130",
+      "quantity_key": "{\"count\":2,\"total_weight_g\":2000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|sese-koreachiba:10001948": {
+      "category_id": "cake-flour",
+      "name": "[エントリーポイント10倍]ニップン ハート 薄力小麦粉 1kg",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 270,
+          "unit": 27.0
+        }
+      ],
+      "product_id": "sese-koreachiba:10001948",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":1000.0,\"unit_weight_g\":1000.0}"
+    },
+    "cake-flour|tomorrowflavor:10000614": {
+      "category_id": "cake-flour",
+      "name": "岐阜県産 薄力粉 500g",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 802,
+          "unit": 160.4
+        }
+      ],
+      "product_id": "tomorrowflavor:10000614",
+      "quantity_key": "{\"count\":1,\"total_weight_g\":500.0,\"unit_weight_g\":500.0}"
+    },
+    "cake-flour|tsutsu-uraura:10020499": {
+      "category_id": "cake-flour",
+      "name": "熊本製粉 熊本県産 薄力小麦粉 肥後のいずみ 800g × 3袋 【 まとめ買い 】",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 1072,
+          "unit": 44.666666666666664
+        }
+      ],
+      "product_id": "tsutsu-uraura:10020499",
+      "quantity_key": "{\"count\":3,\"total_weight_g\":2400.0,\"unit_weight_g\":800.0}"
+    },
+    "cake-flour|tsutsu-uraura:10020500": {
+      "category_id": "cake-flour",
+      "name": "熊本製粉 熊本県産 薄力小麦粉 肥後のいずみ 800g × 5袋 【 まとめ買い 】",
+      "points": [
+        {
+          "date": "2026-12-06",
+          "price": 1784,
+          "unit": 44.6
+        }
+      ],
+      "product_id": "tsutsu-uraura:10020500",
+      "quantity_key": "{\"count\":5,\"total_weight_g\":4000.0,\"unit_weight_g\":800.0}"
+    },
     "carbonated-water|agri-support:10028412": {
       "category_id": "carbonated-water",
       "name": "ウィルキンソン 炭酸水 500ml*48本 炭酸水 タンサン",
@@ -23980,6 +24279,11 @@
           "date": "2026-12-05",
           "price": 6501,
           "unit": 197.0
+        },
+        {
+          "date": "2026-12-06",
+          "price": 6501,
+          "unit": 197.0
         }
       ],
       "product_id": "drink-market:10086379",
@@ -34332,16 +34636,6 @@
       "name": "ボルヴィック 500ml 48本 軟水 天然水 ミネラルウォーター ボルビック volvic『送料無料（一部地域除く）』",
       "points": [
         {
-          "date": "2026-10-20",
-          "price": 4980,
-          "unit": 207.5
-        },
-        {
-          "date": "2026-10-21",
-          "price": 4980,
-          "unit": 207.5
-        },
-        {
           "date": "2026-10-22",
           "price": 4980,
           "unit": 207.5
@@ -34558,6 +34852,11 @@
         },
         {
           "date": "2026-12-04",
+          "price": 4980,
+          "unit": 207.5
+        },
+        {
+          "date": "2026-12-06",
           "price": 4980,
           "unit": 207.5
         }
@@ -70841,16 +71140,6 @@
       "name": "JFDA ビーフカレー 200g×10食セット(レトルトカレー) ジェフダ",
       "points": [
         {
-          "date": "2026-10-20",
-          "price": 1411,
-          "unit": 141.1
-        },
-        {
-          "date": "2026-10-21",
-          "price": 1411,
-          "unit": 141.1
-        },
-        {
           "date": "2026-10-23",
           "price": 1411,
           "unit": 141.1
@@ -70967,6 +71256,11 @@
         },
         {
           "date": "2026-12-04",
+          "price": 1411,
+          "unit": 141.1
+        },
+        {
+          "date": "2026-12-06",
           "price": 1411,
           "unit": 141.1
         }
@@ -74774,11 +75068,6 @@
       "name": "【Wクーポン利用で500円OFF！】 【新米入りブレンド 入荷！】 訳あり米 8年産米使用 国産100％【白幸姫】7年産米入り 無洗米 白米 10kg 5kg×2袋 オリジナル米 米10kg お米 10kg お米 コメ 米 10kg こめ 備蓄用 非常用 あす楽",
       "points": [
         {
-          "date": "2026-10-21",
-          "price": 3980,
-          "unit": 398.0
-        },
-        {
           "date": "2026-10-22",
           "price": 3980,
           "unit": 398.0
@@ -74810,6 +75099,11 @@
         },
         {
           "date": "2026-12-05",
+          "price": 3980,
+          "unit": 398.0
+        },
+        {
+          "date": "2026-12-06",
           "price": 3980,
           "unit": 398.0
         }
@@ -80443,16 +80737,6 @@
       "name": "【新米】 令和8年産 山形県産 はえぬき 白米10kg【四国・九州への配送は+400円/沖縄・離島への配送は+2,500円加算】",
       "points": [
         {
-          "date": "2026-10-20",
-          "price": 4380,
-          "unit": 438.0
-        },
-        {
-          "date": "2026-10-21",
-          "price": 4380,
-          "unit": 438.0
-        },
-        {
           "date": "2026-10-22",
           "price": 4380,
           "unit": 438.0
@@ -80659,6 +80943,11 @@
         },
         {
           "date": "2026-12-04",
+          "price": 4980,
+          "unit": 498.0
+        },
+        {
+          "date": "2026-12-06",
           "price": 4980,
           "unit": 498.0
         }
@@ -81048,6 +81337,11 @@
       "points": [
         {
           "date": "2026-12-04",
+          "price": 4482,
+          "unit": 448.2
+        },
+        {
+          "date": "2026-12-06",
           "price": 4482,
           "unit": 448.2
         }
