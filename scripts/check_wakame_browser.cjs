@@ -6,7 +6,8 @@ const report = JSON.parse(fs.readFileSync('pantry-candidate-report.json','utf8')
 const cid = process.argv[2] || 'dried-wakame';
 const config = {'dried-wakame':{title:'乾燥わかめ',threshold:100,preview:'wakame-preview.html',output:'wakame-browser-evidence'},
  'dry-udon':{title:'乾燥うどん',threshold:1000,preview:'dry-udon-preview.html',output:'dry-udon-browser-evidence'},
- 'cake-flour':{title:'薄力粉',threshold:1000,preview:'cake-flour-preview.html',output:'cake-flour-browser-evidence'}}[cid];
+ 'cake-flour':{title:'薄力粉',threshold:1000,preview:'cake-flour-preview.html',output:'cake-flour-browser-evidence'},
+ 'dry-somen':{title:'乾燥そうめん',threshold:1000,preview:'dry-somen-preview.html',output:'dry-somen-browser-evidence'}}[cid];
 assert(config,'unknown pantry category');
 const data = report.candidates[cid];
 const included = data.included_candidates;
