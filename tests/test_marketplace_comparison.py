@@ -365,7 +365,11 @@ class MarketplaceComparisonTests(unittest.TestCase):
         # New categories may begin with Rakuten-only comparisons. Never require
         # a fabricated Yahoo match just to satisfy catalog coverage.
         self.assertEqual(set(build_site.REVIEWED_LOOKUPS),
-                         {c["id"] for c in CATEGORIES} - {"dried-wakame","dry-udon","cake-flour"})
+                         {c["id"] for c in CATEGORIES} - {"dried-wakame","dry-udon","cake-flour","dry-somen"})
+        self.assertNotIn("dry-somen", marketplace_comparison.PAIR_SPECS)
+        self.assertNotIn("dry-somen", {spec[0] for spec in EXPANSION})
+        somen = next(c for c in CATEGORIES if c["id"] == "dry-somen")
+        self.assertEqual(reviewed_pair_candidates(somen, [], lambda q: self.fail("unexpected SKU query")), ([], "NOT_APPLICABLE"))
         self.assertNotIn("cake-flour", marketplace_comparison.PAIR_SPECS)
         self.assertNotIn("cake-flour", {spec[0] for spec in EXPANSION})
         flour = next(c for c in CATEGORIES if c["id"] == "cake-flour")
