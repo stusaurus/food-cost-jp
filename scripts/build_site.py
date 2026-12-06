@@ -18,6 +18,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from new_food import categories as new_categories, parse as parse_new_quantity, rejection as new_rejection, RULES as NEW_RULES
+from pantry_food_rules import reviewed_pack_conflict
 from product_display import clean_display_name
 from product_quality import (
     category_rejection,
@@ -56,7 +57,7 @@ AISLES = [
     dict(id='staples', name='ごはん・主食', english='RICE & EVERYDAY STAPLES', description='毎日の食卓を、1食・1kg・100gあたりで賢く。', art='rice', categories=['rice','pack-rice','pasta','dry-udon','bag-noodles','cup-noodles']),
     dict(id='drinks', name='飲みもの', english='WATER & REFRESHMENTS', description='いつもの一杯も、箱買いも。容量をそろえて比べる。', art='carbonated-water', categories=['carbonated-water','mineral-water']),
     dict(id='breakfast', name='朝食・シリアル', english='A GOOD MORNING', description='朝のいつものひと皿を、100gあたりで選ぶ。', art='oatmeal', categories=['oatmeal','granola']),
-    dict(id='stock', name='ストック食品', english='PANTRY FAVORITES', description='忙しい日の味方と料理の食材を、必要量に合わせて備える。', art='pack-rice', categories=['retort-curry','dried-wakame']),
+    dict(id='stock', name='ストック食品', english='PANTRY FAVORITES', description='忙しい日の味方と料理の食材を、必要量に合わせて備える。', art='pack-rice', categories=['retort-curry','dried-wakame','cake-flour']),
 ]
 
 
@@ -413,7 +414,7 @@ def unit_prices(price: int, quantity: dict, category_id: str) -> dict:
     elif category_id in {"carbonated-water", "mineral-water"}:
         out["per_liter"] = price / (quantity["total_volume_ml"] / 1000)
         out["per_bottle"] = price / quantity["count"]
-    elif category_id in {"oatmeal", "pasta", "granola", "dried-wakame", "dry-udon"}:
+    elif category_id in {"oatmeal", "pasta", "granola", "dried-wakame", "dry-udon", "cake-flour"}:
         out["per_100g"] = price / (quantity["total_weight_g"] / 100)
         out["per_kg"] = price / (quantity["total_weight_g"] / 1000)
     return out
@@ -509,6 +510,8 @@ def normalize_item_with_reason(raw: dict, category: dict):
     quantity = parse_quantity(raw_name, category["id"])
     if not quantity or quantity.get("confidence", 0) < 0.90:
         return None, "ambiguous_quantity"
+    if reviewed_pack_conflict(str(item.get("itemCode") or ""), category["id"], quantity):
+        return None, "reviewed_pack_count_conflict"
     if quantity_conflict(raw_name, category["id"], quantity):
         return None, "set_count_conflict"
 
@@ -1498,7 +1501,7 @@ def bucket(item: dict, category_id: str) -> str:
         return "small" if q["count"] <= 12 else "large"
     if category_id == "dried-wakame":
         return "small" if q["total_weight_g"] <= 100 else "large"
-    if category_id in {"oatmeal", "pasta", "granola", "dry-udon"}:
+    if category_id in {"oatmeal", "pasta", "granola", "dry-udon", "cake-flour"}:
         return "small" if q["total_weight_g"] <= 1000 else "large"
     return "all"
 

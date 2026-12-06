@@ -61,6 +61,25 @@ class NewCategoryIntegrationTests(unittest.TestCase):
                 self.assertTrue(item['postage_included'])
                 raw['postageFlag']=1;item=b.normalize_item(raw,c);self.assertFalse(item['postage_included'])
                 raw['itemName']='【1000円OFFクーポン】'+title;item=b.normalize_item(raw,c);self.assertEqual(item['price'],2400)
+    def test_cake_flour_live_category_and_reviewed_pack_guard(self):
+        import build_site as b
+        c=next(c for c in b.CATEGORIES if c['id']=='cake-flour')
+        raw=dict(itemName='薄力小麦粉 1kg×3袋',itemPrice=1780,
+                 itemCode='shop:flour',itemUrl='https://example.com/flour',postageFlag=0)
+        item=b.normalize_item(raw,c)
+        self.assertIsNotNone(item)
+        self.assertEqual(item['quantity']['total_weight_g'],3000)
+        self.assertAlmostEqual(item['unit_prices']['per_100g'],1780/30)
+        self.assertEqual(b.bucket(item,c['id']),'large')
+        disputed=dict(raw,itemName='ニップン ハート 薄力小麦粉 200g',
+                      itemPrice=3402,itemCode='beisia:10206317')
+        self.assertEqual(b.normalize_item_with_reason(disputed,c),(None,'reviewed_pack_count_conflict'))
+        explicit=b.normalize_item(dict(disputed,itemName='ニップン ハート 薄力小麦粉 200g×18袋'),c)
+        self.assertIsNotNone(explicit)
+        self.assertEqual(explicit['quantity']['total_weight_g'],3600)
+        for title in ['強力粉 1kg','薄力粉 ホットケーキミックス 500g','薄力粉 500g×2','薄力粉 500g 1kg 選べる']:
+            self.assertIsNone(b.normalize_item(dict(raw,itemName=title),c))
+
     def test_dry_udon_live_category_units_and_scope(self):
         import build_site as b
         from test_presentation import NOW
