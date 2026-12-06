@@ -36,6 +36,7 @@ EXTRA_WAIT = {
     "rice-griddle-soaked-rice-chive-crepes": "冷蔵で浸水 約4時間",
 }
 INCLUDED_WAIT = {
+    "rice-simmered-fennel-tomato-baked-grain": "火を止めた後の蒸らし（約8分）を含む",
     "curry-chickpea-flour-skillet-slice-socca": "生地を冷蔵で休ませる時間（約30分）を含む",
     "rice-pea-cashew-saffron-absorption-pilaf": "炊き上がりの蒸らし（約10分）を含む",
     "curry-layered-yogurt-potato-griddle-flatbread": "生地を休ませる時間（約10分）を含む",
