@@ -3979,7 +3979,51 @@ EXPANSION_64 = (
 )
 
 
-LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64
+EXPANSION_65 = (
+    ("pack-rice-toasted-tea-aosa-with-lotus-chips", "煎り茶とあおさをかける、薄切りれんこんのお茶漬け", "pack-rice",
+     (("れんこん","70g","副菜"),("煎茶（茶葉）","3g",""),("乾燥あおさ","1g",""),("米油","7ml",""),("昆布だし（無加塩）","170ml",""),("食塩","1g","")),
+     (("れんこんを薄く切り、端が香ばしくなるまで焼く","れんこんを洗って皮をむき、2mmほどの薄切りにする。水気を拭き、米油をひいたフライパンに重ねず置く。両面を焼き、中心まで火を通す。"),
+      ("だしと茶を別に温め、合わせる","煎茶を焦がさないよう乾いた小鍋で短く煎り、温めておいただしに加えて弱火で30秒ほど温め、茶こしでこす。塩を溶かす。"),
+      ("ご飯にだしを注ぎ、あおさと薄切りれんこんを添える","パックご飯は表示どおりに温め、少し深い器に盛る。だしを注ぎ、あおさを散らす。れんこんは食べる直前にのせ、歯ごたえを残す。")), 18),
+    ("rice-pot-peanut-leek-greens-lemon-steam", "青ねぎとレモンを最後に蒸らす、ピーナツの鍋炊きご飯", "rice",
+     (("長ねぎ（青い部分）","24g","副菜"),("食塩無添加の炒り落花生","16g",""),("レモン汁","7ml",""),("水（炊飯用）","120ml",""),("米油","5ml",""),("塩","0.7g","")),
+     (("米は洗って冷蔵庫で浸水させる","米を洗い、表示を優先して清潔な器の水に浸し、冷蔵庫で30分程度を目安に置く。水を切り、小鍋に分量の水と米を入れる。"),
+      ("鍋で白く炊き、ねぎは別に油で炒める","ふたをして中火にかけ、沸いたら弱火にして水分が引き米に芯がなくなるまで、焦がさないように炊く。その間に刻んだ長ねぎを別のフライパンで米油でよく炒める。"),
+      ("火を止めてねぎを短く蒸らし、落花生は最後に散らす","炊けた米に炒めたねぎをのせ、ふたをして約8分蒸らす。レモン汁と塩を加えて返し混ぜ、粗く刻んだ落花生を食べる直前に散らす。落花生アレルギーのある人には出さない。")), 60),
+    ("pasta-green-pea-griddled-asparagus-warm-dip", "焼きアスパラガスとパスタを、グリーンピースの温かいディップで", "pasta",
+     (("冷凍グリーンピース","115g","副菜"),("グリーンアスパラガス","75g","副菜"),("無糖豆乳","55ml",""),("オリーブ油","9ml",""),("レモン汁","6ml",""),("食塩","1g","")),
+     (("グリーンピースをゆで、豆乳を加えて粗くつぶす","グリーンピースは表示どおり中まで加熱し、湯を切って小鍋で粗くつぶす。豆乳を加えて混ぜながら温め、塩を加えてスプーンですくえる固さにする。"),
+      ("アスパラガスは斜め切りにして焼き、麺は別にゆでる","アスパラガスは洗って根元を切り、硬い皮をむいて斜め切りにする。油で焼き、硬い軸まで火を通す。乾燥パスタは表示どおりにゆで、湯をよく切る。"),
+      ("豆を少しずつすくって麺と根菜に付ける","麺を小さく盛り分け、焼いたアスパラガスを添える。豆の鍋を火から外してレモン汁を混ぜ、別の温かい器に移す。麺とアスパラガスに少しずつ付けて食べる。")), 25),
+    ("retort-curry-soy-soaked-kurumafu-pan-sear", "豆乳で戻した車麩を両面焼きにする、カレー別盛り", "retort-curry",
+     (("車麩（乾燥）","24g",""),("無糖豆乳","160ml",""),("片栗粉","8g",""),("米油","12ml",""),("水菜","35g","副菜"),("こいくちしょうゆ","4ml","")),
+     (("車麩を表示に従って十分戻す","車麩は商品表示が優先。豆乳で戻せる商品は清潔な容器に豆乳と麩を入れ、冷蔵庫で芯まで柔らかく戻す。水戻しが指定なら先に水で戻してから豆乳をなじませる。戻した液は使い回さない。"),
+      ("水気を絞って切り、薄い衣で焼く","戻した麩の水気を軽く絞り、食べやすく切る。しょうゆを絡めて片栗粉を薄くまぶし、フライパンに油をひいて両面を中まで熱くなるように焼く。"),
+      ("付け合わせの水菜を用意し、カレーは別の器へ","水菜は流水でよく洗って水気を切り、食べやすく切る。レトルトカレーを表示どおり温めて別皿に出し、焼いた車麩の衣がしんなりしないうちに添える。")), 24),
+    ("oatmeal-grated-turnip-leaf-stem-garlic-oil", "かぶをすりおろして煮る、青い葉も使うオーツ粥", "oatmeal",
+     (("かぶ（根）","125g","副菜"),("かぶの葉","30g","副菜"),("にんにく","3g","副菜"),("水","165ml",""),("米油","6ml",""),("塩","1g","")),
+     (("かぶの根はすりおろし、葉の茎を小口切りにする","根と葉を分けてよく洗う。根は皮をむいてすりおろし、汁は捨てない。葉は柔らかい葉先と茎に分け、茎を小口切りにする。"),
+      ("かぶのおろし汁ごとオーツを煮る","鍋に水・すりおろしたかぶ・オートミール・葉先を入れ、焦がさないよう混ぜ、オーツの表示に従って火を通す。水分が足りなければ湯を足し、塩で整える。"),
+      ("茎とにんにくを別に炒めてのせる","小さなフライパンで米油と刻んだにんにくを弱火にかけて香りを出し、刻んだ茎を加えて歯で切れる硬さまで炒める。熱い粥にのせる。")), 18),
+    ("granola-black-tea-simmered-dried-fig-ricotta", "干しいちじくを紅茶で煮戻す、リコッタとグラノーラ", "granola",
+     (("干しいちじく","28g","果物"),("紅茶（茶葉）","2g",""),("水","150ml",""),("リコッタチーズ","65g","牛乳・乳製品"),("レモン汁","5ml","")),
+     (("紅茶を淹れて茶葉をこし、干しいちじくを切る","水を沸かして茶葉を浸し、2〜3分を目安にこす。干しいちじくは硬い軸を切り落とし、食べやすい大きさに切る。"),
+      ("紅茶で煮戻し、果物と煮汁を分ける","紅茶と果物を小鍋に入れ、弱火で約6分煮て果物の中心が柔らかくなったら取り出す。煮汁を少し煮詰めて火を止め、レモン汁を加える。"),
+      ("器にリコッタを盛り、グラノーラは最後にかける","冷蔵していたリコッタを器に盛り、温かい果物をのせる。煮汁を少しだけかけてからグラノーラを散らし、すぐ食べる。")), 16),
+    ("bag-noodles-yam-pan-pressed-miso-dip", "焼いた長芋を粗くつぶす、豆乳みそつけ袋麺", "bag-noodles",
+     (("長芋","110g","副菜"),("無糖豆乳","130ml",""),("米みそ","10g",""),("米油","7ml",""),("しょうが","4g","副菜"),("水","55ml","")),
+     (("長芋を輪切りにし、焼いた面を作る","長芋は洗って皮をむき、1cm厚の輪切りにする。米油で両面に焼き色を付け、中心まで火を通す。粗熱が取れたらへらで半分だけを粗くつぶす。"),
+      ("つぶした長芋で豆乳をとろっとさせる","鍋に水としょうがを入れ、沸かしてから豆乳とつぶした長芋を加える。混ぜながら弱火で温め、火を止めてみそを溶かす。"),
+      ("ゆでた麺と焼いた長芋を、別のたれにつける","袋麺は表示どおり麺をゆで、よく湯を切る。付属スープはこの料理には使わない。麺と焼いた長芋を盛り、温かいたれは別の器で添える。")), 21),
+    ("cup-noodles-wood-ear-hot-vinegar-komatsuna-side", "白きくらげを小松菜とゆでて作る、温かい酢の小鉢", "cup-noodles",
+     (("白きくらげ（乾燥）","5g","副菜"),("小松菜","90g","副菜"),("米酢","10ml",""),("こいくちしょうゆ","5ml",""),("ごま油","5ml","")),
+     (("白きくらげを表示に従い冷蔵庫で戻す","乾燥白きくらげは清潔な容器の水に浸し、商品表示に従って冷蔵庫で戻す。戻し汁は捨て、流水で洗い、中心の硬い部分を切り落とす。"),
+      ("白きくらげは十分に加熱し、小松菜は別に茹でる","白きくらげを小房に分け、表示に従って中まで十分に火が通るようゆでる。小松菜もよく洗って別の鍋で茎から火を通し、水気を切って食べやすく切る。"),
+      ("熱いうちに和え、カップ麺とは別に盛る","水気をよく切った白きくらげと小松菜に米酢・しょうゆ・ごま油を和える。カップ麺は表示どおりに作り、小鉢は別にして作った日に食べる。")), 16),
+)
+
+
+LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65
 
 # These recipes require a specific food variant. Do not offer a broad aisle SKU
 # until a matching variant has been independently verified from its label.
