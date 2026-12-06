@@ -4,6 +4,7 @@ The stored duration counts the wait only for rows in INCLUDED_WAIT. Do not
 turn a condition (e.g. 1.5× rise) or a package instruction into a minute count.
 """
 EXTRA_WAIT = {
+    "granola-buckwheat-tea-milk-soft-set": "粗熱を取った後、冷蔵で固める（固さを確認）",
     "pack-rice-shirasu-shiitake-steamed-sushi": "干ししいたけの冷蔵での水戻し（商品表示に従う）",
     "rice-black-wood-ear-age-stirred-gohan": "きくらげの水戻し（商品表示に従う）",
     "pasta-bok-choy-dried-shrimp-aromatic-oil": "干しえびの水戻し（商品表示に従う）",
