@@ -54,6 +54,8 @@ EXTRA_WAIT = {
     "rice-griddle-soaked-rice-chive-crepes": "冷蔵で浸水 約4時間",
 }
 INCLUDED_WAIT = {
+    "rice-savory-edamame-coarse-paste-griddled-radish": "炊飯器の浸水・蒸らしを含む",
+    "pasta-parchment-cherry-tomato-salmon-steam": "オーブンの予熱と紙包みを焼く時間を含む",
     "rice-turnip-miso-panfry-peel-crisp-topping": "炊飯器の浸水・蒸らしを含む",
     "rice-charred-umeboshi-shungiku-two-handling": "炊飯器の浸水・蒸らしを含む",
     "pasta-charred-red-pepper-tofu-puree-paprika": "グリル予熱と皮をはがす前の蒸らしを含む",
