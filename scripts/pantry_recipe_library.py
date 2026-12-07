@@ -4454,7 +4454,50 @@ EXPANSION_75 = (
 )
 
 
-LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75
+EXPANSION_76 = (
+    ("pack-rice-mackerel-onion-skillet-panade", "さば缶を焼きねぎと重ね、底だけ香ばしくするパックご飯", "pack-rice",
+     (("さば水煮缶（液切り）","75g","主菜"),("玉ねぎ","82g","副菜"),("青ねぎ","9g","副菜"),("米油","8ml",""),("米酢","6ml",""),("こいくちしょうゆ","5ml","")),
+     (("玉ねぎを薄切りにし、さばの硬い骨を除く","玉ねぎは薄切り、青ねぎはよく洗って小口切りにする。さば缶は開けて汁を切り、食べにくい硬い骨や皮があれば除いて大きくほぐす。パックご飯は表示どおり温める。"),
+      ("玉ねぎを色よく焼き、さばは崩し過ぎない","米油の半量を熱したフライパンで玉ねぎをしんなりして甘い香りが出るまで焼く。さばを加え、全体が十分に熱くなったらしょうゆをからめ、清潔な皿に移す。"),
+      ("ご飯だけ先に焼き、表面は柔らかく残す","残りの油でご飯を薄い円に広げ、中弱火で焼く。裏返さず、底が香ばしくなり全体も熱いうちに、さばと玉ねぎを上にのせる。米酢を少量回しかけて青ねぎを散らす。")), 24),
+    ("rice-turnip-double-texture-steamed-zosui", "かぶをすりおろした汁でとろみを付ける、炊きたてのお米の雑炊", "rice",
+     (("かぶ（皮を除く）","160g","副菜"),("かぶの葉","25g","副菜"),("昆布だし（無塩）","290ml",""),("こいくちしょうゆ","7ml",""),("しょうが","4g",""),("ゆず果汁","5ml","")),
+     (("米を炊き、かぶを二通りに切り分ける","米を洗い、炊飯器の説明書どおり浸水して炊き、蒸らす。かぶは皮をむいて半分を1cm弱の角切り、残りをすりおろす。よく洗った葉は刻み、しょうがは細切りにする。"),
+      ("角切りと葉を順に煮る","小鍋に昆布だしとしょうが、角切りのかぶを入れ、弱めの中火で煮る。かぶに箸がすっと通ってから、葉と炊きたてのご飯を加えてひと煮立ちさせる。"),
+      ("おろしたかぶを汁ごと加えて火を通す","かぶのおろし汁も全部加えて混ぜ、ふつふつする火加減で全体に火を通す。しょうゆで味をつけ、火を止めてゆず果汁を加える。できあがったら温かいうちに食べる。")), 84),
+    ("pasta-capers-crisp-mushroom-lentil-stir", "ケッパーをカリッと焼き、きのこと蒸しレンズ豆に散らすパスタ", "pasta",
+     (("マッシュルーム","115g","副菜"),("蒸しレンズ豆（加熱済み）","73g","主菜"),("ケッパー（酢漬け・液切り）","12g",""),("オリーブ油","13ml",""),("水（麺用）","1000ml",""),("食塩（麺用）","5g",""),("レモン汁","5ml","")),
+     (("ケッパーの水気を取り、油で焼く","ケッパーをざるでよく液切りし、紙で表面を拭く。跳ねを防ぐため水気を残さない。フライパンに油の半量とケッパーを入れ、中弱火で表面が縮んで香りが立ったら清潔な皿へ出す。"),
+      ("きのこを動かし過ぎずに焼き、豆は後に入れる","マッシュルームを拭いて厚切りにする。残りの油で切り口を下に並べて両面を焼く。水分が飛び中まで火が通ったら、蒸しレンズ豆を入れて十分温める。"),
+      ("麺を短く混ぜて、ケッパーは最後に","分量の水と塩でパスタを表示どおりゆでる。湯を切り、きのこ・豆・レモン汁と混ぜる。乾く場合はゆで汁を少量だけ足し、皿に盛ってからケッパーを散らす。")), 26),
+    ("retort-curry-cabbage-quarter-skillet-ribbon", "キャベツをくし形のまま蒸し焼きに、レトルトカレーの付け合わせ", "retort-curry",
+     (("キャベツ","180g","副菜"),("食塩不使用の野菜だし","75ml",""),("米油","8ml",""),("無塩バター","6g","牛乳・乳製品"),("粒マスタード","7g",""),("レモン汁","6ml","")),
+     (("キャベツを芯の薄いところでつなげておく","キャベツは洗い、硬い切り口だけ削る。芯を少し残して葉をつなげ、くし形を2つ作る。外葉が厚ければ別にしてフライパンの空いたところで焼く。"),
+      ("切った面を焼いた後、だしを入れて蒸す","油を熱し、くし形の両切り口を軽く焼く。だしを注いでふたをし、中弱火で中心まで蒸し、芯も無理なく噛み切れることを確かめる。途中で乾く場合は少し水を足す。"),
+      ("皿で葉を開いてたれをかけ、カレーと別に盛る","ふたを外し、残っただしにバターを溶かす。火を止めて粒マスタードとレモン汁を混ぜ、少し開いたキャベツの葉の間に流す。表示どおりに温めたレトルトカレーを別に添える。")), 23),
+    ("oatmeal-toasted-flakes-tomato-clear-broth", "オーツを先に煎り、トマトを食べる直前に落とす澄んだスープ", "oatmeal",
+     (("ミニトマト","90g","副菜"),("玉ねぎ","42g","副菜"),("にんにく","3g",""),("野菜だし（無塩）","290ml",""),("オリーブ油","7ml",""),("食塩","0.8g","")),
+     (("オーツだけ乾いた鍋で香りを出す","厚手の乾いた小鍋でオートミールを弱火で混ぜながら煎る。焦げる前に清潔な皿へ移す。玉ねぎとにんにくを薄切り、洗ったミニトマトは四つ割りにする。"),
+      ("玉ねぎの甘みをだしに移してからオーツを煮る","油で玉ねぎとにんにくを色づけないよう炒める。だしと塩を加えて煮立て、オートミールを入れ、製品表示の加熱時間を満たすまで煮る。汁を強くかき混ぜず濁りを抑える。"),
+      ("トマトを最後に温め、崩れ過ぎないうちに出す","短く加熱するためトマトは四つ割りのまま加え、再び全体がふつふつしてトマトが温まったところで火を止める。オーツが汁を吸う前にすぐ器に注ぐ。")), 20),
+    ("granola-blueberry-yogurt-oven-custard-cups", "ブルーベリーとヨーグルトの焼きカスタード、グラノーラは別添え", "granola",
+     (("冷凍ブルーベリー","55g","果物"),("無糖プレーンヨーグルト","90g","牛乳・乳製品"),("卵（殻を除く）","50g","主菜"),("牛乳","30ml","牛乳・乳製品"),("砂糖","7g",""),("無塩バター","4g","牛乳・乳製品")),
+     (("果実を表示どおり加熱し、型を用意する","冷凍ブルーベリーは商品表示どおり必要な加熱をしておく。オーブンを160℃に予熱し、耐熱ココット2つの内側にバターを薄く塗る。"),
+      ("卵液を混ぜて浅く分け、中心まで焼く","卵、ヨーグルト、牛乳、砂糖を混ぜて型2つに分け、加熱したブルーベリーを散らす。殻や生卵に触れた手・器具は洗う。160℃で25〜32分を目安に焼き、中心75℃で1分以上、中心に液状の卵液が残らないことを確認する。"),
+      ("やけどしない温度まで冷まし、別添えで食べる","清潔な網に出し、食べやすい温度に落ち着くまで冷ます。グラノーラを別に盛り、食べる直前にふりかける。作り置きする場合は清潔な浅い容器に入れて速やかに冷やし冷蔵する。")), 55),
+    ("bag-noodles-chicken-broth-sliced-ginger-enoki", "鶏むねを別に火入れして薄く切る、しょうがの澄んだ袋麺", "bag-noodles",
+     (("鶏むね肉（皮なし）","87g","主菜"),("えのきだけ","50g","副菜"),("しょうが","8g",""),("水（汁用）","380ml",""),("水（麺用）","600ml",""),("食塩","1g",""),("こいくちしょうゆ","6ml","")),
+     (("しょうがとえのきを先に切り、生の鶏は別に扱う","しょうがを薄切りにする。えのきは石づきを除き、3cm程度に切り分けて別皿に置く。鶏肉を薄めの平らな塊にし、生の肉やえのきに触れた手・器具を洗う。"),
+      ("薄い鶏むねをゆっくり煮て、中心まで火を通す","汁用の水、しょうが、塩を小鍋で沸かし、鶏肉を入れて弱めの火で煮る。中心75℃で1分以上を確認し、清潔な器具で取り出す。小鍋にえのきを加え、全体に十分火を通してしょうゆで調味する。"),
+      ("麺は別ゆでし、鶏を切って盛る","袋麺は表示どおり別鍋でゆで、湯を切る。付属スープは使わない。器に加熱した麺と小鍋の汁を合わせ、清潔な包丁とまな板で火の通った鶏を薄く切ってのせる。")), 29),
+    ("cup-noodles-sweet-pepper-eggplant-vinegar-side", "なすの皮を先に焼き、赤ピーマンと甘酢にくぐらせる小皿", "cup-noodles",
+     (("なす","125g","副菜"),("赤ピーマン（種を除く）","62g","副菜"),("米油","11ml",""),("米酢","11ml",""),("こいくちしょうゆ","6ml",""),("砂糖","3g","")),
+     (("なすは皮を付けたまま、厚さをそろえる","野菜を洗い、なすはヘタを落として縦に4〜6等分のくし形にする。赤ピーマンはヘタと種を取り、縦に細く切る。別皿で酢・しょうゆ・砂糖を混ぜておく。"),
+      ("皮を油に触れさせ、赤ピーマンは後から焼く","フライパンに米油を熱し、なすの皮を下にして先に焼き、返して切り口も焼く。中までとろりとしたら赤ピーマンを加え、混ぜながら全体に火を通す。"),
+      ("火から外して甘酢をなじませる","火を止め、野菜が熱いうちに混ぜておいた甘酢をからめる。カップ麺は表示どおり別に作る。小皿は麺の汁に入れず、途中の口直しに。")), 19),
+)
+
+LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76
 
 # These recipes require a specific food variant. Do not offer a broad aisle SKU
 # until a matching variant has been independently verified from its label.
