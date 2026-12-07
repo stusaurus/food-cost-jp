@@ -37,14 +37,36 @@ const server=createServer((req,res)=>{
   A.equal(await saveAtAnchor.getAttribute('aria-pressed'),'true','first pointer activation after entering via a deep link must save');
   A.ok(await page.evaluate(id=>JSON.parse(localStorage.getItem('food_cost_recipes_v1')??'[]').includes(id),slug));
   await page.goto(base+'saved/');
-  await panel.locator(':scope > summary').click();
   const day=panel.locator('[data-week-day]'),meal=panel.locator('[data-week-recipe]'),serves=panel.locator('[data-week-servings]'),save=panel.locator('[data-week-save]');
-  await meal.selectOption(slug);await serves.selectOption('2');await save.click();
+  const shortcut=page.locator('[data-saved-recipe="'+slug+'"] [data-week-schedule]');
+  const prefillBefore=await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));
+  A.ok((await shortcut.boundingBox()).height>=44);
+  if(width<500)await shortcut.tap();else{await shortcut.focus();await page.keyboard.press('Enter');}
+  A.ok(await panel.evaluate(n=>n.open));
+  A.equal(await day.inputValue(),'0');A.equal(await meal.inputValue(),slug);
+  A.ok(await day.evaluate(n=>n===document.activeElement));
+  A.match(await panel.locator('[data-week-status]').textContent(),/まだ保存していません/);
+  A.deepEqual(await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage))),prefillBefore);
+  await serves.selectOption('2');await day.selectOption('2');
+  A.equal(await meal.inputValue(),slug);A.equal(await serves.inputValue(),'2');
+  A.deepEqual(await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage))),prefillBefore);
+  if(process.env.PROOF_DIR&&width===390)await panel.screenshot({path:join(process.env.PROOF_DIR,engine+'-'+width+'-recipe-shortcut.png')});
+  await day.selectOption('0');await save.click();
+  A.match(await panel.locator('[data-week-summary="0"]').textContent(),/2人前/);
+  const afterMonday=await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));
+  await shortcut.click();A.equal(await day.inputValue(),'1'); // occupied Monday chooses a free slot
+  await day.selectOption('0');
+  A.match(await save.textContent(),/入れ替えて保存/);
+  A.match(await panel.locator('[data-week-status]').textContent(),/月曜の献立を入れ替えます/);
+  A.deepEqual(await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage))),afterMonday);
+  await meal.selectOption('');await panel.locator('[data-week-jump="0"]').press('Enter'); // cancel a draft without writing
+  A.equal(await meal.inputValue(),slug);
+  A.deepEqual(await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage))),afterMonday);
   A.ok(!(await reuse.isVisible()));
   const copy=panel.locator('[data-week-copy]'),weekData=()=>page.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));
   A.ok(await copy.isDisabled()); // Monday does not wrap back to Sunday.
-  await panel.locator('[data-week-jump="2"]').click();A.ok(await copy.isDisabled()); // Blank prior slot.
-  await panel.locator('[data-week-jump="1"]').click();A.ok(await copy.isEnabled());
+  await panel.locator('[data-week-jump="2"]').press('Enter');A.ok(await copy.isDisabled()); // Blank prior slot.
+  await panel.locator('[data-week-jump="1"]').press('Enter');A.ok(await copy.isEnabled());
   const prior=await weekData();await (width<500?copy.tap():copy.click());
   A.equal(await meal.inputValue(),slug);A.equal(await serves.inputValue(),'2');A.ok(await serves.evaluate(n=>n===document.activeElement));
   A.equal(await panel.locator('[data-week-tally]').textContent(),'1 / 7日');
@@ -59,10 +81,10 @@ const server=createServer((req,res)=>{
   await panel.locator('[data-week-shop]').click();
   A.match(await page.locator('[data-shopping-list] li').filter({hasText:'乾燥緑レンズ豆'}).textContent(),/乾燥緑レンズ豆 180g/);
   await page.locator('[data-shopping-mode]').selectOption('saved');
-  await meal.selectOption('');await save.click();
+  await meal.selectOption('');A.equal(await meal.inputValue(),'');await save.press('Enter');
   A.equal(await panel.locator('[data-week-summary="1"]').textContent(),'未定');
   A.equal(await panel.locator('[data-week-tally]').textContent(),'1 / 7日');
-  await panel.locator('[data-week-jump="6"]').click();
+  await panel.locator('[data-week-jump="6"]').press('Enter');
   A.equal(await day.inputValue(),'6');
   A.ok(await meal.evaluate(el=>document.activeElement===el));
   await meal.selectOption(slug);await serves.selectOption('3');await save.click();
@@ -96,24 +118,27 @@ const server=createServer((req,res)=>{
   await panel.locator('[data-week-shop]').click();
   const second=await ctx.newPage();await second.goto(base+'saved/');
   const other=second.locator('[data-recipe-week]');await other.locator(':scope > summary').click();
-  await other.locator('[data-week-jump="6"]').click();
+  await other.locator('[data-week-jump="6"]').press('Enter');
   await other.locator('[data-week-recipe]').selectOption('');
-  await other.locator('[data-week-save]').click();
+  await other.locator('[data-week-save]').press('Enter');
   await panel.getByText('別の画面で保存した献立を反映しました。').waitFor({state:'attached'});
   A.equal(await panel.locator('[data-week-tally]').textContent(),'1 / 7日');
   A.ok(!(await reuse.isVisible()));
   A.match(await amount.textContent(),/乾燥緑レンズ豆 60g/);
+  await shortcut.click();
+  A.match(await panel.locator('[data-week-status]').textContent(),/まだ保存していません/);
   await page.locator('[data-recipe-remove="'+slug+'"]').click();
+  A.match(await panel.locator('[data-week-status]').textContent(),/入力を取り消しました/);
   A.equal(await panel.locator('[data-week-tally]').textContent(),'1 / 7日');
   A.ok(!(await reuse.isVisible()));
   A.match(await amount.textContent(),/乾燥緑レンズ豆 60g/);
-  await panel.locator('[data-week-jump="0"]').click();
-  await meal.selectOption('');await save.click();
+  await panel.locator('[data-week-jump="0"]').press('Enter');
+  await meal.selectOption('');A.equal(await meal.inputValue(),'');await save.press('Enter');
   A.ok(!(await page.locator('#weekly-shopping').isVisible()));
   A.equal(await panel.locator('[data-week-tally]').textContent(),'0 / 7日');
   A.deepEqual(errors,[]);
   await ctx.close();
-  console.log(engine,width,'empty, weekday links, repeat recipe portions, no double count, stock subtraction, reload, cross-tab edit, bookmark removal, clear');
+  console.log(engine,width,'saved-row prefill without write, occupied-day caution, keyboard/touch, empty, weekday links, repeat recipe portions, no double count, stock subtraction, reload, cross-tab edit, bookmark removal, clear');
  }
  const nojs=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:750}});
  await nojs.goto('http://127.0.0.1:'+server.address().port+'/food-cost-jp/saved/');

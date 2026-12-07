@@ -39,7 +39,7 @@ function readWeek(){
     return slot;
   });
 }
-let week=Array(7).fill(null);
+let week=Array(7).fill(null),weekDraft=null;
 const weekMessage=text=>{if(weekStatus)weekStatus.textContent=text};
 const weekTitle=id=>weekCatalog.get(id)?.querySelector('b')?.textContent||'現在の一覧にない料理';
 function refreshWeek(){
@@ -84,6 +84,23 @@ function drawWeekReuse(){
   }
   panel.hidden=!display.length;
 }
+function weekDraftMessage(){
+  if(!weekDraft)return;
+  const i=Number(weekDay.value),replace=week[i]?'保存すると、'+weekDays[i]+'曜の献立を入れ替えます。':'曜日と人数を選んでから保存してください。';
+  weekMessage('「'+weekTitle(weekDraft.id)+'」を入力しました。まだ保存していません。'+replace);
+}
+function prepareWeekRecipe(row){
+  const id=row.dataset.savedRecipe;
+  if(!weekPanel||!weekCatalog.has(id)||!read().includes(id)||!refreshWeek())return;
+  const current=Number(weekDay.value);
+  if(week[current]){
+    const free=week.findIndex(slot=>!slot);
+    if(free>=0)weekDay.value=String(free);
+  }
+  const n=Number(row.querySelector('[data-shopping-servings]')?.value);
+  weekDraft={id,servings:Number.isInteger(n)&&n>=1&&n<=6?n:1};
+  weekPanel.open=true;drawWeek();weekDraftMessage();weekDay.focus();
+}
 function drawWeek(){
   if(!weekDay||!weekRecipe||!weekServing||!weekPanel)return;
   const slot=week[Number(weekDay.value)];
@@ -95,10 +112,16 @@ function drawWeek(){
     const el=document.createElement('option');el.value=id;el.textContent=title;fragment.append(el);
   }
   weekRecipe.replaceChildren(fragment);
-  weekRecipe.value=slot?.[0]||'';weekServing.value=String(slot?.[1]||1);
+  if(weekDraft&&!saved.includes(weekDraft.id)){
+    weekDraft=null;weekMessage('保存リストから外れたため、献立への入力を取り消しました。');
+  }
+  weekRecipe.value=weekDraft?.id||slot?.[0]||'';weekServing.value=String(weekDraft?.servings||slot?.[1]||1);
   const empty=!ids.length;
   weekRecipe.disabled=empty;weekServing.disabled=empty||!weekRecipe.value;
-  if(weekSave)weekSave.disabled=empty;
+  if(weekSave){
+    weekSave.disabled=empty;
+    weekSave.textContent=slot&&weekDraft?'この曜日を入れ替えて保存':'この曜日を保存';
+  }
   if(weekCopy)weekCopy.disabled=!weekPrevious(Number(weekDay.value));
   weekPanel.querySelector('[data-week-tally]').textContent=week.filter(Boolean).length+' / 7日';
   weekPanel.querySelector('[data-week-shop]').hidden=!week.some(Boolean);
@@ -114,17 +137,23 @@ function initWeek(){
   weekPanel.hidden=false;
   if(shoppingMode)shoppingMode.closest('[data-shopping-mode-wrap]').hidden=false;
   refreshWeek();
-  weekDay.addEventListener('change',drawWeek);
-  weekRecipe.addEventListener('change',()=>{weekServing.disabled=!weekRecipe.value});
+  weekDay.addEventListener('change',()=>{drawWeek();weekDraftMessage()});
+  weekRecipe.addEventListener('change',()=>{
+    const wasDraft=Boolean(weekDraft);weekDraft=null;weekSave.textContent='この曜日を保存';weekServing.disabled=!weekRecipe.value;
+    if(wasDraft)weekMessage('');
+  });
+  weekServing.addEventListener('change',()=>{
+    if(weekDraft)weekDraft.servings=Number(weekServing.value);
+  });
   weekPanel.querySelectorAll('[data-week-jump]').forEach(button=>button.addEventListener('click',()=>{
-    weekDay.value=button.dataset.weekJump;drawWeek();(weekRecipe.disabled?weekDay:weekRecipe).focus();
+    weekDay.value=button.dataset.weekJump;drawWeek();weekDraftMessage();(weekRecipe.disabled?weekDay:weekRecipe).focus();
   }));
   weekCopy?.addEventListener('click',()=>{
     const day=Number(weekDay.value);let latest;
     try{latest=readWeek()}catch(_){weekMessage('前日の献立を読み込めません。');return}
     const previous=weekPrevious(day,latest);
     if(!previous||![...weekRecipe.options].some(o=>o.value===previous[0]))return;
-    weekRecipe.value=previous[0];weekServing.disabled=false;weekServing.value=String(previous[1]);
+    weekDraft=null;weekSave.textContent='この曜日を保存';weekRecipe.value=previous[0];weekServing.disabled=false;weekServing.value=String(previous[1]);
     weekMessage(weekDays[day]+'曜に、'+weekDays[day-1]+'曜の料理と人数を入力しました。まだ保存していません。');
     weekServing.focus();
   });
@@ -132,11 +161,15 @@ function initWeek(){
     const day=Number(weekDay.value),id=weekRecipe.value,n=Number(weekServing.value);
     if(!Number.isInteger(day)||day<0||day>6||(id&&(!weekCatalog.has(id)||!Number.isInteger(n)||n<1||n>6)))return;
     try{
-      const next=readWeek();next[day]=id?[id,n]:null;
+      const next=readWeek();
+      if(weekDraft&&JSON.stringify(next[day])!==JSON.stringify(week[day])){
+        week=next;drawWeek();weekDraftMessage();return;
+      }
+      next[day]=id?[id,n]:null;
       const raw=JSON.stringify(next);
       localStorage.setItem(WEEK_KEY,raw);
       if(localStorage.getItem(WEEK_KEY)!==raw)throw Error('write failed');
-      week=next;
+      week=next;weekDraft=null;
     }catch(_){weekMessage('献立を保存できませんでした。ブラウザの保存設定をご確認ください。');return}
     drawWeek();if(shoppingMode?.value==='week')renderShopping();
     weekMessage(['月','火','水','木','金','土','日'][day]+'曜日の献立を'+(id?'保存しました。':'未定に戻しました。'));
@@ -493,7 +526,17 @@ function renderSaveButton(b){
 }
 function render(){
   buttons.forEach(renderSaveButton);
-  rows.forEach(row=>row.hidden=!saved.includes(row.dataset.savedRecipe));
+  rows.forEach(row=>{
+    row.hidden=!saved.includes(row.dataset.savedRecipe);
+    if(!row.hidden&&weekCatalog.has(row.dataset.savedRecipe)&&!row.querySelector('[data-week-schedule]')){
+      const action=document.createElement('button');
+      action.type='button';action.setAttribute('data-week-schedule','');
+      action.textContent='献立に入れる';
+      action.setAttribute('aria-label',weekTitle(row.dataset.savedRecipe)+'を献立に入れる');
+      action.addEventListener('click',()=>prepareWeekRecipe(row));
+      row.firstElementChild.append(action);
+    }
+  });
   drawWeek();renderShopping();
   const empty=document.querySelector('[data-saved-recipe-empty]');
   if(empty){empty.hidden=rows.some(r=>!r.hidden);empty.textContent=saved.length?'保存した料理は現在のレシピ一覧にありません。':'まだ料理は保存されていません。'}
@@ -516,7 +559,7 @@ document.querySelectorAll('[data-recipe-remove]').forEach(b=>b.addEventListener(
 window.addEventListener('storage',e=>{
   if(weekPanel&&(e.key===WEEK_KEY||e.key===null)&&refreshWeek()){
     drawWeek();if(shoppingMode?.value==='week')renderShopping();
-    weekMessage('別の画面で保存した献立を反映しました。');
+    if(weekDraft)weekDraftMessage();else weekMessage('別の画面で保存した献立を反映しました。');
   }
   if(e.key===KEY||e.key===null){invalidateCook('保存料理が変更されました。再度確認してください。');saved=read();render()}
   if(pantryPanel&&(e.key===STOCK_KEY||e.key===null)){

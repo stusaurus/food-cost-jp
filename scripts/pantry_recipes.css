@@ -80,6 +80,7 @@
 .saved-recipe-list small,.saved-recipe-list a{display:block;margin-top:5px;color:#28563f;overflow-wrap:anywhere}
 .saved-recipe-list a{font-size:.85rem;text-decoration:underline}
 .saved-recipe-list button{flex:none;border:1px solid #c8b99f;border-radius:7px;background:#fff;padding:9px 12px;cursor:pointer}
+.saved-recipe-list [data-week-schedule]{margin-top:9px;min-height:44px;color:#214b36;background:#eff4e9;border-color:#aebfa7;font-weight:700}
 
 /* Recipe discovery controls: keep hidden cards out of layout and keyboard order. */
 .recipe-filters[hidden],.recipe-card[hidden],.recipe-library[hidden],[data-recipe-no-results][hidden]{display:none!important}
