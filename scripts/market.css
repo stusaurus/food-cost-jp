@@ -228,3 +228,4 @@
 .compare-product dd{margin:0;font-size:14px;overflow-wrap:anywhere}
 .compare-product dd strong{font: bold 20px Georgia,serif;color:var(--brand)}
 .compare-product dd a{display:inline-flex;align-items:center;min-height:44px}
+.compare-photo[hidden]{display:none}

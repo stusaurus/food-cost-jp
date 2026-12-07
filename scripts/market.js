@@ -251,6 +251,9 @@ const renderSaved=()=>{
       '<button type="button" class="saved-remove" data-remove-saved="'+esc(key)+'" aria-label="保存から削除">削除</button></div>'
   }).join('')
 };
+document.querySelector('[data-compare-table]')?.addEventListener('error',event=>{
+  if(event.target.matches?.('.compare-photo'))event.target.hidden=true
+},true);
 const compactComparison=window.matchMedia?.('(max-width: 759px)');
 const renderCompare=()=>{
   const root=document.querySelector('[data-compare-table]');if(!root)return;

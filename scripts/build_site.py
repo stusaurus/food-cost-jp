@@ -1279,7 +1279,7 @@ def utility_panels_html() -> str:
 <div class="utility-sheet utility-sheet-wide">
 <button class="utility-close" type="button" data-close-compare aria-label="商品比較を閉じる">×</button>
 <div class="section-kicker">COMPARE BEFORE YOU BUY</div><h2 id="compare-title">選んだ商品を比較</h2>
-<p class="utility-lead">総額・内容量・単価・送料・価格の状態を横並びで確認できます。</p>
+<p class="utility-lead">単価・商品価格・送料を、選んだ商品ごとに確認できます。</p>
 <div data-compare-table></div>
 </div></div>"""
 
