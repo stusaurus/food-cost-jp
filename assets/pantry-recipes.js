@@ -26,6 +26,7 @@ const weekRecipe=weekPanel?.querySelector('[data-week-recipe]');
 const weekServing=weekPanel?.querySelector('[data-week-servings]');
 const weekStatus=weekPanel?.querySelector('[data-week-status]');
 const weekSave=weekPanel?.querySelector('[data-week-save]');
+const weekCopy=weekPanel?.querySelector('[data-week-copy]');
 const shoppingMode=shoppingPanel?.querySelector('[data-shopping-mode]');
 const weekCatalog=new Map(weekPanel?shoppingRows.map(r=>[r.dataset.savedRecipe,r]):[]);
 function readWeek(){
@@ -45,6 +46,12 @@ function refreshWeek(){
   try{week=readWeek();return true}catch(_){weekMessage('保存した献立を読み込めません。ブラウザの保存設定をご確認ください。');return false}
 }
 const weekDays='月火水木金土日';
+function weekPrevious(day,slots=week){
+  if(!Number.isInteger(day)||day<1||day>6)return null;
+  const previous=slots[day-1];
+  return previous&&saved.includes(previous[0])&&weekCatalog.has(previous[0])?previous:null;
+}
+
 const regularSeasonings=/^(?:水|.+油|.+だし|食塩|砂糖|こしょう|.+しょうゆ|しょうゆ|みりん|酒|米酢|酢)(?:[（(].*[）)])?$/;
 function drawWeekReuse(){
   const panel=weekPanel?.querySelector('[data-week-reuse]'),list=panel?.querySelector('ul');
@@ -92,6 +99,7 @@ function drawWeek(){
   const empty=!ids.length;
   weekRecipe.disabled=empty;weekServing.disabled=empty||!weekRecipe.value;
   if(weekSave)weekSave.disabled=empty;
+  if(weekCopy)weekCopy.disabled=!weekPrevious(Number(weekDay.value));
   weekPanel.querySelector('[data-week-tally]').textContent=week.filter(Boolean).length+' / 7日';
   weekPanel.querySelector('[data-week-shop]').hidden=!week.some(Boolean);
   drawWeekReuse();
@@ -111,6 +119,15 @@ function initWeek(){
   weekPanel.querySelectorAll('[data-week-jump]').forEach(button=>button.addEventListener('click',()=>{
     weekDay.value=button.dataset.weekJump;drawWeek();(weekRecipe.disabled?weekDay:weekRecipe).focus();
   }));
+  weekCopy?.addEventListener('click',()=>{
+    const day=Number(weekDay.value);let latest;
+    try{latest=readWeek()}catch(_){weekMessage('前日の献立を読み込めません。');return}
+    const previous=weekPrevious(day,latest);
+    if(!previous||![...weekRecipe.options].some(o=>o.value===previous[0]))return;
+    weekRecipe.value=previous[0];weekServing.disabled=false;weekServing.value=String(previous[1]);
+    weekMessage(weekDays[day]+'曜に、'+weekDays[day-1]+'曜の料理と人数を入力しました。まだ保存していません。');
+    weekServing.focus();
+  });
   weekSave.addEventListener('click',()=>{
     const day=Number(weekDay.value),id=weekRecipe.value,n=Number(weekServing.value);
     if(!Number.isInteger(day)||day<0||day>6||(id&&(!weekCatalog.has(id)||!Number.isInteger(n)||n<1||n>6)))return;

@@ -506,6 +506,8 @@ def render_saved_recipes(*, collection_route=False):
               '<label>保存した料理<select data-week-recipe><option value="">未定</option></select></label>'
               f'<label>人数<select data-week-servings>{servings_options}</select></label>'
               '<button type="button" data-week-save>この曜日を保存</button></div>'
+              '<button type="button" data-week-copy disabled style="margin:8px 0 4px" aria-describedby="week-copy-help">前日の料理と人数を入力</button>'
+              '<p class="fine" id="week-copy-help">前日の料理が保存リストにあるときに入力できます。入力だけでは献立・買い物リストは変わりません。「この曜日を保存」で確定します。</p>'
               '<p role="status" data-week-status></p>' + budget +
               '<section class="recipe-week-reuse" data-week-reuse hidden><h3>この献立で使い回せる食材</h3>'
               '<p>同じ食材・単位で分量が分かるものを曜日ごとに表示。必要量の目安で、在庫や消費期限は反映していません。</p>'

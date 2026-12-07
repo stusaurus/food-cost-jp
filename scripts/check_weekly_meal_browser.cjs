@@ -41,6 +41,27 @@ const server=createServer((req,res)=>{
   const day=panel.locator('[data-week-day]'),meal=panel.locator('[data-week-recipe]'),serves=panel.locator('[data-week-servings]'),save=panel.locator('[data-week-save]');
   await meal.selectOption(slug);await serves.selectOption('2');await save.click();
   A.ok(!(await reuse.isVisible()));
+  const copy=panel.locator('[data-week-copy]'),weekData=()=>page.evaluate(()=>Object.fromEntries(Object.entries(localStorage)));
+  A.ok(await copy.isDisabled()); // Monday does not wrap back to Sunday.
+  await panel.locator('[data-week-jump="2"]').click();A.ok(await copy.isDisabled()); // Blank prior slot.
+  await panel.locator('[data-week-jump="1"]').click();A.ok(await copy.isEnabled());
+  const prior=await weekData();await (width<500?copy.tap():copy.click());
+  A.equal(await meal.inputValue(),slug);A.equal(await serves.inputValue(),'2');A.ok(await serves.evaluate(n=>n===document.activeElement));
+  A.equal(await panel.locator('[data-week-tally]').textContent(),'1 / 7日');
+  A.match(await panel.locator('[data-week-status]').textContent(),/火曜に、月曜の料理と人数.*まだ保存していません/);
+  A.deepEqual(await weekData(),prior);
+  A.ok(await copy.evaluate(el=>el.getBoundingClientRect().height>=44));
+  A.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  if(process.env.PROOF_DIR)await panel.screenshot({path:join(process.env.PROOF_DIR,engine+'-'+width+'-copy-pending.png')});
+  await serves.selectOption('4');await save.click();
+  A.match(await panel.locator('[data-week-summary="1"]').textContent(),/4人前/);
+  A.match(await reuse.locator('li').filter({hasText:'乾燥緑レンズ豆'}).textContent(),/合計 180g/);
+  await panel.locator('[data-week-shop]').click();
+  A.match(await page.locator('[data-shopping-list] li').filter({hasText:'乾燥緑レンズ豆'}).textContent(),/乾燥緑レンズ豆 180g/);
+  await page.locator('[data-shopping-mode]').selectOption('saved');
+  await meal.selectOption('');await save.click();
+  A.equal(await panel.locator('[data-week-summary="1"]').textContent(),'未定');
+  A.equal(await panel.locator('[data-week-tally]').textContent(),'1 / 7日');
   await panel.locator('[data-week-jump="6"]').click();
   A.equal(await day.inputValue(),'6');
   A.ok(await meal.evaluate(el=>document.activeElement===el));
