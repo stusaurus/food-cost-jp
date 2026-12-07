@@ -4,6 +4,7 @@ The stored duration counts the wait only for rows in INCLUDED_WAIT. Do not
 turn a condition (e.g. 1.5× rise) or a package instruction into a minute count.
 """
 EXTRA_WAIT = {
+    "bag-noodles-koya-tofu-pressed-sesame-broth": "高野豆腐を戻す時間（必要な製品のみ、商品表示に従う）",
     "retort-curry-soy-soaked-kurumafu-pan-sear": "車麩を冷蔵庫で戻す時間（商品表示に従う）",
     "cup-noodles-wood-ear-hot-vinegar-komatsuna-side": "白きくらげを冷蔵庫で戻す時間（商品表示に従う）",
     "rice-half-crushed-tofu-grain-crust-sketch": "炊飯器指定の浸水（炊飯コースに含まれない場合）",
@@ -54,6 +55,9 @@ EXTRA_WAIT = {
     "rice-griddle-soaked-rice-chive-crepes": "冷蔵で浸水 約4時間",
 }
 INCLUDED_WAIT = {
+    "rice-dried-sweet-potato-black-soy-fold": "浸水・蒸らしを含む",
+    "oatmeal-wakame-grated-yam-steamed-slices": "蒸し器の用意・あら熱を取る時間を含む",
+    "granola-hot-azuki-matcha-swirl-cold-yogurt": "小豆のあら熱を取る時間を含む",
     "rice-komatsuna-salted-kombu-two-stage-greens": "浸水・蒸らしを含む",
     "granola-steamed-kabocha-kinako-coated-bites": "触れられる温度まで冷ます時間を含む",
     "rice-dried-shiitake-tofu-clear-donburi": "薄切り干ししいたけの戻し時間と炊飯の浸水・蒸らしを含む。製品表示が長い場合はそちらを優先",
