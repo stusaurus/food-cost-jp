@@ -32,7 +32,10 @@ const server=createServer((req,res)=>{
   const slug='rice-koshari-pantry';
   await page.goto(base+'recipes/#recipe-'+slug);
   const recipe=page.locator('#recipe-'+slug);
-  await recipe.locator('[data-recipe-save]').click();
+  const saveAtAnchor=recipe.locator('[data-recipe-save]');
+  await saveAtAnchor.click();
+  A.equal(await saveAtAnchor.getAttribute('aria-pressed'),'true','first pointer activation after entering via a deep link must save');
+  A.ok(await page.evaluate(id=>JSON.parse(localStorage.getItem('food_cost_recipes_v1')??'[]').includes(id),slug));
   await page.goto(base+'saved/');
   await panel.locator(':scope > summary').click();
   const day=panel.locator('[data-week-day]'),meal=panel.locator('[data-week-recipe]'),serves=panel.locator('[data-week-servings]'),save=panel.locator('[data-week-save]');

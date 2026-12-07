@@ -882,7 +882,8 @@ async function reveal(){
   if(ingredients)ingredients.open=true;
   const method=card.querySelector('details.recipe-method');
   if(method)method.open=true;
-  card.scrollIntoView?.({block:'start'});
+  // Deep links may jump thousands of pixels. Do not animate under a pressed pointer.
+  card.scrollIntoView?.({block:'start',behavior:'instant'});
 }
 initPantry();initWeek();render();reveal();window.addEventListener('hashchange',reveal);
 })();
