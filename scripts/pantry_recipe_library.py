@@ -4670,7 +4670,51 @@ EXPANSION_80 = (
 )
 
 
-LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76 + EXPANSION_77 + EXPANSION_78 + EXPANSION_79 + EXPANSION_80
+EXPANSION_82 = (
+    ("pack-rice-eggplant-sesame-miso-charred-skin", "焼きなすの身をほぐしてのせる、白みそのパックご飯",
+     "pack-rice", (("なす","135g","副菜"),("白みそ","12g",""),("白すりごま","7g",""),("水","15ml",""),("米酢","4ml",""),("米油","5ml","")),
+     (("なすを半分に割って焼く","なすを洗い、へたを除いて縦半分に切る。切り口に油を薄く塗り、切り口を下にしてフライパンで焼く。返して少量の分量の水を加え、ふたをして身が柔らかくなるまで蒸す。"),
+      ("皮を外し、白みそを温めてからほぐす","なすを扱える温度まで短く冷まし、皮を外して身を粗くほぐす。白みそと残りの水を小鍋で温め、なすとごまを和える。火を止めて酢を加える。"),
+      ("温めたご飯に、身の形を残して盛る","パックご飯は表示どおり温める。なすをつぶし切らず、粗くほぐしたままご飯に重ねる。食べるときに好みで混ぜる。")), 23),
+    ("rice-celery-seed-oil-lentil-warm-fold", "セロリの葉を香り油にする、レンズ豆の混ぜご飯",
+     "rice", (("レンズ豆（水煮・液切り）","75g","主菜"),("セロリ（葉を含む）","43g","副菜"),("玉ねぎ","42g","副菜"),("オリーブ油","10ml",""),("クミンシード","0.6g",""),("レモン果汁","7ml",""),("食塩","1g","")),
+     (("白飯は先に炊き始める","白米は洗って炊飯器の白米目盛りと説明書に従って浸水・炊飯・蒸らしをする。セロリを洗い、茎は筋を取って刻み、葉は別に刻む。"),
+      ("種を温めてから葉の香りを移す","弱火の油でクミンを温め、香りが出たら玉ねぎとセロリの茎を炒める。水煮レンズ豆を加えて熱くなるまで温め、最後にセロリの葉を加える。"),
+      ("炊けたご飯に少しずつ折り込む","具にレモンと塩を加える。炊きたてのご飯を器に取り、具を二度に分けて混ぜる。炊飯器に混ぜたご飯を戻して保温せず、温かいうちに食べる。")), 78),
+    ("pasta-pan-seared-frozen-okra-and-smoky-paprika", "冷凍オクラを別焼きする、パプリカ香るパスタ",
+     "pasta", (("冷凍オクラ（輪切り）","95g","副菜"),("玉ねぎ","56g","副菜"),("パプリカパウダー（甘口）","1g",""),("オリーブ油","13ml",""),("レモン果汁","6ml",""),("水（麺用）","1000ml",""),("食塩（麺用）","5g","")),
+     (("玉ねぎをじっくり炒め、香り粉と合わせる","玉ねぎを薄切りにし、油の半量で透き通るまで炒める。火を弱めてパプリカパウダーを混ぜ、焦がさないうちに火を止める。"),
+      ("冷凍オクラの水気を切り、焼き面をつける","冷凍オクラは商品表示どおり中心まで加熱する。水気を切り、別のフライパンで残りの油を使って手早く焼き、崩さず皿に取る。"),
+      ("麺には玉ねぎを、最後にオクラを重ねる","分量の湯と塩でパスタを表示どおりにゆでる。少量のゆで湯と玉ねぎを合わせ、麺を混ぜてレモンを加える。オクラを食べる直前にのせる。")), 22),
+    ("retort-curry-mashed-satoimo-griddled-slices-side", "里いもをつぶして焼き目をつける、カレーの添え皿",
+     "retort-curry", (("冷凍里いも","155g","副菜"),("無調整豆乳","18ml",""),("米油","7ml",""),("薄口しょうゆ","4ml",""),("青のり","0.7g","")),
+     (("里いもを柔らかくする","冷凍里いもは表示どおり中心まで加熱し、竹串がすっと通ることを確かめる。鍋底の水分を切って温かいうちに粗くつぶす。"),
+      ("薄い小判にし、表を焼き固める","里いもに豆乳としょうゆを混ぜ、厚さ約1cmの小判に成形する。油を熱したフライパンで、崩れないように両面を焼き、最後に青のりを散らす。"),
+      ("カレーは別に温める","レトルトカレーは袋の表示どおりに別で加熱して盛る。里いもは幅のあるへらで移し、食べるときにカレーを少しずつつける。")), 21),
+    ("oatmeal-carrot-orange-breakfast-soft-bake", "すりにんじんとオレンジの朝のオーツ焼き",
+     "oatmeal", (("にんじん","59g","副菜"),("牛乳","92ml","牛乳・乳製品"),("オレンジ果肉（種・薄皮を除く）","45g","果物"),("ベーキングパウダー","2g",""),("米油","4ml",""),("シナモン","0.3g","")),
+     (("にんじんをすり、お湯を使わずに生地をまとめる","にんじんを洗って皮をむき、細かくすりおろす。オレンジの種と薄皮を除き、小さく切る。オーツ、牛乳、にんじん、オレンジ、シナモンを混ぜる。"),
+      ("浅い耐熱皿で中心まで焼く","オーブンを180℃に予熱する。生地にベーキングパウダーを混ぜ、油を薄く塗った耐熱皿に厚さ約2cmに広げる。中心が粥状でなくなるまで20〜25分を目安に焼く。"),
+      ("数分だけ置いて食べやすく切る","火を止めて清潔な場所で数分置き、切り口が落ち着いたら幅広のへらで取り分ける。朝食には温かいうちに出す。")), 38),
+    ("granola-mandarin-tea-macerated-ricotta", "みかんの紅茶香りづけとリコッタのグラノーラ",
+     "granola", (("みかん（皮と種を除く）","94g","果物"),("リコッタ","73g","牛乳・乳製品"),("紅茶（冷やした無糖）","28ml",""),("メープルシロップ","5ml","")),
+     (("冷やした紅茶を少量だけ用意する","冷蔵庫で冷やしておいた無糖の紅茶を計る。みかんは皮をむき、種がないか確認して房を食べやすく切る。"),
+      ("紅茶は果肉だけに移す","みかんを紅茶とメープルシロップで和え、清潔な容器でふたをして冷蔵庫に10分置く。リコッタも盛りつけ直前まで冷蔵する。"),
+      ("汁気を切ったみかんとチーズを重ねる","冷たいリコッタを器へ広げ、みかんの汁気を軽く切ってのせる。最後にグラノーラを散らし、すぐに食べる。")), 16),
+    ("bag-noodles-scallion-oil-green-pea-mash", "青ねぎの香り油とグリーンピースのつぶしあん袋麺",
+     "bag-noodles", (("冷凍グリーンピース","85g","副菜"),("青ねぎ","16g","副菜"),("米油","9ml",""),("水（豆用）","90ml",""),("白こしょう","0.2g","")),
+     (("青ねぎを焦がさず香り油にする","青ねぎを洗って刻む。米油を弱火で温め、青ねぎの白っぽい部分を先に入れて香りを移し、焦がさないよう緑の部分を足して火を止める。"),
+      ("グリーンピースを十分に温め、半量をつぶす","冷凍グリーンピースは表示どおりに中心まで加熱する。豆用の水を少しずつ足し、半量をつぶして軽くとろみがつくまで煮る。"),
+      ("袋麺を表示どおり作り、あんを上からのせる","袋麺を商品表示の湯量・時間に従ってゆで、付属スープは表示を目安に量を調える。つぶしあんと青ねぎの香り油を上に添え、白こしょうをふる。")), 20),
+    ("cup-noodles-cauliflower-quick-steam-sour-crumb", "蒸しカリフラワーに酢と焼きパン粉をかける小皿",
+     "cup-noodles", (("カリフラワー","118g","副菜"),("パン粉","10g",""),("オリーブ油","7ml",""),("米酢","7ml",""),("水","43ml",""),("黒こしょう","0.2g","")),
+     (("パン粉は別に焼いて食感を作る","フライパンに油の半量とパン粉を入れ、弱めの中火で混ぜながら色づける。焦がさないうちに別皿へ取る。"),
+      ("カリフラワーは少ない水で蒸し煮にする","洗ったカリフラワーを小房に分け、残りの油と分量の水でふたをして蒸し煮にする。茎まで串が通ったらふたを外し、水分を飛ばす。"),
+      ("食べる直前に米酢とパン粉をかける","温かいカリフラワーを器に出して米酢を回しかけ、黒こしょうとパン粉を散らす。表示どおり別に作ったカップ麺に添える。")), 17),
+)
+
+
+LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76 + EXPANSION_77 + EXPANSION_78 + EXPANSION_79 + EXPANSION_80 + EXPANSION_82
 
 # These recipes require a specific food variant. Do not offer a broad aisle SKU
 # until a matching variant has been independently verified from its label.

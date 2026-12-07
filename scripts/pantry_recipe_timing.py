@@ -56,6 +56,11 @@ EXTRA_WAIT = {
     "rice-griddle-soaked-rice-chive-crepes": "冷蔵で浸水 約4時間",
 }
 INCLUDED_WAIT = {
+    "pack-rice-eggplant-sesame-miso-charred-skin": "なすの蒸し時間と短いあら熱取りを含みます。",
+    "rice-celery-seed-oil-lentil-warm-fold": "白米の浸水・蒸らしを含む目安です。炊飯器の表示を優先してください。",
+    "oatmeal-carrot-orange-breakfast-soft-bake": "予熱・焼成と数分置く時間を含みます。",
+    "granola-mandarin-tea-macerated-ricotta": "冷蔵庫で10分冷やす時間を含みます。冷やしておいた無糖紅茶を使います。",
+
     "rice-dried-sweet-potato-black-soy-fold": "浸水・蒸らしを含む",
     "rice-simmered-shiitake-edamame-top": "浸水・蒸らしと、しいたけの戻しを含む",
     "granola-ginger-poached-pear-juice-yogurt": "洋なしのあら熱を取る時間を含む",
