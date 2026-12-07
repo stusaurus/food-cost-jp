@@ -4714,7 +4714,50 @@ EXPANSION_82 = (
 )
 
 
-LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76 + EXPANSION_77 + EXPANSION_78 + EXPANSION_79 + EXPANSION_80 + EXPANSION_82
+EXPANSION_83 = (
+ ("pack-rice-cabbage-pocket-toasted-miso-rice", "キャベツの葉で包んで焼く、みそご飯の小包", "pack-rice",
+  (("キャベツの葉（傷んだ外葉を除く）","86g","副菜"),("みそ","9g",""),("水","65ml",""),("白すりごま","5g",""),("米油","6ml","")),
+  (("葉を蒸して、巻けるようにする","キャベツを洗い、硬い芯は薄くそぐ。葉と分量の水を鍋に入れ、ふたをして柔らかくなるまで蒸し、よく水気を拭く。"),
+   ("温めたご飯を葉で包む","パックご飯を表示どおりに温める。みそとすりごまを混ぜたご飯を二つに分け、葉をかぶせて四角く包む。"),
+   ("閉じ目から焼いて、水気を飛ばす","フライパンに油を熱し、閉じ目を下にして焼く。返して反対の面も軽く色づくまで焼き、熱いうちに盛る。")), 21),
+ ("rice-dried-yuba-fig-soy-glaze-top", "乾燥湯葉を甘辛く煮からめる、いちじくご飯", "rice",
+  (("乾燥湯葉","14g","主菜"),("ドライいちじく","20g","果物"),("しょうが","5g",""),("こいくちしょうゆ","7ml",""),("水（煮汁）","90ml",""),("米酢","4ml","")),
+  (("白飯を炊き、湯葉を表示どおり戻す","白米を洗い、炊飯器の白米目盛りと説明書に従い浸水・炊飯・蒸らしをする。乾燥湯葉は表示どおり戻す。いちじくは固い軸を落とし、小さく切る。"),
+   ("しょうがを加え、湯葉と果実を煮からめる","鍋に煮汁用の水、しょうゆ、千切りのしょうがといちじくを入れて加熱する。水気を切った湯葉を加え、商品表示どおりに加熱して軽く煮詰める。"),
+   ("熱い白飯の上に、煮汁を少し残して重ねる","鍋の火を止めて米酢を加える。炊いた白飯に湯葉といちじくをのせ、煮汁を好みで少量かけて食べる。")), 82),
+ ("pasta-pepper-walnut-coarse-red-sauce", "赤パプリカを蒸して作る、くるみの粗びきパスタ", "pasta",
+  (("赤パプリカ","132g","副菜"),("くるみ（無塩）","17g","副菜"),("オリーブ油","12ml",""),("赤ワインビネガー","5ml",""),("水（麺用）","1000ml",""),("食塩（麺用）","5g","")),
+  (("パプリカを蒸し、くるみは別に煎る","赤パプリカを洗って種を除き、蒸し器で十分に柔らかくする。くるみは別に弱火で煎り、粗く刻む。"),
+   ("パプリカをつぶし、くるみを半分混ぜる","パプリカは扱える温度まで短く冷まして皮を外す。フォークでつぶし、くるみの半分と油、ビネガーを混ぜる。"),
+   ("ゆでた麺にからめ、残りのくるみを散らす","分量の湯と塩でパスタを表示どおりゆでる。湯を切ってソースと和え、残りのくるみを散らす。")), 26),
+ ("retort-curry-lotus-and-leek-foil-bake-side", "れんこんと長ねぎの包み焼き、カレーの添え皿", "retort-curry",
+  (("れんこん","107g","副菜"),("長ねぎ","46g","副菜"),("米油","6ml",""),("水","14ml",""),("米酢","5ml",""),("食塩","0.5g","")),
+  (("薄く切ってオーブンを予熱する","れんこんを洗って皮をむき、厚さ3〜4mmの半月切りにする。長ねぎは洗い、縦に割って短く切る。オーブンを200℃に予熱する。"),
+   ("ホイルで包み、蒸気で柔らかくする","オーブン対応の天板にアルミホイルを敷き、野菜を油・水・塩と包む。約15分を目安に焼き、蒸気に注意して開け、れんこんに串が通るまで火を入れる。"),
+   ("酢で仕上げ、別に温めたカレーに添える","ホイルを開けたら野菜を皿に移し、米酢を回しかける。レトルトカレーは袋の表示どおり別に温める。")), 34),
+ ("oatmeal-kidney-bean-skillet-spread", "赤いんげん豆をつぶしてのばす、温かいオーツディップ", "oatmeal",
+  (("赤いんげん豆（水煮・液切り）","82g","主菜"),("無調整豆乳","89ml",""),("トマトペースト","10g",""),("オリーブ油","7ml",""),("水","40ml",""),("食塩","0.6g","")),
+  (("加熱済みの水煮豆を温める","水煮の赤いんげん豆を使う。液を切った豆と水を小鍋に入れ、商品表示に従って温めてから火を弱め、豆を粗くつぶす。"),
+   ("オーツを混ぜて、ぽってりするまで煮る","オーツ、豆乳、トマトペースト、塩を混ぜ、鍋底をこすりながら加熱する。オーツは表示の加熱時間を確保し、すくえる濃さになったら火を止める。"),
+   ("平皿に広げ、油を少量回しかける","温かいうちに広げ、オリーブ油を回しかける。お好みで別に用意した焼き野菜などに添える。")), 19),
+ ("granola-apple-cocoa-covered-simmer-spoon", "りんごをココアでふた蒸しする、温かいグラノーラ", "granola",
+  (("りんご（芯・皮を除く）","106g","果物"),("純ココア","4g",""),("水","38ml",""),("きび砂糖","5g",""),("プレーンヨーグルト","55g","牛乳・乳製品")),
+  (("小さめに切り、ココアを水でのばす","りんごは洗って芯と皮を外し、小さめの角切りにする。ココアを分量の水の一部で練り、残りの水と砂糖を加える。"),
+   ("ふたをしてココア液で蒸し煮する","小鍋にりんごとココア液を入れ、ふたをして弱火でりんごが柔らかくなるまで加熱する。ふたを外し、スプーンですくえる濃さに煮詰める。"),
+   ("温かい果肉を、冷たいヨーグルトに重ねる","盛りつけ直前にヨーグルトを冷蔵庫から出し、温かい果肉とグラノーラを重ねてすぐに食べる。")), 17),
+ ("bag-noodles-snow-pea-soy-milk-lid-steam", "絹さやを別に蒸して重ねる、豆乳仕上げの袋麺", "bag-noodles",
+  (("絹さや","58g","副菜"),("無調整豆乳","94ml",""),("白すりごま","5g",""),("米酢","3ml",""),("水（絹さや用）","24ml","")),
+  (("絹さやは別鍋で短く蒸す","洗った絹さやの筋を取り、分量の水と別鍋に入れてふたをし、火が通るまで蒸す。湯を切り、細く切る。"),
+   ("麺を表示どおり煮て、豆乳を仕上げに加える","袋麺は商品表示どおりの湯で加熱する。スープは表示を目安に量を調え、無調整豆乳を加えて沸騰させずに温める。"),
+   ("絹さやを重ね、酢は少量だけ添える","麺とスープを器に移し、絹さやとごまをのせる。米酢は器の端に少量かけ、食べながら混ぜる。")), 16),
+ ("cup-noodles-pressed-cucumber-hot-ginger-sesame-side", "たたいたきゅうりに熱いしょうがだれをかける小皿", "cup-noodles",
+  (("きゅうり","104g","副菜"),("しょうが","6g",""),("米酢","6ml",""),("こいくちしょうゆ","5ml",""),("水","19ml",""),("白いりごま","3g","")),
+  (("きゅうりを洗ってたたき、すぐに器へ","きゅうりを流水で洗い、水を拭く。清潔なまな板で軽くたたき、手で一口大に分ける。"),
+   ("しょうがとたれを小鍋で温める","刻んだしょうが、水、しょうゆを小鍋でひと煮立ちさせる。火を止めて米酢を混ぜる。"),
+   ("たれをかけ、ごまを散らしてすぐ食べる","熱いたれを少しずつきゅうりにかけて白ごまを散らす。カップ麺は商品表示どおり別に作り、添えて食べる。")), 12),
+)
+
+LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76 + EXPANSION_77 + EXPANSION_78 + EXPANSION_79 + EXPANSION_80 + EXPANSION_82 + EXPANSION_83
 
 # These recipes require a specific food variant. Do not offer a broad aisle SKU
 # until a matching variant has been independently verified from its label.
