@@ -4843,7 +4843,50 @@ EXPANSION_85 = (
    ("温かいうちに春菊を挟んで別皿に","焼いた厚揚げの切り口に春菊のごま和えを挟む。カップ麺は容器の表示どおりに作り、厚揚げは別皿に出す。")), 24),
 )
 
-LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76 + EXPANSION_77 + EXPANSION_78 + EXPANSION_79 + EXPANSION_80 + EXPANSION_82 + EXPANSION_83 + EXPANSION_84 + EXPANSION_85
+EXPANSION_86 = (
+ ("pack-rice-pork-bean-sprout-one-pan-steam-don", "豚こまともやしのごま蒸し丼", "pack-rice",
+  (("豚こま切れ肉","90g","主菜"),("もやし","100g","副菜"),("緑の細ねぎ","12g","副菜"),("水","35ml",""),("こいくちしょうゆ","8ml",""),("米酢","5ml",""),("すりごま","7g","")),
+  (("もやしを洗い、たれを合わせる","もやしと細ねぎは流水で洗い、ねぎを刻む。しょうゆ、米酢、すりごまを混ぜておく。"),
+   ("もやしの上に豚肉を広げて蒸す","小さなフライパンにもやし、水、豚肉の順に入れる。肉は重ならないよう広げ、ふたをして中火にかける。豚肉は中心75℃で1分以上を目安に加熱する。生肉に使った箸は洗うか替える。"),
+   ("温めたご飯に盛り、食べる直前にたれをかける","パックご飯を表示どおり温め、豚肉ともやしを軽く湯切りしてのせる。ごまだれをかけ、細ねぎを散らす。")), 16),
+ ("rice-seared-scallion-and-firm-egg-crumbs", "焼き長ねぎと卵そぼろの二色ご飯", "rice",
+  (("長ねぎ（白い部分）","65g","副菜"),("卵","1個","主菜"),("ごま油","6ml",""),("こいくちしょうゆ","7ml",""),("砂糖","3g","")),
+  (("ご飯を炊く間にねぎを切る","米を洗い、炊飯器の白米目盛りと取扱説明書に従って炊く。少量炊飯に対応する機種を使う。長ねぎを洗って1cm幅に切り、卵は使う直前に割りほぐす。"),
+   ("長ねぎを焼き、卵は別にそぼろにする","半量の油でねぎを両面焼き、やわらかくなったらしょうゆを半量絡めて取り出す。残りの油で砂糖と残りのしょうゆを入れた卵を炒り、液状の部分がなくなるまで加熱する。"),
+   ("ご飯の両側にのせる","炊き上がったご飯を器に盛り、ねぎと卵を分けてのせる。食べるときに混ぜると、ねぎの焼き目と柔らかい卵を一緒に味わえる。")), 75),
+ ("pasta-frozen-spinach-milk-cheese-finish", "冷凍ほうれん草のミルクチーズパスタ", "pasta",
+  (("冷凍ほうれん草","85g","副菜"),("牛乳","120ml","牛乳・乳製品"),("粉チーズ","14g","牛乳・乳製品"),("バター","8g","牛乳・乳製品"),("小麦粉","6g",""),("水（麺用）","1L",""),("塩（麺用）","7g","")),
+  (("麺をゆでる間にほうれん草を温める","麺用の湯に塩を入れ、スパゲッティを商品表示どおりゆでる。ほうれん草は包装の加熱表示に従って加熱し、余分な水を切る。"),
+   ("バターと小麦粉に牛乳を少しずつ入れる","フライパンでバターを溶かし、小麦粉を入れて粉っぽさが消えるまで弱火で混ぜる。牛乳を少しずつ加え、なめらかになったらほうれん草を加え、全体が熱くなるまで加熱する。"),
+   ("麺を絡めて火を止め、粉チーズを混ぜる","湯を切った麺をソースに絡め、火を止めてから粉チーズを混ぜる。固ければ取り分けたゆで湯を少量ずつ加える。")), 23),
+ ("retort-curry-roasted-sweet-potato-toast-sand", "焼きさつまいものカレーサンド", "retort-curry",
+  (("さつまいも","105g","副菜"),("食パン（8枚切り）","2枚","主食"),("米油","6ml",""),("黒こしょう","0.2g","")),
+  (("さつまいもを薄切りにする","さつまいもを流水でよく洗い、傷んだ部分を除いて約5mmの輪切りにする。食パンを軽くトーストする。"),
+   ("ふた蒸しで中をやわらかくし、焼き目を付ける","フライパンに油を熱し、さつまいもを並べて少量の水を加え、ふたをして蒸し焼きにする。串が通ったらふたを外し、水気を飛ばして両面に軽い焼き目を付ける。"),
+   ("パンにはカレーを少しだけ塗り、残りは添える","レトルトカレーを袋の表示どおり温める。パンの内側に大さじ2ほどを薄く塗り、さつまいもを重ね、こしょうを振って挟む。残りのカレーは温かいうちに別の器で添える。")), 24),
+ ("oatmeal-skillet-egg-croutons-for-tomato-soup", "トマトスープに浮かべる、オーツの焼きクルトン", "oatmeal",
+  (("卵","1個","主菜"),("トマト水煮（缶）","135g","副菜"),("水（汁用）","120ml",""),("水（オーツ用）","65ml",""),("オリーブ油","6ml",""),("食塩","1g","")),
+  (("オーツをふやかし、スープを先に煮る","オートミールに分量の水を混ぜ、全体が湿るまで約5分置く。小鍋でトマト水煮、水、塩を煮て温かいスープを作る。"),
+   ("卵を混ぜて薄く広げ、両面を焼く","卵を割りほぐしてオーツと混ぜ、油を引いたフライパンに厚さ1cm未満に広げる。ふたをして弱めの火で加熱し、固まったら返して、中心まで卵が完全に固まるまで焼く。"),
+   ("切り分け、煮たてのスープにのせる","焼いたオーツを清潔な台に移して角切りにする。スープを器に注ぎ、角切りを食べる直前に浮かべる。")), 24),
+ ("granola-azuki-kinako-swirl-hot-milk", "あずきときなこのホットミルクグラノーラ", "granola",
+  (("ゆであずき（加糖・缶）","42g","主菜"),("牛乳","145ml","牛乳・乳製品"),("きなこ","8g","主菜")),
+  (("あずきと牛乳を小鍋で温める","牛乳とゆであずきを小鍋に入れ、へらでなべ底から混ぜる。ふきこぼさないよう弱めの火で全体を熱くする。"),
+   ("きなこを温かい牛乳で溶く","きなこの器に温かい牛乳を少量すくって入れ、ダマがなくなるまで溶いて小鍋に戻す。"),
+   ("食べる直前にグラノーラをのせる","温めたあずきミルクを深めの器に注ぎ、グラノーラを最後にのせる。甘さはあずきとグラノーラで調整し、残りのあずき缶は表示に従って扱う。")), 12),
+ ("bag-noodles-fish-sausage-and-cabbage-yakisoba", "魚肉ソーセージとキャベツの袋麺焼きそば", "bag-noodles",
+  (("魚肉ソーセージ","65g","主菜"),("キャベツ","110g","副菜"),("米油","7ml",""),("中濃ソース","16ml",""),("水（麺用）","750ml","")),
+  (("キャベツと魚肉ソーセージを切る","キャベツを洗って一口大に切る。魚肉ソーセージは包みを外し、斜め切りにする。麺は沸かした湯で袋の表示どおりにゆでる。"),
+   ("ソーセージを先に焼き、キャベツを足す","フライパンに油を熱し、魚肉ソーセージの両面に焼き目を付ける。キャベツを加えてしんなりするまで炒める。"),
+   ("麺の湯を切り、ソースと短く炒め合わせる","麺を湯切りして加える。中濃ソースを回しかけ、麺をほぐしながら水分がなくなるまで手早く炒める。付属スープは使わない。")), 17),
+ ("cup-noodles-toasted-aburaage-scallion-ponzu-side", "カリッと焼いた油揚げのねぎぽん酢とカップ麺", "cup-noodles",
+  (("油揚げ","50g","主菜"),("長ねぎ","30g","副菜"),("ぽん酢しょうゆ","12ml","")),
+  (("油揚げを半分にし、ねぎを薄く刻む","長ねぎを洗って薄い小口切りにする。油揚げを縦に二つに切り、表面の油が多ければペーパーで軽く押さえる。"),
+   ("油を足さずに焼き、最後にねぎを温める","フライパンで油揚げを両面焼き、中心まで熱くする。焼けた油揚げを取り出し、同じフライパンでねぎをさっと炒めて火を通す。"),
+   ("ぽん酢を小皿に出し、麺とは別に添える","油揚げを食べやすく切り、ねぎをのせる。ぽん酢は食べる直前にかけ、容器表示どおり作ったカップ麺と別皿にする。")), 14),
+)
+
+LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76 + EXPANSION_77 + EXPANSION_78 + EXPANSION_79 + EXPANSION_80 + EXPANSION_82 + EXPANSION_83 + EXPANSION_84 + EXPANSION_85 + EXPANSION_86
 
 # These recipes require a specific food variant. Do not offer a broad aisle SKU
 # until a matching variant has been independently verified from its label.
