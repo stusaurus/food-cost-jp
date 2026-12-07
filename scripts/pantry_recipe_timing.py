@@ -54,6 +54,8 @@ EXTRA_WAIT = {
     "rice-griddle-soaked-rice-chive-crepes": "冷蔵で浸水 約4時間",
 }
 INCLUDED_WAIT = {
+    "rice-dried-shiitake-tofu-clear-donburi": "薄切り干ししいたけの戻し時間と炊飯の浸水・蒸らしを含む。製品表示が長い場合はそちらを優先",
+    "granola-peach-black-tea-baked-crumble": "予熱と食べやすい温度まで冷ます時間を含む",
     "rice-turnip-double-texture-steamed-zosui": "炊飯の浸水・蒸らしを含む",
     "granola-blueberry-yogurt-oven-custard-cups": "オーブンの予熱・食べやすい温度まで冷ます時間を含む",
     "rice-red-cabbage-decoction-vinegar-rice": "煮汁の準備と炊飯の浸水・蒸らしを含む",

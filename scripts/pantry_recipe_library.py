@@ -4497,7 +4497,50 @@ EXPANSION_76 = (
       ("火から外して甘酢をなじませる","火を止め、野菜が熱いうちに混ぜておいた甘酢をからめる。カップ麺は表示どおり別に作る。小皿は麺の汁に入れず、途中の口直しに。")), 19),
 )
 
-LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76
+EXPANSION_77 = (
+    ("pack-rice-broccoli-stem-sesame-hot-mix", "ブロッコリーの茎を甘辛く焼く、ごまの混ぜご飯", "pack-rice",
+     (("ブロッコリーの茎（皮を除く）","91g","副菜"),("にんじん","35g","副菜"),("ごま油","6ml",""),("水","35ml",""),("こいくちしょうゆ","6ml",""),("白いりごま","4g","")),
+     (("茎は皮を厚めにむく","茎は洗って硬い外皮を削り、やわらかい芯を細い棒にする。にんじんも同じ太さに切る。パックご飯を表示どおり温める準備をする。"),
+      ("切った茎を蒸し焼きにしてから焼き目を付ける","ごま油で根菜をさっと炒め、水を加えてふたをする。噛み切れるまで蒸し、ふたを外して水分を飛ばす。しょうゆを加えて軽く焼く。"),
+      ("温めたご飯に上から混ぜる","パックご飯を表示どおり温める。器に移して野菜とごまを混ぜ、温かいうちに食べる。")), 17),
+    ("rice-dried-shiitake-tofu-clear-donburi", "干ししいたけのだしをしぼり、豆腐を煮て炊きたてのご飯へ", "rice",
+     (("干ししいたけ（薄切り）","8g","副菜"),("水（戻し用）","190ml",""),("木綿豆腐","143g","主菜"),("長ねぎ","25g","副菜"),("こいくちしょうゆ","8ml",""),("みりん","7ml","")),
+     (("しいたけは冷蔵庫で戻し、米を炊く","しいたけは製品表示に従い、ふた付き容器に冷水を入れ冷蔵庫で戻す。長く常温で置かない。米は説明書どおり浸水・炊飯・蒸らしを行う。"),
+      ("戻し汁をこして豆腐と煮る","戻し汁を茶こしでこし、しいたけを食べやすく切る。鍋に戻し汁としょうゆ・みりんを入れ、しいたけと厚めに切った豆腐を煮て、中心まで十分熱くする。"),
+      ("ねぎは最後に加えて器へ","洗って斜め切りにしたねぎを鍋に加え、しんなりするまで煮る。炊きたてのご飯に煮た具をのせ、熱い煮汁を少量かける。")), 130),
+    ("pasta-black-olive-crushed-chickpea-crouton", "ひよこ豆の一部を焼いて食感を残す、黒オリーブのパスタ", "pasta",
+     (("ひよこ豆（水煮・液切り）","118g","主菜"),("黒オリーブ（種なし）","21g","副菜"),("にんにく","4g",""),("オリーブ油","10ml",""),("水（麺用）","1000ml",""),("食塩（麺用）","5g",""),("レモン汁","5ml","")),
+     (("豆をつぶす分と焼く分に分ける","水煮ひよこ豆の液を切る。半分を粗くつぶし、残りは水気を拭いておく。オリーブは輪切り、にんにくは薄切りにする。"),
+      ("粒の豆は焼き、つぶした豆は麺にからめる","油の半量で粒の豆を中弱火で焼き、清潔な皿へ出す。残りの油でにんにくとつぶした豆を炒め、オリーブを加える。分量の水と塩でパスタを表示どおりゆでる。"),
+      ("豆のソースを麺でのばし、粒は後から","つぶした豆を少量のゆで汁でのばして全体を温める。湯を切った麺とレモン汁を混ぜ、焼いた豆を最後にのせる。")), 25),
+    ("retort-curry-daikon-simmer-butter-crust", "先に煮た大根をバターで焼き直す、カレーの小皿", "retort-curry",
+     (("大根（皮を除く）","175g","副菜"),("水","210ml",""),("昆布（だし用）","2g",""),("無塩バター","8g","牛乳・乳製品"),("こいくちしょうゆ","5ml",""),("米酢","4ml","")),
+     (("大根は厚さをそろえ、昆布で煮る","大根を1.5cm程度の厚さの半月に切る。水と昆布、大根を鍋に入れて加熱し、沸く前に昆布を除く。竹串がすっと通るまで煮る。"),
+      ("大根の水気を取って両面を焼く","大根をざるに上げて水を切る。バターを溶かしたフライパンで両面を中弱火で焼き、ふちが色付くまで触り過ぎない。"),
+      ("しょうゆと酢で香りをつけて別皿に","火を止める直前にしょうゆを加え、火から外して酢をからめる。表示どおり温めたレトルトカレーとは別皿にする。")), 28),
+    ("oatmeal-sesame-kabocha-cup-mash", "かぼちゃを粗くつぶして豆乳と煮る、塩ごまオーツ", "oatmeal",
+     (("かぼちゃ（種・わたを除く）","102g","副菜"),("無調整豆乳","140ml",""),("水","60ml",""),("白練りごま","9g",""),("食塩","0.7g",""),("白いりごま","3g","")),
+     (("薄切りかぼちゃを先にやわらかく煮る","かぼちゃを洗い、種とわたを除いて薄切りにする。水を入れた小鍋でふたをして煮て、箸がすっと通るようにする。"),
+      ("かぼちゃの半分だけをつぶす","かぼちゃの半分を鍋の中で粗くつぶし、豆乳とオートミールを加える。吹きこぼれない弱火で混ぜ、オートミールの製品表示どおり十分加熱する。"),
+      ("火を止めて、練りごまで仕上げる","火を外して練りごまと塩を混ぜ、かぼちゃの形が残ったところも一緒に器へ入れる。白ごまを散らす。")), 21),
+    ("granola-peach-black-tea-baked-crumble", "紅茶を含ませた黄桃の上に、グラノーラを重ねて焼く", "granola",
+     (("黄桃の缶詰（果肉・液切り）","111g","果物"),("紅茶（無糖）","30ml",""),("薄力粉","12g",""),("無塩バター","13g","牛乳・乳製品"),("レモン果汁","5ml",""),("無糖プレーンヨーグルト","60g","牛乳・乳製品")),
+     (("黄桃は液を切り、紅茶とレモンを合わせる","オーブンを180℃に予熱する。清潔な器具で黄桃缶を開け、果肉の汁を切って耐熱皿に並べる。紅茶とレモン果汁を上から少量ずつかける。"),
+      ("グラノーラの衣は薄く広げて焼き切る","薄力粉に冷たいバターを指先ですり混ぜ、グラノーラを加えて軽くほぐす。果肉に薄く重ね、180℃で18〜23分を目安に、生の粉や湿った生地が残らないまで焼く。"),
+      ("熱い果肉は少し冷まし、ヨーグルトを添える","やけどしない温度まで落ち着かせ、冷蔵しておいたヨーグルトを食べる直前に添える。")), 42),
+    ("bag-noodles-simmered-pork-burdock-soup", "ごぼうを先に煮て香りを移す、豚こまとしょうゆの袋麺", "bag-noodles",
+     (("豚こま切れ肉","80g","主菜"),("ごぼう（洗ったもの）","60g","副菜"),("水（汁用）","350ml",""),("水（麺用）","600ml",""),("こいくちしょうゆ","7ml",""),("みりん","6ml",""),("しょうが","4g","")),
+     (("ごぼうを薄く削り、豚肉とは別にする","ごぼうの土を落としてささがきにし、しょうがを薄切りにする。生の豚肉は野菜とは別に扱い、触れた器具と手を洗う。"),
+      ("ごぼうを先に煮て、肉は重ならないよう後入れ","汁用の水、ごぼう、しょうがを小鍋で煮て、歯が通るようになったら豚こまを広げて加える。中心75℃で1分以上を目安に十分加熱し、しょうゆ、みりんを入れて煮立てる。"),
+      ("袋麺は別でゆで、汁と具を合わせる","袋麺を分量の麺用水で表示どおりにゆで、湯を切る。付属のスープは使わず、小鍋の汁と具を麺にかける。")), 28),
+    ("cup-noodles-edamame-carrot-separate-simmer", "にんじんと枝豆を時間差で煮る、しょうが酢の小皿", "cup-noodles",
+     (("にんじん","81g","副菜"),("冷凍むき枝豆","54g","副菜"),("水","100ml",""),("しょうが","5g",""),("米酢","9ml",""),("こいくちしょうゆ","4ml","")),
+     (("にんじんの厚さをそろえる","にんじんを洗い、5mmほどの角切りにする。しょうがを細く切る。鍋に水とにんじんを入れて煮る。"),
+      ("枝豆は製品の指示に沿って加熱し、最後に合わせる","冷凍枝豆を表示どおり別に加熱し、水気を切る。にんじんがやわらかくなったら枝豆としょうがを鍋に加え、全体を熱くする。"),
+      ("汁気を軽く切って酢じょうゆを混ぜる","器に移して米酢としょうゆを混ぜる。カップ麺は容器表示どおりに別に作る。枝豆は小さい子が丸飲みしないよう、食べる人に合わせて刻むか省く。")), 16),
+)
+
+LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76 + EXPANSION_77
 
 # These recipes require a specific food variant. Do not offer a broad aisle SKU
 # until a matching variant has been independently verified from its label.
