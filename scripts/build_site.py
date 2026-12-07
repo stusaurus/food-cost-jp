@@ -1279,7 +1279,7 @@ def utility_panels_html() -> str:
 <div class="utility-sheet utility-sheet-wide">
 <button class="utility-close" type="button" data-close-compare aria-label="商品比較を閉じる">×</button>
 <div class="section-kicker">COMPARE BEFORE YOU BUY</div><h2 id="compare-title">選んだ商品を比較</h2>
-<p class="utility-lead">総額・内容量・単価・送料・価格の状態を横並びで確認できます。</p>
+<p class="utility-lead">単価・商品価格・送料を、選んだ商品ごとに確認できます。</p>
 <div data-compare-table></div>
 </div></div>"""
 
@@ -2472,7 +2472,7 @@ def home_page(results: dict, updated: datetime, guide_specs: list[dict] | None =
 <div class="hero-proof"><span><strong>{active_count}</strong><small>売り場</small></span><span><strong>{included_count}</strong><small>送料込み確認商品</small></span><span><strong>毎日</strong><small>価格を更新</small></span></div>
 <p class="note">最終価格確認: {updated:%Y-%m-%d %H:%M} JST</p>
 </div>
-{hero_visual()}
+<div class="hero-visual"><img class="hero-scene" src="{SITE_URL}assets/marche-salmon-rice.webp" width="1200" height="800" alt="焼き鮭とねぎをご飯にのせた一膳" fetchpriority="high"><span class="hero-caption">食卓のイメージ</span></div>
 </div></header>
 {service_shortcuts_html()}
 <main class="wrap">
