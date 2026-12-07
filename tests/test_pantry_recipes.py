@@ -187,6 +187,20 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn("予熱", INCLUDED_WAIT[EXPANSION_83[3][0]])
         self.assertIn("水煮の赤いんげん豆を使う", EXPANSION_83[4][4][0][1])
 
+    def test_batch84_distinct_methods_and_practical_safety(self):
+        from pantry_recipe_library import EXPANSION_84, LIBRARY
+        from pantry_recipe_timing import INCLUDED_WAIT
+        self.assertEqual(len(EXPANSION_84), 8)
+        self.assertEqual(len({row[2] for row in EXPANSION_84}), 8)
+        methods = {row[4] for row in EXPANSION_84}
+        self.assertEqual(len(methods), 8)
+        self.assertFalse(methods & {row[4] for row in LIBRARY[:-8]})
+        self.assertIn('目盛りまで水を足す', EXPANSION_84[1][4][0][1])
+        self.assertIn('芽や緑色の部分は周囲を含めて', EXPANSION_84[3][4][0][1])
+        self.assertIn('85〜90℃で90秒以上', EXPANSION_84[6][4][1][1])
+        self.assertIn('ゆで汁も捨て', EXPANSION_84[7][4][0][1])
+        self.assertIn('ゆでこぼし', INCLUDED_WAIT[EXPANSION_84[7][0]])
+
     def test_recipe_timing_is_visible_and_conservative_in_both_catalog_sources(self):
         from tempfile import TemporaryDirectory
         import json
@@ -248,7 +262,7 @@ class PantryRecipeTests(unittest.TestCase):
         html = render_recipe_shelf(data,self.now)
         self.assertNotIn('class="recipe-discount"', html)
         self.assertIn('data-recipe-discount-only', html)
-        self.assertEqual(html.count('data-recipe-deals="0"'), 748)
+        self.assertEqual(html.count('data-recipe-deals="0"'), 756)
 
     def test_reject_unknown_shipping_destination_and_future_history(self):
         data=self.catalog()
@@ -265,7 +279,7 @@ class PantryRecipeTests(unittest.TestCase):
         from pantry_recipe_library import IDEAS, recipe_specs
         from pantry_recipes import RECIPES
         self.assertEqual(len(IDEAS), 97)
-        self.assertEqual(len(RECIPES)+len(recipe_specs()), 748)
+        self.assertEqual(len(RECIPES)+len(recipe_specs()), 756)
         self.assertEqual(len({row[0] for row in IDEAS}), 97)
         self.assertEqual(len({row[1] for row in IDEAS}), 97)
         self.assertEqual(len({row[2] for row in IDEAS}),8)
@@ -277,8 +291,8 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertTrue(egg["extras"])
         self.assertEqual(egg["deals"],1)
         html=render_recipe_shelf(self.catalog(),self.now)
-        self.assertEqual(html.count('data-recipe="'), 748)
-        self.assertIn("ほかの料理 745種類を見る",html)
+        self.assertEqual(html.count('data-recipe="'), 756)
+        self.assertIn("ほかの料理 753種類を見る",html)
         self.assertIn("別途用意する食材・価格未確認",html)
         self.assertIn("追加食材の費用は別途必要",html)
         self.assertIn("栄養量・充足度は未計算",html)
@@ -291,12 +305,12 @@ class PantryRecipeTests(unittest.TestCase):
         from pantry_recipes import render_saved_recipes
         from build_site import saved_watch_page
         html=render_recipe_shelf(self.catalog(),self.now)
-        self.assertEqual(html.count('data-recipe-save="'), 748)
+        self.assertEqual(html.count('data-recipe-save="'), 756)
         self.assertIn('id="recipe-rice-egg"',html)
         self.assertIn('href="saved/#saved-recipes"',html)
         self.assertIn("当日・翌日の到着を保証",html)
         saved=render_saved_recipes()
-        self.assertEqual(saved.count('data-saved-recipe="'), 748)
+        self.assertEqual(saved.count('data-saved-recipe="'), 756)
         self.assertIn('href="../#recipe-rice-egg"',saved)
         self.assertNotIn('data-affiliate=',saved)
         self.assertIn('assets/pantry-recipes.js',saved_watch_page(self.now))
@@ -309,9 +323,9 @@ class PantryRecipeTests(unittest.TestCase):
             compact = render_recipe_shelf(self.catalog(), self.now, prefix=prefix, defer_collection=True)
             full = render_recipe_shelf(self.catalog(), self.now, prefix=prefix)
             self.assertIn(f'data-recipe-collection="{prefix}recipes/"', compact)
-            self.assertIn('data-recipe-total="748"', compact)
+            self.assertIn('data-recipe-total="756"', compact)
             self.assertEqual(compact.count('data-recipe="'), 3)
-            self.assertEqual(full.count('data-recipe="'), 748)
+            self.assertEqual(full.count('data-recipe="'), 756)
             self.assertLess(len(compact.encode()), len(full.encode()) // 5)
             pattern = r'data-recipe-revision="([a-z0-9]+)"'
             self.assertEqual(re.search(pattern, compact).group(1),re.search(pattern,full).group(1))
@@ -378,12 +392,12 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn('data-recipe-keywords="ツナとトマトのパスタ', html)
         self.assertIn('data-recipe-discount-only', html)
         self.assertIn('data-recipe-no-results hidden', html)
-        self.assertEqual(html.count('data-recipe-keywords='), 748)
+        self.assertEqual(html.count('data-recipe-keywords='), 756)
 
     def test_editorial_card_layout_preserves_price_and_ingredients(self):
         html = render_recipe_shelf(self.catalog(), self.now)
-        self.assertEqual(html.count('data-recipe-theme='), 748)
-        self.assertEqual(html.count('class="recipe-ingredients-panel"'), 748)
+        self.assertEqual(html.count('data-recipe-theme='), 756)
+        self.assertEqual(html.count('class="recipe-ingredients-panel"'), 756)
         self.assertEqual(html.count('class="recipe-ingredients-panel" open'), 3)
         self.assertIn('class="recipe-food-groups"', html)
         self.assertIn('材料と購入先', html)
@@ -396,7 +410,7 @@ class PantryRecipeTests(unittest.TestCase):
         shelf = render_recipe_shelf(self.catalog(), self.now)
         saved = render_saved_recipes()
         ids = set(re.findall(r'data-recipe="([a-z0-9-]+)"', shelf))
-        self.assertEqual(len(ids), 748)
+        self.assertEqual(len(ids), 756)
         self.assertEqual(ids, set(re.findall(r'data-recipe-save="([a-z0-9-]+)"', shelf)))
         self.assertEqual(ids, set(re.findall(r'data-saved-recipe="([a-z0-9-]+)"', saved)))
 
@@ -723,9 +737,9 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertEqual(set(counts), set(ANCHORS))
         self.assertGreaterEqual(min(counts.values()), 8)
         plans = select_recipes({}, self.now.date())
-        self.assertEqual(len(plans), 748)
+        self.assertEqual(len(plans), 756)
         self.assertTrue(all(not p["complete"] and not p["deals"] for p in plans))
-        self.assertEqual(len({p["title"] for p in plans}), 748)
+        self.assertEqual(len({p["title"] for p in plans}), 756)
 
     def test_reference_nutrition_uses_standard_food_and_not_offer(self):
         from pantry_nutrition import reference_portion, render_reference_nutrition
@@ -835,7 +849,7 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertIn("皮つきのりんご", html)
         plans = select_recipes({}, self.now.date())
         summary = coverage_summary(plans)
-        self.assertEqual(summary["recipes"], 748)
+        self.assertEqual(summary["recipes"], 756)
         self.assertGreater(summary["recipes_with_reference"], 0)
         self.assertLessEqual(summary["mapped_ingredients"], summary["ingredients"])
         self.assertNotIn("豆腐", summary["missing"])
@@ -857,7 +871,7 @@ class PantryRecipeTests(unittest.TestCase):
         from pantry_recipe_library import EXPANSION_06
         from pantry_recipes import render_recipe_method
         shelf = render_recipe_shelf({}, self.now)
-        self.assertEqual(shelf.count('<ol class="recipe-steps">'), 608)
+        self.assertEqual(shelf.count('<ol class="recipe-steps">'), 616)
         for slug, _, _, _, method, _ in EXPANSION_06:
             with self.subTest(recipe=slug):
                 self.assertIn(len(method), (3, 4))
@@ -976,7 +990,7 @@ class PantryRecipeTests(unittest.TestCase):
         self.assertEqual({row[2] for row in EXPANSION_28}, set(ANCHORS))
         self.assertEqual(len({row[1] for row in LIBRARY}), len(LIBRARY))
         plans = {p["slug"]: p for p in select_recipes({}, self.now.date())}
-        self.assertEqual(len(plans), 748)
+        self.assertEqual(len(plans), 756)
         for slug, _, _, extras, steps, minutes in EXPANSION_28:
             with self.subTest(slug=slug):
                 self.assertEqual(len(steps), 3)
@@ -1485,7 +1499,7 @@ class PantryRecipeTests(unittest.TestCase):
         parser = Parser()
         html = render_saved_recipes()
         parser.feed(html)
-        self.assertEqual(len(parser.materials), 748)
+        self.assertEqual(len(parser.materials), 756)
         plans = select_recipes({}, self.now.date())
         for plan in plans:
             rows = parser.materials[plan["slug"]]
@@ -1493,7 +1507,7 @@ class PantryRecipeTests(unittest.TestCase):
             self.assertTrue(all(len(row) == 3 for row in rows))
         self.assertEqual(parser.materials["curry-rice"], [["パックご飯","1食","掲載食材"],["レトルトカレー","1食","掲載食材"]])
         self.assertIn('data-shopping-panel hidden', html)
-        self.assertEqual(html.count('data-shopping-servings'), 748)
+        self.assertEqual(html.count('data-shopping-servings'), 756)
         self.assertNotIn('https://hb.afl.rakuten.co.jp', html)
 
     def test_saved_shopping_inventory_controls_and_disclosure(self):
@@ -1524,7 +1538,7 @@ class PantryRecipeTests(unittest.TestCase):
     def test_cooked_recipe_stock_update_controls(self):
         from pantry_recipes import render_saved_recipes
         html = render_saved_recipes()
-        self.assertEqual(html.count("data-cook-preview"), 748)
+        self.assertEqual(html.count("data-cook-preview"), 756)
         for attribute in ("data-cook-panel hidden", "data-cook-changes", "data-cook-confirm disabled", "data-cook-cancel"):
             self.assertIn(attribute, html)
         self.assertIn("在庫不足・未登録・分量未確定の材料は更新しません", html)

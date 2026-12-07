@@ -57,6 +57,10 @@ EXTRA_WAIT = {
     "rice-griddle-soaked-rice-chive-crepes": "冷蔵で浸水 約4時間",
 }
 INCLUDED_WAIT = {
+    "rice-canned-scallop-broth-steamed-with-mitsuba": "浸水・炊飯・蒸らしを含む目安です。",
+    "pasta-roast-beet-sliced-chickpea-skillet": "オーブンの予熱とビーツの焼き時間を含みます。",
+    "cup-noodles-braised-hijiki-carrot-citrus-side": "乾燥ひじきの水戻し、ゆでこぼしと蒸し煮を含む目安です。",
+
     "retort-curry-lotus-and-leek-foil-bake-side": "オーブンの予熱と包み焼きの時間を含みます。",
 
     "pack-rice-eggplant-sesame-miso-charred-skin": "なすの蒸し時間と短いあら熱取りを含みます。",
