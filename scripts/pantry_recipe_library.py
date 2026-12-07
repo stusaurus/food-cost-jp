@@ -5190,7 +5190,50 @@ EXPANSION_93 = (
    ("格子の溝にねぎ塩をのせ、麺と別に盛る","アボカドを皿へ移し、ねぎ塩とレモン果汁、ごまをかける。カップ麺は表示どおりに別に作り、小皿は汁に入れず添える。")), 16),
 )
 
-LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76 + EXPANSION_77 + EXPANSION_78 + EXPANSION_79 + EXPANSION_80 + EXPANSION_82 + EXPANSION_83 + EXPANSION_84 + EXPANSION_85 + EXPANSION_86 + EXPANSION_87 + EXPANSION_88 + EXPANSION_89 + EXPANSION_90 + EXPANSION_91 + EXPANSION_92 + EXPANSION_93
+EXPANSION_94 = (
+ ("pack-rice-new-onion-crosscut-sweet-soy-bowl","新玉ねぎを途中まで十字に切り、花のように開いてご飯にのせる","pack-rice",
+  (("新玉ねぎ（皮と根を除いたもの）","140g","副菜"),("しらす干し","22g","主菜"),("水（蒸し用）","45ml",""),("米油","5ml",""),("こいくちしょうゆ","6ml",""),("米酢","5ml",""),("かつお節","2g","")),
+  (("新玉ねぎは切り離さず、十字に切り込む","皮をむいて洗い、安定するよう上下を少し落とす。下側を1cm残して上から十字に切る。まな板の上で切り、手に持って切らない。"),
+   ("ふたをして蒸し、開いたところにしょうゆを落とす","小さなフライパンに玉ねぎと水を入れ、ふたをして中心までやわらかくする。水を切り、米油で底を短く焼く。十字の切れ目にしょうゆと米酢をかけ、しらすを加えて全体を温める。"),
+   ("温かいご飯の上で、花びらのようにほぐす","パックご飯を表示どおりに温め、しらすと玉ねぎを汁ごとのせる。かつお節を散らし、箸で玉ねぎを少しずつ開いて食べる。")), 26),
+ ("rice-napa-leaf-shallow-wrapped-sesame-rice","白菜の葉を包みにし、刻んだ芯とごまをご飯に混ぜる","rice",
+  (("白菜（大きめの葉を芯ごと）","128g","副菜"),("蒸し大豆（加熱済み）","54g","主菜"),("白いりごま","7g",""),("こいくちしょうゆ","6ml",""),("米酢","7ml",""),("水（白菜をゆでる用）","450ml","")),
+  (("米を炊き、白菜を葉と芯に分ける","米は少量炊飯に対応した機器で説明書どおりに炊く。白菜はよく洗い、緑の葉を包める大きさで取り分け、白い芯を薄く切る。"),
+   ("芯のあとに葉をゆで、清潔なざるで水を切る","湯で芯を透き通るまでゆでる。葉は破れないよう最後に入れ、しなやかになったら取り出す。芯は細かく刻み、蒸し大豆は表示に従って温め、粗くつぶしておく。"),
+   ("芯と豆を混ぜた温かいご飯を、葉で包む","炊き上がったご飯に刻んだ芯、豆、しょうゆ、米酢、ごまを混ぜる。白菜の葉に小分けしてのせ、手前と左右を折って包む。作ったら常温に置かず温かいうちに食べる。")), 70),
+ ("pasta-soft-spaghetti-with-toasted-spaghetti-shards","同じ麺を少しだけカリカリにする、ブロッコリーの二食感パスタ","pasta",
+  (("ブロッコリー（小房とやわらかい茎）","116g","副菜"),("オリーブ油","11ml",""),("にんにく","3g","副菜"),("レモン果汁","8ml",""),("食塩（ゆで湯用）","2g",""),("水（ゆで湯）","900ml","")),
+  (("ブロッコリーは小さく分け、麺とゆでる","洗ったブロッコリーは小房を分け、茎は外側の硬い皮を落として薄切りにする。塩を加えた湯で麺を商品表示どおりにゆで、最後の数分にブロッコリーも加える。ゆで汁を大さじ2ほど取る。"),
+   ("ゆでた麺を少し取り分け、短く切って焼く","ゆでた麺のひとつまみを取り、清潔なキッチンばさみで短く切る。水気を拭き、油の一部を引いたフライパンに広げ、重ならないよう両面を焼いて取り出す。"),
+   ("残りは柔らかく仕上げ、焼き麺を直前に散らす","残りの油と洗って刻んだにんにくを弱火で温め、ブロッコリーの半分を軽くつぶす。ゆで汁と残りの麺をからめてレモンを加え、カリカリの麺を食べる直前に散らす。")), 29),
+ ("retort-curry-rolled-eggplant-white-bean-parcels","なすを長く焼いて白いんげん豆を巻く、カレー添え","retort-curry",
+  (("なす（へたを除いたもの）","162g","副菜"),("白いんげん豆水煮（食塩不使用・液切り）","78g","主菜"),("オリーブ油","9ml",""),("水（蒸し用）","30ml",""),("レモン果汁","6ml",""),("食塩","0.4g","")),
+  (("なすは長い薄切りにし、蒸し焼きにする","なすを洗い、縦に5mmほどの薄切りにする。フライパンに油を引いて両面を焼き、水を加え、ふたをして曲げても割れないくらいまで火を通す。"),
+   ("白いんげん豆をつぶし、なすの幅で巻く","加熱済みの水煮豆を液切りし、小鍋で温めて粗くつぶす。塩とレモンで味を整え、豆を細くまとめてなすにのせ、巻き終わりを下にして置く。"),
+   ("カレーは皿に敷き、巻いた形を残して盛る","レトルトカレーは製品表示どおりに温めて浅い皿へ。巻いたなすを並べ、豆の白い断面が見える向きにし、カレーを少しずつ付けて食べる。")), 25),
+ ("oatmeal-wakame-ribbon-warm-thick-soup","わかめを細いリボンに切る、オーツと焼きねぎのとろみ汁","oatmeal",
+  (("乾燥わかめ","2g","副菜"),("長ねぎ","48g","副菜"),("絹ごし豆腐","96g","主菜"),("かつお・昆布だし（無加塩）","290ml",""),("こいくちしょうゆ","5ml",""),("米油","4ml","")),
+  (("わかめを戻す間にねぎの切り口を焼く","わかめは表示どおりに戻して水気を切り、細長く切る。長ねぎは流水で洗い、長めの斜め切りにして米油で両面に軽く焼き目を付ける。"),
+   ("先にオーツとだしを煮て、とろみを作る","焼いたねぎの鍋にだしとオートミールを加え、商品表示を参考にし、底を混ぜながら十分に煮て柔らかくする。"),
+   ("豆腐はすくって入れ、わかめは細長いまま","豆腐はスプーンですくい入れ、内側まで熱くなるまで温める。しょうゆを加えて整え、わかめを加えて再び温まったら火を止める。")), 19),
+ ("granola-banana-lengthwise-baked-pudding","バナナを縦半分のまま焼く、グラノーラの小さな焼きプリン","granola",
+  (("バナナ（皮を除いたもの）","92g","果物"),("卵","1個","主菜"),("牛乳","105ml","牛乳・乳製品"),("きび砂糖","6g",""),("無塩バター","3g","牛乳・乳製品")),
+  (("器にバターを塗り、バナナを縦長に置く","耐熱の浅い器にバターを薄く塗る。バナナを縦に切って器の幅に合わせ、切り面を上にして置く。オーブンを170℃に予熱する。"),
+   ("卵液を注ぎ、中心まで火を通す","卵、牛乳、砂糖を混ぜ、こして器に注ぐ。170℃で焼き、中心が75℃で1分以上を目安に、流れる卵液がなく固まるまで焼く。殻に触れたら手を洗う。"),
+   ("グラノーラは焼き上がってから散らす","器をミトンで取り出し、熱すぎないところまで短く冷ます。グラノーラを直前に散らして温かいうちに食べる。余る場合は速やかに冷蔵する。")), 45),
+ ("bag-noodles-cabbage-steam-anchovy-handtorn-dry","ちぎりキャベツを汁なし麺と蒸す、アンチョビの香り焼きそば","bag-noodles",
+  (("キャベツ","108g","副菜"),("アンチョビフィレ","9g","主菜"),("にんにく","3g","副菜"),("オリーブ油","7ml",""),("水（麺ゆで用）","480ml",""),("水（蒸し用）","30ml",""),("米酢","5ml","")),
+  (("キャベツを手でちぎり、麺を別に火を通す","キャベツを洗い、葉は手で食べやすい大きさに分け、芯は薄切りにする。袋麺を商品表示どおりゆで、芯を残さず、ざるで水気を切る。添付スープはこの料理では使わない。"),
+   ("アンチョビを崩して油に溶かし、キャベツを焼く","フライパンに油と洗って刻んだにんにくを入れて弱火で温める。アンチョビを加えて崩し、キャベツの芯と葉を加え、短く炒める。"),
+   ("麺とキャベツをふたで合わせ、酸味で整える","麺と蒸し用の水を加え、短くふたをして全体を熱くする。ふたを取って水気を飛ばし、米酢を回しかける。アンチョビの塩気で調味し、追加の塩は入れない。")), 21),
+ ("cup-noodles-shredded-kombu-shiitake-braised-side","戻した刻み昆布のうま味を、しいたけに含ませるカップ麺小皿","cup-noodles",
+  (("乾燥刻み昆布","5g","副菜"),("しいたけ（石づきを除く）","70g","副菜"),("水（昆布を戻す用）","180ml",""),("こいくちしょうゆ","5ml",""),("きび砂糖","3g",""),("米酢","4ml",""),("ごま油","3ml","")),
+  (("昆布を表示どおりに戻し、戻し水を分ける","刻み昆布は商品の表示に従って戻す。ねばりが強ければ軽くすすぎ、戻し水を使える商品なら50mlを残す。使わない表示なら同量の新しい水を用意する。"),
+   ("しいたけを焼き、昆布と一緒に短く煮る","しいたけは汚れを落として薄切りにし、ごま油で表面を焼く。昆布、取り分けた液、しょうゆ、砂糖を加え、しいたけまで火が通り煮汁が少し残るまで煮る。"),
+   ("仕上げに酢を加え、小鉢に分ける","火を止めて米酢を加え、小鉢に盛る。カップ麺は表示どおり別に作り、佃煮ほど煮詰めず、麺の合間に添える。")), 25),
+)
+
+LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76 + EXPANSION_77 + EXPANSION_78 + EXPANSION_79 + EXPANSION_80 + EXPANSION_82 + EXPANSION_83 + EXPANSION_84 + EXPANSION_85 + EXPANSION_86 + EXPANSION_87 + EXPANSION_88 + EXPANSION_89 + EXPANSION_90 + EXPANSION_91 + EXPANSION_92 + EXPANSION_93 + EXPANSION_94
 
 # These recipes require a specific food variant. Do not offer a broad aisle SKU
 # until a matching variant has been independently verified from its label.
