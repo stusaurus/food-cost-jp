@@ -251,6 +251,7 @@ const renderSaved=()=>{
       '<button type="button" class="saved-remove" data-remove-saved="'+esc(key)+'" aria-label="保存から削除">削除</button></div>'
   }).join('')
 };
+const compactComparison=window.matchMedia?.('(max-width: 759px)');
 const renderCompare=()=>{
   const root=document.querySelector('[data-compare-table]');if(!root)return;
   if(!compared.length){root.innerHTML='<div class="utility-empty">「比較する」から同じ食品を最大3商品まで選べます。</div>';return}
@@ -259,18 +260,28 @@ const renderCompare=()=>{
     const tone=['buy','wait','neutral'].includes(x.signalTone)?x.signalTone:'neutral';
     return x.signal?'<span class="compare-signal '+tone+'">'+esc(x.signal)+'</span>':'—'
   };
+  const fields=[
+    ['主要単価',x=>'<strong>'+money(x.unit)+'</strong><small class="compare-unit-label">'+esc(x.unitLabel)+'</small>'],
+    ['商品価格',x=>money(x.price)],
+    ['送料',x=>x.shipping==='included'?'送料込み':'送料別・不明'],
+    ['内容量',x=>esc(x.quantity)],
+    ['価格の状態',signalCell],
+    ['データ',x=>x.verified?'現在の掲載価格':'保存時価格・要確認'],
+    ['販売先',(x,i)=>retailLink(x,'compare_modal',i+1)]
+  ];
+  const photo=x=>x.image?'<img class="compare-photo" src="'+esc(x.image)+'" alt="">':'';
+  if(compactComparison?.matches){
+    root.innerHTML=compared.map((x,i)=>'<section class="compare-product"><h3>'+photo(x)+
+      '<span>'+esc(x.name)+'</span></h3><dl>'+fields.map(([label,value])=>
+        '<div><dt>'+label+'</dt><dd>'+value(x,i)+'</dd></div>').join('')+'</dl></section>').join('');
+    return
+  }
   root.innerHTML='<div class="compare-table"><table><thead><tr><th>比較項目</th>'+
-    compared.map(x=>'<th>'+esc(x.name)+'</th>').join('')+
-    '</tr></thead><tbody>'+
-    cells('商品価格',x=>money(x.price))+
-    cells('内容量',x=>esc(x.quantity))+
-    cells('主要単価',x=>'<strong>'+money(x.unit)+'</strong><small class="compare-unit-label">'+esc(x.unitLabel)+'</small>')+
-    cells('価格の状態',signalCell)+
-    cells('送料',x=>x.shipping==='included'?'送料込み':'送料別・不明')+
-    cells('データ',x=>x.verified?'現在の掲載価格':'保存時価格・要確認')+
-    cells('販売先',(x,i)=>retailLink(x,'compare_modal',i+1))+
+    compared.map(x=>'<th scope="col">'+photo(x)+esc(x.name)+'</th>').join('')+
+    '</tr></thead><tbody>'+fields.map(([label,value])=>cells(label,value)).join('')+
     '</tbody></table></div>'
 };
+compactComparison?.addEventListener?.('change',renderCompare);
 const syncCompareBar=()=>{
   const bar=document.querySelector('[data-compare-bar]');if(!bar)return;
   bar.hidden=!compared.length;
