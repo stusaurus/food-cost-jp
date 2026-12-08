@@ -45,6 +45,22 @@ const weekStatus=weekPanel?.querySelector('[data-week-status]');
 const weekSave=weekPanel?.querySelector('[data-week-save]');
 const weekCopy=weekPanel?.querySelector('[data-week-copy]');
 const shoppingMode=shoppingPanel?.querySelector('[data-shopping-mode]');
+const shoppingDays=shoppingPanel?.querySelector('[data-shopping-day-range]');
+const shoppingStart=shoppingDays?.querySelector('[data-shopping-day-start]');
+const shoppingEnd=shoppingDays?.querySelector('[data-shopping-day-end]');
+function resetShoppingDays(){
+  if(shoppingStart)shoppingStart.value='0';
+  if(shoppingEnd)shoppingEnd.value='6';
+}
+function shoppingRange(){
+  if(!shoppingStart||!shoppingEnd)return {start:0,end:6,label:'1週間'};
+  if(!/^[0-6]$/.test(shoppingStart.value)||!/^[0-6]$/.test(shoppingEnd.value))return null;
+  const start=Number(shoppingStart.value),end=Number(shoppingEnd.value);
+  if(start>end)return null;
+  const label=start===0&&end===6?'1週間':start===end?weekDays[start]+'曜':weekDays[start]+'曜〜'+weekDays[end]+'曜';
+  return {start,end,label};
+}
+
 const weekCatalog=new Map(weekPanel?shoppingRows.map(r=>[r.dataset.savedRecipe,r]):[]);
 function readWeek(){
   const raw=localStorage.getItem(WEEK_KEY);
@@ -193,9 +209,12 @@ function initWeek(){
     weekMessage(['月','火','水','木','金','土','日'][day]+'曜日の献立を'+(id?'保存しました。':'未定に戻しました。'));
   });
   weekPanel.querySelector('[data-week-shop]')?.addEventListener('click',()=>{
-    if(shoppingMode){shoppingMode.value='week';renderShopping();shoppingMode.focus({preventScroll:true})}
+    if(shoppingMode){shoppingMode.value='week';resetShoppingDays();renderShopping();shoppingMode.focus({preventScroll:true})}
   });
   shoppingMode?.addEventListener('change',renderShopping);
+  shoppingStart?.addEventListener('change',renderShopping);
+  shoppingEnd?.addEventListener('change',renderShopping);
+  shoppingDays?.querySelector('[data-shopping-day-reset]')?.addEventListener('click',()=>{resetShoppingDays();renderShopping()});
 }
 const shortageOnly=shoppingPanel?.querySelector('[data-shopping-shortage-only]');
 const stockEmpty=shoppingPanel?.querySelector('[data-shopping-stock-empty]');
@@ -519,9 +538,13 @@ function initPantry(){
 function renderShopping(){
   if(!shoppingPanel||!shoppingList||!shoppingStatus)return;
   const visible=shoppingRows.filter(row=>!row.hidden);
-  const fromWeek=shoppingMode?.value==='week';
+  const fromWeek=shoppingMode?.value==='week', range=fromWeek?shoppingRange():null;
+  const invalidRange=fromWeek&&!range;
+  if(shoppingDays)shoppingDays.hidden=!fromWeek;
+  const rangeLabel=range?.label||'';
+  [shoppingStart,shoppingEnd].forEach(input=>input?.setAttribute('aria-invalid',String(invalidRange)));
   shoppingPanel.hidden=visible.length===0&&!week.some(Boolean);
-  const selections=fromWeek?week.flatMap((slot,day)=>slot?[[weekCatalog.get(slot[0]),slot[1],day]]:[]):visible
+  const selections=fromWeek?week.flatMap((slot,day)=>slot&&range&&day>=range.start&&day<=range.end?[[weekCatalog.get(slot[0]),slot[1],day]]:[]):visible
     .filter(row=>row.querySelector('[data-shopping-include]')?.checked)
     .map(row=>[row,Number(row.querySelector('[data-shopping-servings]')?.value)]);
   shoppingList.replaceChildren();
@@ -566,7 +589,7 @@ function renderShopping(){
       if(missing>0)buy.push('・'+item.label+' '+format(missing)+'（'+item.kind+'）');
     }
     for(const v of vague)unmeasured.push('・'+v.label+' '+v.quantity+'（'+v.kind+'｜'+v.detail+'）');
-    const parts=[fromWeek?'1週間の献立｜買い足しメモ':'選んだ料理｜買い足しメモ'];
+    const parts=[fromWeek?rangeLabel+'の献立｜買い足しメモ':'選んだ料理｜買い足しメモ'];
     if(buy.length)parts.push('【買い足す量】\n'+buy.join('\n'));
     if(check.length)parts.push('【手持ち量を要確認】\n'+check.join('\n'));
     if(unmeasured.length)parts.push('【分量を要確認】\n'+unmeasured.join('\n'));
@@ -635,8 +658,10 @@ function renderShopping(){
   for(const item of vague)append(item.label,item.quantity,item.kind,item.detail);
   applyShortageFilter();refreshMemo();
   const unreadable=skipped?'（一部の材料データを読み込めませんでした）':'';
-  shoppingStatus.textContent=chosen?chosen+(fromWeek?'日分の夕食':'料理')+'・'+(combined.size+vague.length)+'材料項目'+unreadable
-    :(fromWeek?'献立に集計できる料理がありません。':'買い物リストに含める料理を選んでください。')+unreadable;
+  const prefix=fromWeek&&rangeLabel!=='1週間'?rangeLabel+'｜':'';
+  shoppingStatus.textContent=invalidRange?'終了曜日は開始曜日と同じか、その後の曜日を選んでください。'
+    :chosen?prefix+chosen+(fromWeek?'日分の夕食':'料理')+'・'+(combined.size+vague.length)+'材料項目'+unreadable
+    :(fromWeek?(prefix?'選んだ曜日に集計できる料理がありません。':'献立に集計できる料理がありません。'):'買い物リストに含める料理を選んでください。')+unreadable;
 }
 for(const row of shoppingRows){
   const choice=row.querySelector('[data-shopping-choice]');

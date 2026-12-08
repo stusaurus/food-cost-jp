@@ -464,6 +464,8 @@ PANTRY_FINDER_FOCUS_CSS = '.recipe-pantry-jump{display:inline-flex;align-items:c
 
 SHOPPING_ORIGINS_CSS = '.recipe-shopping-origins{margin:0 0 .55rem 30px;min-width:0;color:#28563f}.recipe-shopping-origins summary{box-sizing:border-box;min-height:44px;line-height:1.5;padding:.62rem .4rem;cursor:pointer;font-weight:650;font-size:.85rem}.recipe-shopping-origins summary:focus-visible{outline:3px solid #28563f;outline-offset:1px;border-radius:.4rem}.recipe-shopping-origins dl{margin:.1rem 0 .45rem;padding:.22rem .65rem;background:#f2f5ed;border-left:3px solid #819574;border-radius:.25rem;font-size:.83rem;color:#2f3b31}.recipe-shopping-origins dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.3rem .65rem;padding:.42rem 0}.recipe-shopping-origins dl div+div{border-top:1px solid #d1ddc5}.recipe-shopping-origins dt{overflow-wrap:anywhere}.recipe-shopping-origins dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}'
 
+SHOPPING_WEEK_RANGE_CSS = '.recipe-shopping-period{margin:.7rem 0;padding:.55rem .75rem .65rem;border:1px solid #b2c0ae;border-radius:.55rem;min-width:0;background:#f0f4eb;color:#2a4737}.recipe-shopping-period legend{padding:0 .25rem;font-weight:700;font-size:.9rem}.recipe-shopping-period-controls{display:flex;flex-wrap:wrap;gap:.4rem .65rem;align-items:end}.recipe-shopping-period label{display:grid;gap:.15rem;font-weight:650;font-size:.84rem}.recipe-shopping-period select,.recipe-shopping-period button{min-height:44px;box-sizing:border-box}.recipe-shopping-period button{max-width:100%}.recipe-shopping-period [aria-invalid="true"]{border-color:#9a3d25}.recipe-shopping-period p{margin:.42rem 0 0}'
+
 def render_saved_recipes(*, collection_route=False):
     """Stable recipe identity only; saved prices and delivery dates never persisted."""
     recipe_path = "../recipes/" if collection_route else "../"
@@ -483,6 +485,8 @@ def render_saved_recipes(*, collection_route=False):
                     f'<button type="button" data-recipe-remove="{slug}">削除</button></li>')
     days = "月火水木金土日"
     day_options = "".join(f'<option value="{i}">{day}曜日</option>' for i, day in enumerate(days))
+    end_day_options = "".join(f'<option value="{i}"{" selected" if i == 6 else ""}>{day}曜日</option>'
+                              for i, day in enumerate(days))
     servings_options = "".join(f'<option value="{n}">{n}人前</option>' for n in range(1, 7))
     week_days = "".join(f'<li><button type="button" data-week-jump="{i}"><span>{day}曜</span>'
                         f'<strong data-week-summary="{i}">未定</strong></button></li>' for i, day in enumerate(days))
@@ -520,7 +524,7 @@ def render_saved_recipes(*, collection_route=False):
               '<a href="#weekly-shopping" data-week-shop hidden>この献立の買い物リストを見る →</a>'
               '<p class="fine">各曜日に1品。未定を選んで保存するとその曜日を空けられます。このブラウザに保存し、日付や配送予定とは連動しません。材料を買う日と調理する日は別に確認してください。</p>'
               '</div></details>')
-    return (f'<style>{PANTRY_FINDER_FOCUS_CSS}{SHOPPING_ORIGINS_CSS}</style>'
+    return (f'<style>{PANTRY_FINDER_FOCUS_CSS}{SHOPPING_ORIGINS_CSS}{SHOPPING_WEEK_RANGE_CSS}</style>'
             '<section class="section recipe-shelf" id="saved-recipes">'
             '<div class="section-kicker">MY PANTRY TABLE</div><h2>届いたら作るリスト</h2>'
             '<p class="sub">気になった料理をここに保存。食品が届いたら、材料と作り方を確認できます。</p>'
@@ -533,6 +537,12 @@ def render_saved_recipes(*, collection_route=False):
             '<label class="recipe-shopping-mode" data-shopping-mode-wrap hidden>集計する料理<select data-shopping-mode>'
             '<option value="saved">保存リストで選んだ料理</option><option value="week">1週間の献立に入れた料理</option>'
             '</select></label>'
+            '<fieldset class="recipe-shopping-period" data-shopping-day-range hidden aria-describedby="shopping-day-help">'
+            '<legend>買い物に含める曜日</legend><div class="recipe-shopping-period-controls">'
+            f'<label>開始曜日<select data-shopping-day-start>{day_options}</select></label>'
+            f'<label>終了曜日<select data-shopping-day-end>{end_day_options}</select></label>'
+            '<button type="button" data-shopping-day-reset>全曜日に戻す</button></div>'
+            '<p class="fine" id="shopping-day-help">両端を含めて集計します。表示と買い足しメモだけを切り替え、献立・食品庫や実際の日付は変えません。</p></fieldset>'
             '<p>選んだ料理の人数分をまとめます。同名・同単位・同区分の材料を合算します。「使う曜日・料理」を開くと必要量の内訳が分かります。適量や少量は料理別に表示します。</p>'
             '<p data-shopping-status role="status" aria-live="polite"></p>'
             '<p>手持ち量を入力すると、必要量から差し引いた不足量を表示します。未入力・不正な入力は不足量未確認として扱います。</p>'
