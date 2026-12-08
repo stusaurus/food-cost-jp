@@ -59,6 +59,7 @@ EXTRA_WAIT = {
     "rice-griddle-soaked-rice-chive-crepes": "冷蔵で浸水 約4時間",
 }
 INCLUDED_WAIT = {
+    "rice-turnip-seared-shio-kombu-butter": "炊飯時間を含む",
     "rice-crushed-cooked-rice-sesame-syrup-discs": "炊飯と蒸らしを含みます。浸水が別途必要な機種は炊飯器の説明書を優先してください。",
     "rice-split-dried-shrimp-shiitake-broth-scallion": "干ししいたけを冷蔵庫で戻す時間・炊飯・蒸らしを含む目安です。戻し時間は商品表示が優先です。",
     "rice-canned-scallop-broth-steamed-with-mitsuba": "浸水・炊飯・蒸らしを含む目安です。",

@@ -8,7 +8,7 @@ from pantry_recipe_seasons import RECIPE_SEASONS, SEASON_LABELS, MAFF_SEASONS, M
 
 def test_season_examples_use_the_exact_fresh_ingredient_and_not_a_guess():
     plans = {p["slug"]: p for p in select_recipes({}, datetime.now(timezone.utc).date())}
-    assert len(plans) == 996
+    assert len(plans) == 1000
     assert {s for s, _ in RECIPE_SEASONS.values()} == set(SEASON_LABELS)
     for slug, (season, ingredient) in RECIPE_SEASONS.items():
         assert ingredient in {e[0] for e in plans[slug]["extras"]}
@@ -24,12 +24,12 @@ def test_search_index_and_no_script_options_keep_the_catalogue_and_categories():
         indexed = next(Path(d).glob("search-v1-*/index.json"))
         result = json.loads(indexed.read_text())
         ids = {a[0] for a in result["rows"]}
-        assert len(ids) == 993 and all(len(a) == 6 for a in result["rows"])
+        assert len(ids) == 997 and all(len(a) == 6 for a in result["rows"])
         assert result["seasons"] == {s: RECIPE_SEASONS[s][0] for s in ids & RECIPE_SEASONS.keys()}
         assert MAFF_SEASONS in shelf and MAFF_VEGETABLES in shelf
         assert shelf.count("data-recipe-season-filter") == 1
         assert shelf.count("data-recipe-season=") == 12
-        assert 'data-recipe-total="996"' in shelf
+        assert 'data-recipe-total="1000"' in shelf
         for slug in RECIPE_SEASONS:
             assert f'href="#recipe-{slug}"' in shelf
             if slug in ids:
@@ -43,7 +43,7 @@ def test_expansion_108_pairs_distinct_methods_with_real_measurements():
     from pantry_recipe_library import ANCHORS, EXPANSION_107, EXPANSION_108, LIBRARY, extra_ingredients
 
     assert len(EXPANSION_108) == 8
-    assert len(LIBRARY) == 993
+    assert len(LIBRARY) == 997
     assert {row[2] for row in EXPANSION_108} == set(ANCHORS)
     assert not ({row[0] for row in EXPANSION_107} & {row[0] for row in EXPANSION_108})
     patterns = ("切り口", "茶こし", "焼いたパン粉", "中心75℃", "小判形", "煮溶かす", "じゃがいも", "長芋")
@@ -58,7 +58,7 @@ def test_expansion_108_pairs_distinct_methods_with_real_measurements():
 def test_expansion_109_has_eight_distinct_methods_and_safe_ingredient_details():
     from pantry_recipe_library import ANCHORS, EXPANSION_109, LIBRARY, extra_ingredients
 
-    assert len(LIBRARY) == 993
+    assert len(LIBRARY) == 997
     assert {row[2] for row in EXPANSION_109} == set(ANCHORS)
     assert len({row[0] for row in EXPANSION_109}) == len({row[1] for row in EXPANSION_109}) == 8
     for recipe, term in zip(
@@ -74,7 +74,7 @@ def test_expansion_109_has_eight_distinct_methods_and_safe_ingredient_details():
 def test_expansion_110_includes_new_cooking_methods_and_thorough_egg_heating():
     from pantry_recipe_library import ANCHORS, EXPANSION_110, LIBRARY, extra_ingredients
 
-    assert len(LIBRARY) == 993
+    assert len(LIBRARY) == 997
     assert {row[2] for row in EXPANSION_110} == set(ANCHORS)
     assert len({row[0] for row in EXPANSION_110}) == len({row[1] for row in EXPANSION_110}) == 8
     for recipe, cue in zip(EXPANSION_110, ("75℃", "芯を取り出", "そぼろ", "75℃", "混ぜ込まず", "甘酢", "巻き終わり", "冷蔵庫")):

@@ -8,7 +8,9 @@ def test_wave_114_has_eight_distinct_names_anchors_and_techniques():
     assert len(current) == 8
     assert {row[2] for row in current} == set(ANCHORS)
     assert all(len(row[4]) == 3 for row in current)
-    assert {row[0] for row in current}.isdisjoint(row[0] for row in LIBRARY[:-8])
+    wave_start = LIBRARY.index(current[0])
+    assert LIBRARY[wave_start:wave_start + len(current)] == current
+    assert {row[0] for row in current}.isdisjoint(row[0] for row in LIBRARY[:wave_start] + LIBRARY[wave_start + len(current):])
     assert len({row[1] for row in LIBRARY}) == len(LIBRARY)
     assert len({row[0] for row in LIBRARY}) == len(LIBRARY)
     for slug, title, category, extras, method, minutes in current:
