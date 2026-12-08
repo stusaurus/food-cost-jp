@@ -192,6 +192,8 @@ const pantryKeys=new Map();
 const finderPanel=document.querySelector('[data-pantry-finder]');
 const finderServings=finderPanel?.querySelector('[data-pantry-finder-servings]');
 const finderMode=finderPanel?.querySelector('[data-pantry-finder-mode]');
+const finderFocus=finderPanel?.querySelector('[data-pantry-finder-focus]');
+const finderJump=document.querySelector('[data-pantry-finder-jump]');
 const finderStatus=finderPanel?.querySelector('[data-pantry-finder-status]');
 const finderResults=finderPanel?.querySelector('[data-pantry-finder-results]');
 let committedStock=new Map();
@@ -215,7 +217,7 @@ function previewCook(row,n){
   if(!p){cookStatus.textContent='材料情報を確認できません。';return}
   const next=new Map(committedStock);let changes=0;
   const add=text=>{const li=document.createElement('li');li.textContent=text;cookChanges.appendChild(li)};
-  const fmt=(value,item)=>item.prefix?item.unit+String(value/10):String(value/10)+item.unit;
+  const fmt=pantryAmountText;
   for(const [key,item] of p.combined){
     if(!committedStock.has(key)||committedStock.get(key)<item.value)continue;
     const before=committedStock.get(key),after=before-item.value;
@@ -360,7 +362,7 @@ function evaluatePantryRecipe(row,n){
     combined.get(key).value+=parsed.value*n;
   }
   const missing=[];let enough=0;
-  const fmt=(value,item)=>item.prefix?item.unit+String(value/10):String(value/10)+item.unit;
+  const fmt=pantryAmountText;
   for(const [key,item] of combined){
     if(!committedStock.has(key)){
       unknown.push(item.label+' '+fmt(item.value,item)+'（在庫未登録）');continue;
@@ -370,24 +372,61 @@ function evaluatePantryRecipe(row,n){
   }
   return {id:row.dataset.savedRecipe,title:row.querySelector('b')?.textContent||row.dataset.savedRecipe,enough,missing,unknown,combined,total:enough+missing.length+unknown.length};
 }
+function pantryAmountText(value,item){return item.prefix?item.unit+String(value/10):String(value/10)+item.unit}
+function syncPantryFinderStock(){
+  if(!finderFocus)return '';
+  finderFocus.disabled=!stockReadable;
+  if(!stockReadable)return '';
+  const choices=[...committedStock.entries()].filter(([k,v])=>v>0&&pantryKeys.has(k))
+    .map(([key,value])=>({key,value,item:pantryKeys.get(key)}))
+    .sort((a,b)=>a.item.label.localeCompare(b.item.label,'ja')||a.key.localeCompare(b.key));
+  finderFocus.disabled=choices.length===0;
+  const current=finderFocus.value;
+  const labels=choices.map(({key,value,item})=>[key,item.label+' '+pantryAmountText(value,item)+'（'+item.kind+'）']);
+  const unchanged=finderFocus.options.length===labels.length+1&&labels.every(([k,l],i)=>finderFocus.options[i+1].value===k&&finderFocus.options[i+1].textContent===l);
+  if(!unchanged){
+    const options=document.createDocumentFragment();
+    const first=document.createElement('option');first.value='';first.textContent='指定しない';options.appendChild(first);
+    for(const [key,label] of labels){
+      const o=document.createElement('option');o.value=key;o.textContent=label;options.appendChild(o);
+    }
+    finderFocus.replaceChildren(options);
+    if(labels.some(([k])=>k===current))finderFocus.value=current;
+  }
+  return choices.some(x=>x.key===finderFocus.value)?finderFocus.value:'';
+}
 function renderPantryFinder(){
   if(!finderPanel||!finderServings||!finderMode||!finderResults||!finderStatus)return;
-  finderPanel.hidden=false;finderResults.replaceChildren();
+  finderPanel.hidden=false;if(finderJump)finderJump.hidden=false;finderResults.replaceChildren();
+  const focusKey=syncPantryFinderStock();
   if(!stockReadable){finderStatus.textContent='食品庫を確認できないため判定できません。保存済みを読み直してください。';return}
   if(committedStock.size===0){finderStatus.textContent='まず食品庫に食材を登録して保存してください。';return}
   const n=Number(finderServings.value),mode=finderMode.value;
   if(!Number.isInteger(n)||n<1||n>6||!['ready','near','any'].includes(mode))return;
   const all=shoppingRows.map(row=>evaluatePantryRecipe(row,n)).filter(Boolean);
   const gap=p=>p.missing.length+p.unknown.length;
-  const candidates=all.filter(p=>p.enough>0&&(mode==='any'||(mode==='ready'?gap(p)===0:gap(p)>=1&&gap(p)<=2)));
-  candidates.sort((a,b)=>gap(a)-gap(b)||a.unknown.length-b.unknown.length||b.enough-a.enough||a.id.localeCompare(b.id));
-  finderStatus.textContent=candidates.length+' / '+all.length+'料理（'+n+'人前）'+(candidates.length?'':'。条件を変更するか食品庫を更新してください。');
+  const chosen=focusKey?committedStock.get(focusKey):0;
+  const amount=p=>p.combined.get(focusKey)?.value??0;
+  const left=p=>Math.max(0,chosen-amount(p));
+  const candidates=all.filter(p=>p.enough>0&&(!focusKey||amount(p)>0)&&(mode==='any'||(mode==='ready'?gap(p)===0:gap(p)>=1&&gap(p)<=2)));
+  candidates.sort((a,b)=>gap(a)-gap(b)||a.unknown.length-b.unknown.length||(focusKey?Number(amount(a)>chosen)-Number(amount(b)>chosen)||left(a)-left(b):0)||b.enough-a.enough||a.id.localeCompare(b.id));
+  const label=focusKey?pantryKeys.get(focusKey).label:'';
+  finderStatus.textContent=candidates.length+' / '+all.length+'料理（'+n+'人前'+(label?'・'+label:'')+'）'+(candidates.length?'':'。条件を変更するか食品庫を更新してください。');
   for(const p of candidates){
     if(!valid(p.id))continue;
     const li=document.createElement('li'),head=document.createElement('div'),title=document.createElement('b'),state=document.createElement('span'),link=document.createElement('a');
     title.textContent=p.title;state.textContent=gap(p)===0?'全登録材料が足りる':'不足 '+p.missing.length+'項目・要確認 '+p.unknown.length+'項目';
     state.className='recipe-pantry-finder-state';if(gap(p)===0)state.dataset.ready='true';
     link.href='../#recipe-'+p.id;link.textContent='材料・作り方を見る →';head.append(title,state);li.appendChild(head);
+    if(focusKey){
+      const item=p.combined.get(focusKey),note=document.createElement('p');
+      const required=item.value;
+      note.className='recipe-pantry-use-up';
+      if(required===chosen){note.dataset.pantryFinishes='true';note.textContent=item.label+' '+pantryAmountText(required,item)+'を使い切る目安';}
+      else if(required<chosen){note.textContent=item.label+'：'+pantryAmountText(required,item)+'使い、'+pantryAmountText(chosen-required,item)+'残る目安';}
+      else{note.textContent=item.label+'：必要 '+pantryAmountText(required,item)+'、あと '+pantryAmountText(required-chosen,item)+'必要';}
+      li.appendChild(note);
+    }
     if(p.missing.length){const small=document.createElement('small');small.textContent='買い足す：'+p.missing.join('、');li.appendChild(small)}
     if(p.unknown.length){const small=document.createElement('small');small.textContent='確認する：'+p.unknown.join('、');li.appendChild(small)}
     li.appendChild(link);
@@ -401,6 +440,7 @@ function renderPantryFinder(){
 }
 finderServings?.addEventListener('change',()=>{invalidateCook('人数が変更されました。再度確認してください。');renderPantryFinder()});
 finderMode?.addEventListener('change',()=>{invalidateCook('検索条件が変更されました。再度確認してください。');renderPantryFinder()});
+finderFocus?.addEventListener('change',()=>{invalidateCook('見る食材が変更されました。再度確認してください。');renderPantryFinder()});
 function initPantry(){
   if(!pantryPanel||!pantryMaterial||!pantryAmount)return;
   for(const row of shoppingRows){

@@ -460,6 +460,9 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
             f'地域・注文時刻・在庫で到着日は変わります。当日・翌日の到着を保証するものではありません。実際の配送日・送料・調理方法・アレルギー情報は販売店や商品表示で確認してください。</p></section>')
 
 
+PANTRY_FINDER_FOCUS_CSS = '.recipe-pantry-jump{display:inline-flex;align-items:center;min-height:44px;padding:.28rem .76rem;margin:.18rem 0 .45rem;border:1px solid #b6c3ae;border-radius:8px;color:#28563f;background:#f1f5ed;text-underline-offset:.2em}.recipe-pantry-jump[hidden]{display:none}.recipe-pantry-jump:focus-visible,#pantry-finder:focus-visible{outline:3px solid #28563f;outline-offset:3px}#pantry-finder{scroll-margin-top:5rem}.recipe-pantry-finder .recipe-pantry-use-up{margin:.52rem 0;padding:.42rem .64rem;border-left:3px solid #748b6f;background:#f0f4eb;color:#284834;line-height:1.5;font-size:.88rem}.recipe-pantry-use-up[data-pantry-finishes=true]{font-weight:750}'
+
+
 def render_saved_recipes(*, collection_route=False):
     """Stable recipe identity only; saved prices and delivery dates never persisted."""
     recipe_path = "../recipes/" if collection_route else "../"
@@ -515,9 +518,11 @@ def render_saved_recipes(*, collection_route=False):
               '<a href="#weekly-shopping" data-week-shop hidden>この献立の買い物リストを見る →</a>'
               '<p class="fine">各曜日に1品。未定を選んで保存するとその曜日を空けられます。このブラウザに保存し、日付や配送予定とは連動しません。材料を買う日と調理する日は別に確認してください。</p>'
               '</div></details>')
-    return ('<section class="section recipe-shelf" id="saved-recipes">'
+    return (f'<style>{PANTRY_FINDER_FOCUS_CSS}</style>'
+            '<section class="section recipe-shelf" id="saved-recipes">'
             '<div class="section-kicker">MY PANTRY TABLE</div><h2>届いたら作るリスト</h2>'
             '<p class="sub">気になった料理をここに保存。食品が届いたら、材料と作り方を確認できます。</p>'
+            '<a class="recipe-pantry-jump" data-pantry-finder-jump hidden href="#pantry-finder">食品庫の残りから料理を探す ↓</a>'
             '<p data-saved-recipe-empty>まだ料理は保存されていません。</p>'
             '<p role="status" data-recipe-status></p>'
             + weekly + '<ul class="saved-recipe-list" data-saved-recipe-list>'+"".join(rows)+'</ul>'
@@ -545,14 +550,15 @@ def render_saved_recipes(*, collection_route=False):
             '<div class="recipe-stock-tools"><button type="button" data-pantry-save>食品庫に保存</button>'
             '<button type="button" data-pantry-reload>保存済みを読み直す</button></div>'
             '<p class="fine">保存するのはこのブラウザ内の食材名・単位・区分・数量のみです。端末間同期や消費期限管理は行いません。削除も保存ボタンで確定します。</p></section>'
-            '<section class="recipe-shopping recipe-pantry-finder" data-pantry-finder hidden aria-labelledby="recipe-pantry-finder-heading">'
+            '<section class="recipe-shopping recipe-pantry-finder" id="pantry-finder" tabindex="-1" data-pantry-finder hidden aria-labelledby="recipe-pantry-finder-heading">'
             '<h3 id="recipe-pantry-finder-heading">家にある食材で何が作れる？</h3>'
-            '<p>食品庫の保存済みの量から、料理ごとに必要な食材を確認できます。各料理を単独で作る場合の判定です。</p>'
+            '<p>保存済みの食品庫から、今使いたい食材が入る料理を探せます。使う量と残る量は、各料理を単独で作る場合の目安です。</p>'
             '<div class="recipe-pantry-add"><label>人数<select data-pantry-finder-servings>'
             '<option value="1">1人前</option><option value="2">2人前</option><option value="3">3人前</option>'
             '<option value="4">4人前</option><option value="5">5人前</option><option value="6">6人前</option></select></label>'
             '<label>条件<select data-pantry-finder-mode><option value="ready">全材料が足りる料理</option>'
-            '<option value="near">不足・要確認が1〜2項目の料理</option><option value="any">食材が1項目以上足りる料理</option></select></label></div>'
+            '<option value="near">不足・要確認が1〜2項目の料理</option><option value="any">食材が1項目以上足りる料理</option></select></label>'
+            '<label>使い切りたい食材<select data-pantry-finder-focus disabled><option value="">指定しない</option></select></label></div>'
             '<p data-pantry-finder-status role="status" aria-live="polite"></p>'
             '<ul data-pantry-finder-results></ul>'
             '<p class="fine">在庫未登録の食材、適量・少量は要確認です。未保存の食品庫変更は判定に反映しません。水などレシピに登録されていない材料、期限・品質、調理器具は別途確認してください。</p></section>'

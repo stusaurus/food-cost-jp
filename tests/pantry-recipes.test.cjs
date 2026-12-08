@@ -213,3 +213,45 @@ test('cooking confirmation deducts exact grouped quantities only once, skips unk
   preview.click();d.querySelector('[data-pantry-material]').value=other;d.querySelector('[data-pantry-amount]').value='20';d.querySelector('[data-pantry-add]').click();assert.equal(confirm.disabled,true);assert.equal(w.localStorage.getItem(stockKey),original);
   dom.window.close();
 });
+
+test('use-up matches exact saved stock, ranks the usable amount, and never changes stock merely by viewing',()=>{
+  const row=id=>'<li data-saved-recipe="'+id+'" data-shopping-materials hidden><b>'+id+'</b></li>';
+  const html=['exact','some','short','g-not-ml','not-qty','other-kind','other-food'].map(row).join('')
+   +'<section data-pantry-panel hidden><select data-pantry-material></select><input data-pantry-amount><button data-pantry-add></button><button data-pantry-save></button><button data-pantry-reload></button><p data-pantry-status></p><ul data-pantry-list></ul></section>'
+   +'<a data-pantry-finder-jump hidden href="#pantry-finder">食品庫へ</a><section id="pantry-finder" data-pantry-finder hidden><select data-pantry-finder-servings><option value="1">1</option><option value="2">2</option></select><select data-pantry-finder-mode><option value="ready">ready</option><option value="near">near</option><option value="any">any</option></select><select data-pantry-finder-focus disabled><option value="">指定しない</option></select><p data-pantry-finder-status></p><ul data-pantry-finder-results></ul></section>';
+  const dom=page(html),w=dom.window,d=w.document;
+  const egg=['卵','1個','別途用意'];
+  const samples=[
+    [['牛乳','50ml','別途用意'],['牛乳','100ml','別途用意'],egg],
+    [['牛乳','75ml','別途用意'],egg],[['牛乳','175ml','別途用意'],egg],
+    [['牛乳','75g','別途用意'],egg],[['牛乳','適量','別途用意'],egg],
+    [['牛乳','75ml','掲載商品'],egg],[['にんじん','20g','別途用意'],egg],
+  ];
+  const key='food_cost_pantry_v1',mk=(name,unit,kind='別途用意')=>JSON.stringify([name,unit,kind,false]);
+  const eggKey=mk('卵','個'),milk=mk('牛乳','ml'),zero=mk('牛乳','g');
+  d.querySelectorAll('[data-saved-recipe]').forEach((r,i)=>r.dataset.shoppingMaterials=JSON.stringify(samples[i]));
+  const initial=JSON.stringify([[eggKey,40],[milk,1500],[zero,0]]);
+  w.localStorage.setItem(key,initial);
+  w.eval(source);
+  const get=s=>d.querySelector(s), focus=get('[data-pantry-finder-focus]'), mode=get('[data-pantry-finder-mode]'), n=get('[data-pantry-finder-servings]');
+  const result=()=>[...d.querySelectorAll('[data-pantry-finder-results] li b')].map(el=>el.textContent);
+  const notes=()=>[...d.querySelectorAll('[data-pantry-finder-results] .recipe-pantry-use-up')].map(el=>el.textContent);
+  const choose=(el,value)=>{el.value=value;el.dispatchEvent(new w.Event('change'))};
+  assert.equal(get('[data-pantry-finder-jump]').hidden,false);
+  assert.deepEqual([...focus.options].map(o=>o.value).sort(),['',eggKey,milk].sort());
+  choose(focus,milk);
+  assert.deepEqual(result(),['exact','some']);
+  assert.deepEqual(notes(),['牛乳 150mlを使い切る目安','牛乳：75ml使い、75ml残る目安']);
+  choose(mode,'any');
+  assert.deepEqual(result(),['exact','some','short']);assert.match(notes()[2],/必要 175ml、あと 25ml必要/);
+  choose(n,'2');assert.deepEqual(result(),['some','exact','short']);assert.match(notes()[0],/150mlを使い切る/);
+  assert.equal(w.localStorage.getItem(key),initial);
+  get('[data-pantry-material]').value=milk;get('[data-pantry-amount]').value='0';get('[data-pantry-add]').click();
+  assert.equal(focus.value,milk);assert.match(notes()[0],/150mlを使い切る/);
+  get('[data-pantry-save]').click();
+  assert.equal(focus.value,'');assert.equal([...focus.options].some(x=>x.value===milk),false);
+  assert.ok(!get('[data-pantry-finder-results]').querySelector('.recipe-pantry-use-up'));
+  w.localStorage.setItem(key,'corrupt');get('[data-pantry-reload]').click();
+  assert.equal(focus.disabled,true);assert.deepEqual(result(),[]);
+  dom.window.close();
+});
