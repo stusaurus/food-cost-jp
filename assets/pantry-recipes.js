@@ -521,13 +521,13 @@ function renderShopping(){
   const visible=shoppingRows.filter(row=>!row.hidden);
   const fromWeek=shoppingMode?.value==='week';
   shoppingPanel.hidden=visible.length===0&&!week.some(Boolean);
-  const selections=fromWeek?week.flatMap(slot=>slot?[[weekCatalog.get(slot[0]),slot[1]]]:[]):visible
+  const selections=fromWeek?week.flatMap((slot,day)=>slot?[[weekCatalog.get(slot[0]),slot[1],day]]:[]):visible
     .filter(row=>row.querySelector('[data-shopping-include]')?.checked)
     .map(row=>[row,Number(row.querySelector('[data-shopping-servings]')?.value)]);
   shoppingList.replaceChildren();
   const combined=new Map(),vague=[];
   let chosen=0,skipped=0;
-  for(const [row,n] of selections){
+  for(const [row,n,day] of selections){
     if(!row){skipped++;continue}
     if(!Number.isInteger(n)||n<1||n>6)continue;
     chosen++;
@@ -535,15 +535,20 @@ function renderShopping(){
     try{materials=JSON.parse(row.dataset.shoppingMaterials)}catch(_){skipped++;continue}
     if(!Array.isArray(materials)){skipped++;continue}
     const title=row.querySelector('b')?.textContent||row.dataset.savedRecipe;
+    const origin=(Number.isInteger(day)?weekDays[day]+'曜・':'')+title+'（'+n+'人前）';
+    const originKey=Number.isInteger(day)?'day-'+day:row.dataset.savedRecipe;
     for(const item of materials){
       if(!Array.isArray(item)||item.length!==3||item.some(v=>typeof v!=='string')){skipped++;continue}
       const [label,quantity,kind]=item;
       const parsed=parseShoppingQuantity(quantity);
-      if(!parsed){vague.push({label,quantity,kind,detail:title+'・'+n+'人前（人数に合わせて調整）'});continue}
+      if(!parsed){vague.push({label,quantity,kind,detail:origin+'・分量は作り方で確認'});continue}
       // Preserve acquisition type as well as the explicit food and unit.
       const key=JSON.stringify([label,parsed.unit,kind,parsed.prefix]);
-      if(!combined.has(key))combined.set(key,{label,kind,unit:parsed.unit,prefix:parsed.prefix,value:0});
-      combined.get(key).value+=parsed.value*n;
+      if(!combined.has(key))combined.set(key,{label,kind,unit:parsed.unit,prefix:parsed.prefix,value:0,origins:new Map()});
+      const group=combined.get(key), amount=parsed.value*n;
+      group.value+=amount;
+      if(!group.origins.has(originKey))group.origins.set(originKey,{label:origin,value:0});
+      group.origins.get(originKey).value+=amount;
     }
   }
   const refreshMemo=()=>{
@@ -607,6 +612,17 @@ function renderShopping(){
       input.addEventListener('change',applyShortageFilter);
       input.addEventListener('blur',applyShortageFilter);
       update();
+      const breakdown=document.createElement('details'),summary=document.createElement('summary'),sourceList=document.createElement('dl');
+      breakdown.className='recipe-shopping-origins';
+      breakdown.setAttribute('data-shopping-origins','');
+      summary.textContent='使う'+(fromWeek?'曜日・料理':'料理')+'（'+stock.origins.size+'件）';
+      summary.setAttribute('aria-label',label+' '+quantity+' '+kind+'を'+summary.textContent+'見る');
+      for(const source of stock.origins.values()){
+        const entry=document.createElement('div'),name=document.createElement('dt'),amount=document.createElement('dd');
+        entry.setAttribute('data-shopping-origin-row','');
+        name.textContent=source.label;amount.textContent=format(source.value);entry.append(name,amount);sourceList.appendChild(entry);
+      }
+      breakdown.append(summary,sourceList);li.appendChild(breakdown);
     }else{
       li.dataset.stockState='unknown';
     }

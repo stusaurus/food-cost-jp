@@ -255,3 +255,27 @@ test('use-up matches exact saved stock, ranks the usable amount, and never chang
   assert.equal(focus.disabled,true);assert.deepEqual(result(),[]);
   dom.window.close();
 });
+
+test('shopping provenance keeps each dish and same-dish repeat while separating units, types and vague quantities',()=>{
+  const row=id=>'<li data-saved-recipe="'+id+'" data-shopping-materials hidden><b>料理'+id+'</b><div data-shopping-choice hidden><input type="checkbox" data-shopping-include checked><select data-shopping-servings><option value="1">1</option><option value="2">2</option></select></div></li>';
+  const dom=page(row('a')+row('b')+'<section data-shopping-panel hidden><p data-shopping-status></p><ul data-shopping-list></ul></section>'),w=dom.window,d=w.document;
+  const [a,b]=d.querySelectorAll('[data-saved-recipe]');
+  a.dataset.shoppingMaterials=JSON.stringify([['牛乳','40ml','別途用意'],['牛乳','60ml','別途用意'],['牛乳','少量','別途用意']]);
+  b.dataset.shoppingMaterials=JSON.stringify([['牛乳','30ml','別途用意'],['牛乳','25g','別途用意'],['牛乳','50ml','掲載食材']]);
+  w.localStorage.setItem(KEY,JSON.stringify(['a','b']));w.eval(source);
+  const list=d.querySelector('[data-shopping-list]'),rows=()=>[...list.children],amounts=row=>[...row.querySelectorAll('dt,dd')].map(e=>e.textContent);
+  const initial=w.localStorage.getItem(KEY);
+  assert.equal(rows().length,4);
+  let milk=rows()[0],details=milk.querySelector('[data-shopping-origins]');
+  assert.equal(details.open,false);details.open=true;
+  assert.match(milk.querySelector('summary').getAttribute('aria-label'),/牛乳 130ml 別途用意/);
+  assert.deepEqual(amounts(milk),['料理a（1人前）','100ml','料理b（1人前）','30ml']);
+  assert.deepEqual(amounts(rows()[1]),['料理b（1人前）','25g']);
+  assert.deepEqual(amounts(rows()[2]),['料理b（1人前）','50ml']);
+  assert.equal(rows()[3].querySelector('[data-shopping-origins]'),null);
+  assert.match(rows()[3].textContent,/料理a（1人前）・分量は作り方で確認/);
+  const select=b.querySelector('select');select.value='2';select.dispatchEvent(new w.Event('change',{bubbles:true}));
+  assert.deepEqual(amounts(rows()[0]),['料理a（1人前）','100ml','料理b（2人前）','60ml']);
+  assert.equal(w.localStorage.getItem(KEY),initial);assert.equal(w.localStorage.length,1);
+  dom.window.close();
+});

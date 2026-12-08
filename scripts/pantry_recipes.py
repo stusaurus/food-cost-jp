@@ -462,6 +462,7 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
 
 PANTRY_FINDER_FOCUS_CSS = '.recipe-pantry-jump{display:inline-flex;align-items:center;min-height:44px;padding:.28rem .76rem;margin:.18rem 0 .45rem;border:1px solid #b6c3ae;border-radius:8px;color:#28563f;background:#f1f5ed;text-underline-offset:.2em}.recipe-pantry-jump[hidden]{display:none}.recipe-pantry-jump:focus-visible,#pantry-finder:focus-visible{outline:3px solid #28563f;outline-offset:3px}#pantry-finder{scroll-margin-top:5rem}.recipe-pantry-finder .recipe-pantry-use-up{margin:.52rem 0;padding:.42rem .64rem;border-left:3px solid #748b6f;background:#f0f4eb;color:#284834;line-height:1.5;font-size:.88rem}.recipe-pantry-use-up[data-pantry-finishes=true]{font-weight:750}.pantry-finder-action:empty{display:none}.recipe-pantry-finder li>.pantry-finder-plan{background:#ecf3e9;border-color:#bac9b2;font-weight:700;margin:0 .38rem .3rem .35rem}.recipe-pantry-finder li>.pantry-finder-plan:focus-visible{outline:3px solid #28563f;outline-offset:2px}'
 
+SHOPPING_ORIGINS_CSS = '.recipe-shopping-origins{margin:0 0 .55rem 30px;min-width:0;color:#28563f}.recipe-shopping-origins summary{box-sizing:border-box;min-height:44px;line-height:1.5;padding:.62rem .4rem;cursor:pointer;font-weight:650;font-size:.85rem}.recipe-shopping-origins summary:focus-visible{outline:3px solid #28563f;outline-offset:1px;border-radius:.4rem}.recipe-shopping-origins dl{margin:.1rem 0 .45rem;padding:.22rem .65rem;background:#f2f5ed;border-left:3px solid #819574;border-radius:.25rem;font-size:.83rem;color:#2f3b31}.recipe-shopping-origins dl div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:.3rem .65rem;padding:.42rem 0}.recipe-shopping-origins dl div+div{border-top:1px solid #d1ddc5}.recipe-shopping-origins dt{overflow-wrap:anywhere}.recipe-shopping-origins dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}'
 
 def render_saved_recipes(*, collection_route=False):
     """Stable recipe identity only; saved prices and delivery dates never persisted."""
@@ -519,7 +520,7 @@ def render_saved_recipes(*, collection_route=False):
               '<a href="#weekly-shopping" data-week-shop hidden>この献立の買い物リストを見る →</a>'
               '<p class="fine">各曜日に1品。未定を選んで保存するとその曜日を空けられます。このブラウザに保存し、日付や配送予定とは連動しません。材料を買う日と調理する日は別に確認してください。</p>'
               '</div></details>')
-    return (f'<style>{PANTRY_FINDER_FOCUS_CSS}</style>'
+    return (f'<style>{PANTRY_FINDER_FOCUS_CSS}{SHOPPING_ORIGINS_CSS}</style>'
             '<section class="section recipe-shelf" id="saved-recipes">'
             '<div class="section-kicker">MY PANTRY TABLE</div><h2>届いたら作るリスト</h2>'
             '<p class="sub">気になった料理をここに保存。食品が届いたら、材料と作り方を確認できます。</p>'
@@ -532,7 +533,7 @@ def render_saved_recipes(*, collection_route=False):
             '<label class="recipe-shopping-mode" data-shopping-mode-wrap hidden>集計する料理<select data-shopping-mode>'
             '<option value="saved">保存リストで選んだ料理</option><option value="week">1週間の献立に入れた料理</option>'
             '</select></label>'
-            '<p>選んだ料理の人数分をまとめます。同名・同単位の材料だけを合算し、適量や少量は料理別に表示します。</p>'
+            '<p>選んだ料理の人数分をまとめます。同名・同単位・同区分の材料を合算します。「使う曜日・料理」を開くと必要量の内訳が分かります。適量や少量は料理別に表示します。</p>'
             '<p data-shopping-status role="status" aria-live="polite"></p>'
             '<p>手持ち量を入力すると、必要量から差し引いた不足量を表示します。未入力・不正な入力は不足量未確認として扱います。</p>'
             '<div class="recipe-stock-tools"><label><input type="checkbox" data-shopping-shortage-only>不足・要確認の材料だけ表示</label>'
