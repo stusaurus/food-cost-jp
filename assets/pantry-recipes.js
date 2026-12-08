@@ -18,6 +18,23 @@ let saved=read();
 const shoppingPanel=document.querySelector('[data-shopping-panel]');
 const shoppingList=shoppingPanel?.querySelector('[data-shopping-list]');
 const shoppingStatus=shoppingPanel?.querySelector('[data-shopping-status]');
+const shoppingMemo=shoppingPanel?.querySelector('[data-shopping-memo]');
+const memoField=shoppingMemo?.querySelector('[data-shopping-memo-text]');
+const memoCopy=shoppingMemo?.querySelector('[data-shopping-memo-copy]');
+const memoFeedback=shoppingMemo?.querySelector('[data-shopping-memo-feedback]');
+memoCopy?.addEventListener('click',async()=>{
+  const value=memoField?.value;
+  if(!value)return;
+  try{
+    if(!navigator.clipboard?.writeText)throw Error('no clipboard API');
+    await navigator.clipboard.writeText(value);
+    if(memoField.value===value) memoFeedback.textContent='買い足しメモをコピーしました。';
+  }catch(_){
+    if(memoField.value!==value)return;
+    memoField.focus();memoField.select();
+    memoFeedback.textContent='自動でコピーできませんでした。選んだテキストを端末のコピー操作でコピーしてください。';
+  }
+});
 const shoppingRows=rows.filter(row=>row.hasAttribute('data-shopping-materials'));
 const WEEK_KEY='food_cost_recipe_week_v1';
 const weekPanel=document.querySelector('[data-recipe-week]');
@@ -529,6 +546,31 @@ function renderShopping(){
       combined.get(key).value+=parsed.value*n;
     }
   }
+  const refreshMemo=()=>{
+    if(!shoppingMemo||!memoField||!memoCopy)return;
+    shoppingMemo.hidden=chosen===0&&!skipped;
+    const buy=[],check=[],unmeasured=[];
+    for(const item of combined.values()){
+      const stock=parseStock(stockInputs.get(JSON.stringify([item.label,item.unit,item.kind,item.prefix]))||'');
+      const format=n=>item.prefix?item.unit+(n/10):(n/10)+item.unit;
+      if(stock.state!=='valid'){
+        check.push('・'+item.label+'／必要 '+format(item.value)+'（'+item.kind+'）');
+        continue;
+      }
+      const missing=item.value-stock.value;
+      if(missing>0)buy.push('・'+item.label+' '+format(missing)+'（'+item.kind+'）');
+    }
+    for(const v of vague)unmeasured.push('・'+v.label+' '+v.quantity+'（'+v.kind+'｜'+v.detail+'）');
+    const parts=[fromWeek?'1週間の献立｜買い足しメモ':'選んだ料理｜買い足しメモ'];
+    if(buy.length)parts.push('【買い足す量】\n'+buy.join('\n'));
+    if(check.length)parts.push('【手持ち量を要確認】\n'+check.join('\n'));
+    if(unmeasured.length)parts.push('【分量を要確認】\n'+unmeasured.join('\n'));
+    if(skipped)parts.push('一部の材料データを読み込めませんでした。作り方で確認してください。');
+    if(chosen&&!buy.length&&!check.length&&!unmeasured.length&&!skipped)parts.push('入力した手持ち量で足ります。');
+    const value=chosen||skipped?parts.join('\n\n'):'';
+    if(memoField.value!==value){memoField.value=value;if(memoFeedback)memoFeedback.textContent='';}
+    memoCopy.disabled=!value;
+  };
   const append=(label,quantity,kind,detail,stock=null)=>{
     const li=document.createElement('li'),wrap=document.createElement('label'),check=document.createElement('input'),body=document.createElement('span'),meta=document.createElement('small');
     check.type='checkbox';check.setAttribute('aria-label',label+' '+quantity+' '+kind+(detail?' '+detail:'')+'を確認済みにする');
@@ -559,7 +601,7 @@ function renderShopping(){
       };
       input.addEventListener('input',()=>{
         if(input.value==='')stockInputs.delete(stock.key);else stockInputs.set(stock.key,input.value);
-        check.checked=false;update();markPantryDirty();
+        check.checked=false;update();markPantryDirty();refreshMemo();
         // Do not hide the focused input while the user is typing.
       });
       input.addEventListener('change',applyShortageFilter);
@@ -575,7 +617,7 @@ function renderShopping(){
     append(item.label,item.prefix?item.unit+amount:amount+item.unit,item.kind,'',{...item,key});
   }
   for(const item of vague)append(item.label,item.quantity,item.kind,item.detail);
-  applyShortageFilter();
+  applyShortageFilter();refreshMemo();
   const unreadable=skipped?'（一部の材料データを読み込めませんでした）':'';
   shoppingStatus.textContent=chosen?chosen+(fromWeek?'日分の夕食':'料理')+'・'+(combined.size+vague.length)+'材料項目'+unreadable
     :(fromWeek?'献立に集計できる料理がありません。':'買い物リストに含める料理を選んでください。')+unreadable;
