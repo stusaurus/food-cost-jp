@@ -5804,7 +5804,50 @@ EXPANSION_108 = (
 )
 
 
-LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76 + EXPANSION_77 + EXPANSION_78 + EXPANSION_79 + EXPANSION_80 + EXPANSION_82 + EXPANSION_83 + EXPANSION_84 + EXPANSION_85 + EXPANSION_86 + EXPANSION_87 + EXPANSION_88 + EXPANSION_89 + EXPANSION_90 + EXPANSION_91 + EXPANSION_92 + EXPANSION_93 + EXPANSION_94 + EXPANSION_95 + EXPANSION_96 + EXPANSION_97 + EXPANSION_98 + EXPANSION_99 + EXPANSION_100 + EXPANSION_101 + EXPANSION_102 + EXPANSION_103 + EXPANSION_104 + EXPANSION_105 + EXPANSION_106 + EXPANSION_107 + EXPANSION_108
+EXPANSION_109 = (
+("pack-rice-aburi-miso-dashi-crisp","みそ焼きごはんに、熱いだしをかけるお茶漬け","pack-rice",
+ (("米みそ","9g",""),("みりん","4ml",""),("米油","4ml",""),("無塩だし","180ml",""),("青ねぎ","8g",""),("焼きのり","2g","")),
+ (("温めたごはんを二つに分け、平たく握る","ごはんは商品表示どおりに温める。清潔なラップで平たい小判形を二つ作る。青ねぎは洗って刻み、みそとみりんを混ぜる。"),
+  ("両面を焼いてから、片面だけにみそを塗る","フライパンに油を広げ、ラップを外したごはんを両面焼く。片面にみそだれを薄く塗って裏返し、弱火で香りが立つまで焼く。焦げないうちに引き上げる。"),
+  ("香ばしい面を上にし、熱いだしを縁から注ぐ","だしを鍋で沸かす。ごはんを椀に入れ、焼き目を浸しすぎないよう椀の縁から注ぐ。青ねぎとちぎったのりをのせ、すぐに食べる。")),19),
+("rice-kiriboshi-daikon-broth-layer","切り干し大根と焼き油揚げの混ぜごはん","rice",
+ (("切り干し大根（乾燥）","14g","副菜"),("油揚げ","30g","主菜"),("無塩だし","100ml",""),("こいくちしょうゆ","9ml",""),("みりん","6ml",""),("水（炊飯用）","炊飯器の目盛りまで","")),
+ (("切り干し大根を戻し、米とは別に下ごしらえ","米は洗い、炊飯器の規定量の水で炊く。大根は流水で洗い、表示に従って水で戻す。戻し水を捨て、しっかり絞って食べやすく切る。"),
+  ("油揚げを乾煎りしてから、だしで大根を煮る","油揚げをフライパンで両面焼いて短冊に切る。鍋に大根、油揚げ、だし、しょうゆとみりんを入れ、やわらかくなるまで煮てから煮汁を飛ばす。"),
+  ("蒸らした炊きたての米に、汁気を切って混ぜる","煮具に汁が残るときは軽く切り、ごはんに加える。しゃもじで底から返して混ぜ、すぐ盛る。"),),60),
+("pasta-broccoli-stem-leaf-sizzle","ブロッコリーの芯まで使う、レモンとチーズのパスタ","pasta",
+ (("ブロッコリー（洗浄後・房と芯）","160g","副菜"),("にんにく","5g",""),("オリーブ油","12ml",""),("粉チーズ","9g","牛乳・乳製品"),("レモン果汁","9ml",""),("水（麺用）","1000ml",""),("食塩（麺用）","5g","")),
+ (("房と芯を分け、芯の硬い皮をむく","全体を流水で洗う。房は小房にして、芯は硬い皮を厚めにむき、5mm程度の角切りにする。"),
+  ("芯を焼き付け、房は少量の水分で蒸す","油で細かく刻んだにんにくを温め、芯を炒めて焼き目をつける。加熱中の麺のゆで汁を約40ml加えて房を入れ、ふたをして両方がやわらかくなるまで蒸す。"),
+  ("表示どおりにゆでた麺を絡め、火を止めて仕上げる","湯切りした麺を野菜に加えて水気を調整し、火を止めてレモン果汁と粉チーズを絡める。かたい芯が残っていないことを確認して盛る。")),23),
+("retort-curry-nasu-sheet-stuffed-cheese","焼きなすで包む、トマトとチーズのカレーグラタン","retort-curry",
+ (("なす","200g","副菜"),("トマト","80g","副菜"),("ピザ用チーズ","28g","牛乳・乳製品"),("オリーブ油","9ml",""),("水（トマトの蒸し用）","10ml","")),
+ (("なすを縦に薄く切り、両面を焼く","なすとトマトは流水で洗う。なすを長さ方向に5mm程度に切り、油をなじませたフライパンで両面を焼いてしんなりさせる。"),
+  ("カレーと角切りトマトを入れて折りたたむ","トマトを角切りにし、水とともに火にかけて汁気を飛ばす。商品表示に従って用意したカレーを、なすの中央にトマトとスプーンでのせて折る。余ったカレーはグラタン皿のすき間に回す。"),
+  ("チーズを散らし、耐熱皿でこんがり焼く","折り目を下に並べ、チーズをのせる。トースター対応の耐熱皿を使い、中まで熱くなり表面に焼き色がつくまで加熱する。"),),28),
+("oatmeal-pumpkin-milk-potage-puree","かぼちゃとオーツを煮てつぶすミルクポタージュ","oatmeal",
+ (("かぼちゃ（種とわたを除く）","135g","副菜"),("玉ねぎ","40g","副菜"),("水","190ml",""),("牛乳","100ml","牛乳・乳製品"),("無塩バター","5g",""),("食塩","0.8g","")),
+ (("玉ねぎだけをバターで透き通るまで炒める","野菜を洗ってから、かぼちゃは種とわたを取り、硬い皮を落として1.5cm角に切る。薄切りにした玉ねぎをバターを溶かした鍋で炒める。"),
+  ("かぼちゃを煮てつぶし、オーツで自然にとろみをつける","かぼちゃと水を加え、箸で容易に割れるまで煮る。鍋の中で粗くつぶし、オートミールを混ぜて商品表示どおりに煮る。とろみが出るまで鍋底を混ぜる。"),
+  ("牛乳は最後に加え、弱火で全体を温める","牛乳を注ぎ、ふつふつする手前までかき混ぜながら温める。食塩を入れて味を調え、熱いうちに盛る。")),24),
+("granola-apple-stovetop-compote-strained-yogurt","りんごの小鍋コンポートと水切りヨーグルトのグラノーラ","granola",
+ (("りんご（芯を除く）","130g","果物"),("無糖ヨーグルト","125g","牛乳・乳製品"),("水","55ml",""),("砂糖","8g",""),("レモン果汁","6ml","")),
+ (("ヨーグルトの水気を冷蔵庫で切る","清潔なざるとペーパーを使い、ヨーグルトを入れて冷蔵庫で30分から1時間置く。りんごを流水で洗い、芯を除いて薄いいちょう切りにする。"),
+  ("りんごを短く煮て、角を残す","小鍋に水、砂糖とレモン果汁を入れ、りんごを加える。弱火で煮て、中心がやわらかくなったら火を止める。形を崩さず清潔な小皿に移し、粗熱を取る。"),
+  ("グラノーラは水気を切った果物と食べる直前に重ねる","水切りヨーグルトに果物の汁を切って重ね、最後にグラノーラをのせる。調理時間にはヨーグルトの水切りを含めない。")),17),
+("bag-noodles-daikon-oroshi-simmered-shiitake","しいたけの焼き汁で作る、おろし大根の汁少なめ袋麺","bag-noodles",
+ (("大根","105g","副菜"),("生しいたけ","60g","副菜"),("米油","4ml",""),("米酢","6ml",""),("水（麺をゆでる用）","500ml",""),("水（たれ用）","60ml","")),
+ (("大根をおろし、しいたけは強すぎない火で焼く","大根を流水で洗って皮をむき、おろしてざるで軽く汁を切る。しいたけの石づきを落とし、薄切りにして米油で両面を焼く。"),
+  ("焼き汁を水でこそげ、たれを短く煮立てる","しいたけの鍋にたれ用の水を注ぎ、鍋底のうまみを木べらでこそげる。付属調味料を少量加え、全体がしっかり煮立つまで加熱する。"),
+  ("別ゆでした麺に熱いたれと大根を合わせる","麺は別の鍋で表示どおりにゆで、湯を切る。たれに加えて熱いうちに盛り、大根おろしと米酢は食べる直前に加える。")),18),
+("cup-noodles-hijiki-carrot-sesame-blanch","ひじきとにんじんの汁気を切って添えるカップ麺","cup-noodles",
+ (("乾燥芽ひじき","4g","副菜"),("にんじん","65g","副菜"),("白すりごま","5g",""),("こいくちしょうゆ","5ml",""),("米酢","5ml",""),("水（戻し・ゆで用）","適量","")),
+ (("ひじきを水で戻し、戻し水を捨てる","表示に従って乾燥ひじきを水で戻してから流し、戻し水は使わない。新しい水でゆでてざるに上げ、ゆで汁も捨てる。"),
+  ("にんじんを細切りにし、別の湯でやわらかくゆでる","流水で洗ったにんじんを3mm程度の細切りにし、別の鍋で中心までゆでる。ざるで二つの食材の水気を十分に切る。"),
+  ("ごまと酢であえ、カップ麺と別皿にする","ひじきとにんじんをしょうゆ、米酢とすりごまであえる。カップ麺は商品表示どおりに作り、温かいうちに食べる。ひじきを戻す時間は目安と別。")),17),
+)
+
+LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76 + EXPANSION_77 + EXPANSION_78 + EXPANSION_79 + EXPANSION_80 + EXPANSION_82 + EXPANSION_83 + EXPANSION_84 + EXPANSION_85 + EXPANSION_86 + EXPANSION_87 + EXPANSION_88 + EXPANSION_89 + EXPANSION_90 + EXPANSION_91 + EXPANSION_92 + EXPANSION_93 + EXPANSION_94 + EXPANSION_95 + EXPANSION_96 + EXPANSION_97 + EXPANSION_98 + EXPANSION_99 + EXPANSION_100 + EXPANSION_101 + EXPANSION_102 + EXPANSION_103 + EXPANSION_104 + EXPANSION_105 + EXPANSION_106 + EXPANSION_107 + EXPANSION_108 + EXPANSION_109
 
 # These recipes require a specific food variant. Do not offer a broad aisle SKU
 # until a matching variant has been independently verified from its label.
