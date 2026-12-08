@@ -488,6 +488,7 @@ def render_saved_recipes(*, collection_route=False):
     budget = ('<details class="meal-budget" data-meal-budget hidden>'
               '<summary>予算を決めて、献立の候補を見る</summary>'
               '<div class="meal-budget-body"><p>食事1回・1品分の参考額です。掲載食材だけを計算し、週合計や決済額は表示しません。</p>'
+              '<p class="fine">候補は検索した人数のまま献立に入力できます。曜日を選んで保存するまでは、週の献立と週の買い物リストは変わりません。</p>'
               '<div class="meal-budget-options">'
               '<label>目安の上限（円）<input data-budget-limit type="text" value="500" inputmode="numeric" maxlength="5" autocomplete="off"></label>'
               f'<label>何人前？<select data-budget-servings>{servings_options}</select></label>'

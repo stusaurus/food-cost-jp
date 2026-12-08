@@ -13,4 +13,5 @@
 .meal-budget [data-budget-results]:empty{display:none}.meal-budget [data-budget-results] li{display:grid;gap:.24rem;min-width:0;background:#fff;border:1px solid #c8d3c0;border-radius:9px;padding:.66rem;overflow-wrap:anywhere}
 .meal-budget-price{color:#194936;font-weight:800}.meal-budget-unknown{color:#743d26;font-size:.88rem}
 .meal-budget a{display:inline-flex;align-items:center;min-height:44px;color:#21533b;text-decoration:underline}
+.meal-budget [data-budget-plan]{min-height:44px;min-width:0;padding:.4rem .6rem;border:1px solid #417858;border-radius:8px;background:#eef5e9;color:#234c34;font:inherit;font-weight:760;cursor:pointer;text-align:left;overflow-wrap:anywhere}
 @media(max-width:560px){.meal-budget-options,.meal-budget [data-budget-results]{grid-template-columns:minmax(0,1fr)}}

@@ -61,7 +61,15 @@ async function show(){
       const price=add(li,'span',cost?'掲載食材の購入額 '+yen(buy):'掲載食材の使用分 '+yen(used));price.className='meal-budget-price';
       add(li,'small',(cost?'使う分の費用 '+yen(used):'必要セットの購入額 '+yen(buy))+' ／ '+n+'人前');
       if(extras){const note=add(li,'b','別途食材の費用は未確認。料理全体が予算内とは限りません。');note.className='meal-budget-unknown';}
-      const link=add(li,'a','材料・作り方と保存へ →');link.href='../recipes/#recipe-'+slug;
+      const link=add(li,'a','材料・作り方を見る →');link.href='../recipes/#recipe-'+slug;
+      const plan=add(li,'button','料理を保存して献立に入力');
+      plan.type='button';plan.dataset.budgetPlan=slug;
+      plan.setAttribute('aria-label',catalog.get(slug)+' '+n+'人前を料理リストに保存して献立に入力');
+      plan.addEventListener('click',()=>{
+        if(iteration!==pending||!plan.isConnected)return;
+        const request=new CustomEvent('food-cost:budget-week-draft',{cancelable:true,detail:{id:slug,servings:n}});
+        if(panel.dispatchEvent(request))setMessage('献立に入力できませんでした。ブラウザの保存設定を確認するか、「材料・作り方を見る」を開いてください。');
+      });
     }
   }catch(_){if(iteration===pending)setMessage('価格データを読み込めませんでした。もう一度「候補を確認」を押してください。');}
   finally{if(iteration===pending){run.disabled=false;results.removeAttribute('aria-busy');}}

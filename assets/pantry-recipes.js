@@ -100,6 +100,7 @@ function prepareWeekRecipe(row,servings){
   const n=Number(servings??row.querySelector('[data-shopping-servings]')?.value);
   weekDraft={id,servings:Number.isInteger(n)&&n>=1&&n<=6?n:1};
   weekPanel.open=true;drawWeek();weekDraftMessage();weekDay.focus();
+  return true;
 }
 function drawWeek(){
   if(!weekDay||!weekRecipe||!weekServing||!weekPanel)return;
@@ -617,6 +618,15 @@ function saveFromPantry(id,current){
   window.foodCostTrack?.('recipe_save_toggle',{recipe_id:id,saved:1});
   return true;
 }
+weekPanel?.querySelector('[data-meal-budget]')?.addEventListener('food-cost:budget-week-draft',event=>{
+  const {id,servings}=event.detail||{},row=weekCatalog.get(id);
+  if(!row||!valid(id)||!Number.isInteger(servings)||servings<1||servings>6||!refreshWeek())return;
+  const current=read();
+  if(!current.includes(id)&&!saveFromPantry(id,current))return;
+  saved=read();if(!saved.includes(id))return;
+  render();if(finderAction)renderPantryFinder();
+  if(prepareWeekRecipe(row,servings))event.preventDefault();
+});
 function toggle(id,remove=false){
   if(!valid(id))return;
   invalidateCook('保存料理が変更されました。再度確認してください。');
