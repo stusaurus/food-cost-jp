@@ -5847,7 +5847,50 @@ EXPANSION_109 = (
   ("ごまと酢であえ、カップ麺と別皿にする","ひじきとにんじんをしょうゆ、米酢とすりごまであえる。カップ麺は商品表示どおりに作り、温かいうちに食べる。ひじきを戻す時間は目安と別。")),17),
 )
 
-LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76 + EXPANSION_77 + EXPANSION_78 + EXPANSION_79 + EXPANSION_80 + EXPANSION_82 + EXPANSION_83 + EXPANSION_84 + EXPANSION_85 + EXPANSION_86 + EXPANSION_87 + EXPANSION_88 + EXPANSION_89 + EXPANSION_90 + EXPANSION_91 + EXPANSION_92 + EXPANSION_93 + EXPANSION_94 + EXPANSION_95 + EXPANSION_96 + EXPANSION_97 + EXPANSION_98 + EXPANSION_99 + EXPANSION_100 + EXPANSION_101 + EXPANSION_102 + EXPANSION_103 + EXPANSION_104 + EXPANSION_105 + EXPANSION_106 + EXPANSION_107 + EXPANSION_108 + EXPANSION_109
+EXPANSION_110 = (
+("pack-rice-onion-ring-egg-skillet","玉ねぎの輪に焼きごはんと卵を詰める","pack-rice",
+ (("玉ねぎ","110g","副菜"),("卵","50g","主菜"),("米油","7ml",""),("こいくちしょうゆ","5ml",""),("水（蒸し焼き用）","15ml",""),("青ねぎ","5g","")),
+ (("玉ねぎを厚めに切って、外側の輪を残す","玉ねぎを約1.5cm厚さに輪切りにする。外側の二層を残して中を外し、中の部分はみじん切りにする。青ねぎは流水で洗って刻む。"),
+  ("輪を両面焼き、中央にごはんと卵を入れる","油で玉ねぎの輪と刻んだ玉ねぎを焼く。表示どおり温めたごはんのうち約半量を、輪に薄く詰める。溶き卵を少しずつ流し、余りは同じフライパンの空いた部分で焼く。"),
+  ("弱火にしてふたをし、卵を中まで固める","周囲に水を入れてふたをし、卵が流れず中心まで固まるよう、中心75℃で1分間以上を目安に加熱する。しょうゆと青ねぎを添え、残したごはんは別に盛る。")),24),
+("rice-fresh-corn-cob-steep-kernels-late","とうもろこしの芯で炊き、焼いた粒をあと混ぜするごはん","rice",
+ (("とうもろこし（粒と芯・皮とひげを除く）","約150g","副菜"),("食塩","0.8g",""),("無塩バター","5g",""),("こいくちしょうゆ","4ml",""),("水（炊飯用）","炊飯器の目盛りまで","")),
+ (("とうもろこしの粒を外し、芯を残す","とうもろこしは皮とひげを除いて水洗いし、台に横向きに置いて包丁で粒を外す。米は洗って、指定の目盛りまで水を入れる。"),
+  ("芯を米の上にのせて炊き、粒は別に焼く","芯が無理なく内釜に入る大きさに切り、食塩とともに加え、炊飯器の説明書に従って炊く。粒をバターで焼き、粒の中心まで熱くなるように炒めて、しょうゆを絡める。"),
+  ("芯を取り出し、粒をつぶさず混ぜる","蒸らし後に芯を取り出す。焼いた粒を加え、しゃもじで底から返すように混ぜる。芯は食べない。温かいうちに盛りつける。")),58),
+("pasta-koya-tofu-crumble-tomato-ragu","戻した高野豆腐をそぼろにするトマトパスタ","pasta",
+ (("高野豆腐（乾燥）","17g","主菜"),("トマト缶（カット）","140g","副菜"),("玉ねぎ","48g","副菜"),("オリーブ油","10ml",""),("にんにく","4g",""),("水（高野豆腐・麺用）","適量",""),("食塩（ソース用）","0.8g","")),
+ (("高野豆腐を表示に従って戻し、水気を切る","商品表示に沿って高野豆腐を戻し、軽く絞って細かくほぐす。玉ねぎとにんにくはみじん切りにする。"),
+  ("ほぐした豆腐を炒め、トマトを煮詰める","油で香味野菜を炒め、豆腐を加えて軽く焼き色をつける。トマトと食塩を加え、豆腐が熱を持って水分を吸い、へらで混ぜた跡が残るまで煮る。"),
+  ("表示どおりにゆでた麺を、熱いソースで絡める","麺を表示どおりにゆで、湯を切る。豆腐そぼろを麺に絡め、固くなったらゆで汁を大さじ1ずつ足して調整する。温かいうちに盛る。")),25),
+("retort-curry-soymilk-egg-custard-steamed","レトルトカレーを使う豆乳の茶碗蒸し","retort-curry",
+ (("卵","50g","主菜"),("無調整豆乳","90ml","主菜"),("水（卵液に混ぜる用）","25ml",""),("冷凍むき枝豆","25g","副菜"),("水（鍋の蒸し用）","適量",""),("青ねぎ","4g","")),
+ (("カレーの一部を別に取り、卵液を作る","カレーを表示どおりに用意し、耐熱の小椀に具の少ないところを約35g入れる。卵をほぐし、無調整豆乳と水を混ぜてこす。"),
+  ("枝豆を中心まで加熱し、ふたのある鍋で蒸す","枝豆を商品表示に従って加熱して椀に加え、卵液を注ぐ。鍋に耐熱の蒸し台を置き、湯が椀の中に入らない量の水を張る。湯を激しく沸かさず、弱火でふたをして蒸す。"),
+  ("液が流れなくなり、中心まで火を通して盛る","中心の温度を測り、75℃で1分間以上を目安にする。温度を確認できない場合も中心まで固めてから火を止める。洗って刻んだ青ねぎを散らし、残ったカレーは表示に従って温め直して別添えにする。")),27),
+("oatmeal-tomato-avocado-separate-warm-cool","トマトで煮た温かいオーツと別添えのアボカド","oatmeal",
+ (("トマト（へたを除く）","105g","副菜"),("アボカド（皮・種を除く）","55g","副菜"),("無塩だし","170ml",""),("オリーブ油","6ml",""),("レモン果汁","7ml",""),("食塩","0.8g","")),
+ (("トマトは煮る用、アボカドは火を入れない用に分ける","トマトとアボカドの外側を流水で洗う。トマトのへたを除いて角切りにし、アボカドは皮と種を除いておく。"),
+  ("トマトを油で崩し、だしとオーツを加える","フライパンか小鍋に油を入れ、トマトをへらで崩しながら煮る。だしとオートミールを加え、商品表示に従ってかき混ぜながら火を通す。食塩で味を調える。"), 
+  ("アボカドを粗くつぶして、食べる直前に添える","清潔な皿でアボカドを粗くつぶし、レモン果汁を混ぜる。温かいオーツに混ぜ込まず片側に盛り、少しずつ合わせて食べる。")),16),
+("granola-red-cabbage-quick-braised-savory","赤キャベツの蒸し甘酢とグラノーラの小サラダ","granola",
+ (("赤キャベツ","100g","副菜"),("りんご酢","13ml",""),("水（蒸し用）","25ml",""),("米油","5ml",""),("無糖ヨーグルト","55g","牛乳・乳製品"),("きび砂糖","3g",""),("食塩","0.6g","")),
+ (("赤キャベツを洗い、芯のかたい部分を落とす","赤キャベツは葉をはがすように流水で洗う。芯のかたい部分を落として細切りにし、水気を切る。"),
+  ("初めは水で蒸して、甘酢は後から合わせる","フライパンに油を引いて赤キャベツを炒め、水を回してふたをし、しんなりするまで蒸す。水気を飛ばして火を止め、りんご酢、砂糖、食塩を合わせる。"),
+  ("蒸し甘酢を冷まし、グラノーラは一番上に","清潔な皿に広げて粗熱を取る。ヨーグルトの上に赤キャベツを盛り、甘さ控えめのグラノーラを食べる直前に散らす。温かいままヨーグルトに載せない。")),18),
+("bag-noodles-spring-roll-pan-seared-crisp","野菜と汁なし袋麺を包む、フライパン春巻き","bag-noodles",
+ (("春巻きの皮","4枚","主食"),("キャベツ","75g","副菜"),("にんじん","32g","副菜"),("米油","12ml",""),("薄力粉（のり用）","6g",""),("水（のり用）","10ml",""),("水（麺用）","500ml","")),
+ (("野菜を細く切り、麺を短めに切る","キャベツとにんじんを流水で洗って細切りにする。麺を表示どおりにゆでて湯をよく切り、清潔な調理用はさみで食べやすく短くする。"),
+  ("具を炒めて水気を飛ばし、皮に包む","米油の半量で野菜を炒めて火を通し、麺と付属調味料少量を混ぜて水気を飛ばす。清潔な皿に広げて軽く粗熱を取り、皮に小分けして巻く。巻き終わりを薄力粉と水を混ぜたのりで留める。"),
+  ("巻き終わりを下にし、薄い油で全面を焼く","残った油で巻き目側から焼き、転がしながら全体に焼き目をつける。中まで熱いことを確かめ、温かいうちに食べる。具が余ったら別に盛る。")),29),
+("cup-noodles-mizuna-steamed-soy-bean-agar-side","水菜と蒸し大豆を冷やし固める、小さなだし寒天","cup-noodles",
+ (("水菜","43g","副菜"),("蒸し大豆（加熱済み）","55g","主菜"),("無塩だし","130ml",""),("粉寒天","1g",""),("こいくちしょうゆ","5ml",""),("しょうが","3g","")),
+ (("水菜をゆでて刻み、大豆の水気を拭く","水菜を流水で洗い、中心までゆでて水気を絞り、1cmほどに刻む。大豆は表示どおりに使い、水気を切る。しょうがは流水で洗い、細く刻む。"),
+  ("粉寒天を煮溶かし、具とともに型に入れる","だしに粉寒天を混ぜ、商品表示どおりに沸騰させて煮溶かす。しょうゆとしょうが、大豆を加えて全体を温め、水菜を入れた清潔な耐熱容器に流し入れる。"),
+  ("冷蔵庫で冷やし、温かいカップ麺に別皿で添える","粗熱をすばやく取り、冷蔵庫で固め、小さく切って盛る。カップ麺は表示どおりに準備し、寒天は汁に入れない。時間の目安は冷やし固める時間を除く。")),19),
+)
+
+LIBRARY = IDEAS + EXPANSION_01 + EXPANSION_02 + EXPANSION_03 + EXPANSION_04 + EXPANSION_05 + EXPANSION_06 + EXPANSION_07 + EXPANSION_08 + EXPANSION_09 + EXPANSION_10 + EXPANSION_11 + EXPANSION_12 + EXPANSION_13 + EXPANSION_14 + EXPANSION_15 + EXPANSION_16 + EXPANSION_17 + EXPANSION_18 + EXPANSION_19 + EXPANSION_20 + EXPANSION_21 + EXPANSION_22 + EXPANSION_24 + EXPANSION_25 + EXPANSION_26 + EXPANSION_27 + EXPANSION_28 + EXPANSION_29 + EXPANSION_30 + EXPANSION_31 + EXPANSION_32 + EXPANSION_33 + EXPANSION_34 + EXPANSION_35 + EXPANSION_36 + EXPANSION_37 + EXPANSION_38 + EXPANSION_39 + EXPANSION_40 + EXPANSION_41 + EXPANSION_42 + EXPANSION_43 + EXPANSION_44 + EXPANSION_45 + EXPANSION_46 + EXPANSION_47 + EXPANSION_48 + EXPANSION_49 + EXPANSION_50 + EXPANSION_51 + EXPANSION_52 + EXPANSION_53 + EXPANSION_54 + EXPANSION_55 + EXPANSION_56 + EXPANSION_57 + EXPANSION_58 + EXPANSION_59 + EXPANSION_60 + EXPANSION_61 + EXPANSION_62 + EXPANSION_63 + EXPANSION_64 + EXPANSION_65 + EXPANSION_66 + EXPANSION_67 + EXPANSION_68 + EXPANSION_69 + EXPANSION_70 + EXPANSION_71 + EXPANSION_72 + EXPANSION_73 + EXPANSION_74 + EXPANSION_75 + EXPANSION_76 + EXPANSION_77 + EXPANSION_78 + EXPANSION_79 + EXPANSION_80 + EXPANSION_82 + EXPANSION_83 + EXPANSION_84 + EXPANSION_85 + EXPANSION_86 + EXPANSION_87 + EXPANSION_88 + EXPANSION_89 + EXPANSION_90 + EXPANSION_91 + EXPANSION_92 + EXPANSION_93 + EXPANSION_94 + EXPANSION_95 + EXPANSION_96 + EXPANSION_97 + EXPANSION_98 + EXPANSION_99 + EXPANSION_100 + EXPANSION_101 + EXPANSION_102 + EXPANSION_103 + EXPANSION_104 + EXPANSION_105 + EXPANSION_106 + EXPANSION_107 + EXPANSION_108 + EXPANSION_109 + EXPANSION_110
 
 # These recipes require a specific food variant. Do not offer a broad aisle SKU
 # until a matching variant has been independently verified from its label.
