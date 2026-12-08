@@ -8,7 +8,7 @@ from pantry_recipe_seasons import RECIPE_SEASONS, SEASON_LABELS, MAFF_SEASONS, M
 
 def test_season_examples_use_the_exact_fresh_ingredient_and_not_a_guess():
     plans = {p["slug"]: p for p in select_recipes({}, datetime.now(timezone.utc).date())}
-    assert len(plans) == 924
+    assert len(plans) == 932
     assert {s for s, _ in RECIPE_SEASONS.values()} == set(SEASON_LABELS)
     for slug, (season, ingredient) in RECIPE_SEASONS.items():
         assert ingredient in {e[0] for e in plans[slug]["extras"]}
@@ -24,12 +24,12 @@ def test_search_index_and_no_script_options_keep_the_catalogue_and_categories():
         indexed = next(Path(d).glob("search-v1-*/index.json"))
         result = json.loads(indexed.read_text())
         ids = {a[0] for a in result["rows"]}
-        assert len(ids) == 921 and all(len(a) == 6 for a in result["rows"])
+        assert len(ids) == 929 and all(len(a) == 6 for a in result["rows"])
         assert result["seasons"] == {s: RECIPE_SEASONS[s][0] for s in ids & RECIPE_SEASONS.keys()}
         assert MAFF_SEASONS in shelf and MAFF_VEGETABLES in shelf
         assert shelf.count("data-recipe-season-filter") == 1
         assert shelf.count("data-recipe-season=") == 12
-        assert 'data-recipe-total="924"' in shelf
+        assert 'data-recipe-total="932"' in shelf
         for slug in RECIPE_SEASONS:
             assert f'href="#recipe-{slug}"' in shelf
             if slug in ids:
