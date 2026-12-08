@@ -496,9 +496,27 @@ def fetch(query: str) -> list[dict]:
     raise RuntimeError("unreachable Rakuten retry exit")
 
 
+# The published API-shaped snapshot listed this exact itemCode with 10 kg
+# and the entry-level price of a multi-variant page. A URL resolves to the
+# product page, not a verified price for either variation.
+RICE_PRICE_HOLD_IDS = frozenset({"kuwabe:10000216"})
+
+
+def public_price_history(history: dict) -> dict:
+    products = history.get("products")
+    if not isinstance(products, dict):
+        return history
+    withheld = {f"rice|{item_code}" for item_code in RICE_PRICE_HOLD_IDS}
+    if not (withheld & products.keys()):
+        return history
+    return {**history, "products": {key: value for key, value in products.items() if key not in withheld}}
+
+
 def normalize_item_with_reason(raw: dict, category: dict):
     item = raw.get("Item", raw) if isinstance(raw, dict) else {}
     raw_name = str(item.get("itemName") or "").strip()
+    if category["id"] == "rice" and str(item.get("itemCode") or "").strip() in RICE_PRICE_HOLD_IDS:
+        return None, "unverified_variant_price"
     try:
         price = int(float(item.get("itemPrice") or 0))
     except (TypeError, ValueError):
@@ -2735,7 +2753,7 @@ def main():
         json.dumps(export, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )
-    save_price_history(history, OUT / "data" / "price-history.json")
+    save_price_history(public_price_history(history), OUT / "data" / "price-history.json")
     (OUT / "data" / "optimization-report.json").write_text(
         json.dumps(optimization_report(results, auto_guides, updated, audits), ensure_ascii=False, indent=2),
         encoding="utf-8",
