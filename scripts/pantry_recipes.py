@@ -460,7 +460,7 @@ def render_recipe_shelf(results, updated, *, prefix="", image_html=None, min_ite
             f'地域・注文時刻・在庫で到着日は変わります。当日・翌日の到着を保証するものではありません。実際の配送日・送料・調理方法・アレルギー情報は販売店や商品表示で確認してください。</p></section>')
 
 
-PANTRY_FINDER_FOCUS_CSS = '.recipe-pantry-jump{display:inline-flex;align-items:center;min-height:44px;padding:.28rem .76rem;margin:.18rem 0 .45rem;border:1px solid #b6c3ae;border-radius:8px;color:#28563f;background:#f1f5ed;text-underline-offset:.2em}.recipe-pantry-jump[hidden]{display:none}.recipe-pantry-jump:focus-visible,#pantry-finder:focus-visible{outline:3px solid #28563f;outline-offset:3px}#pantry-finder{scroll-margin-top:5rem}.recipe-pantry-finder .recipe-pantry-use-up{margin:.52rem 0;padding:.42rem .64rem;border-left:3px solid #748b6f;background:#f0f4eb;color:#284834;line-height:1.5;font-size:.88rem}.recipe-pantry-use-up[data-pantry-finishes=true]{font-weight:750}'
+PANTRY_FINDER_FOCUS_CSS = '.recipe-pantry-jump{display:inline-flex;align-items:center;min-height:44px;padding:.28rem .76rem;margin:.18rem 0 .45rem;border:1px solid #b6c3ae;border-radius:8px;color:#28563f;background:#f1f5ed;text-underline-offset:.2em}.recipe-pantry-jump[hidden]{display:none}.recipe-pantry-jump:focus-visible,#pantry-finder:focus-visible{outline:3px solid #28563f;outline-offset:3px}#pantry-finder{scroll-margin-top:5rem}.recipe-pantry-finder .recipe-pantry-use-up{margin:.52rem 0;padding:.42rem .64rem;border-left:3px solid #748b6f;background:#f0f4eb;color:#284834;line-height:1.5;font-size:.88rem}.recipe-pantry-use-up[data-pantry-finishes=true]{font-weight:750}.pantry-finder-action:empty{display:none}.recipe-pantry-finder li>.pantry-finder-plan{background:#ecf3e9;border-color:#bac9b2;font-weight:700;margin:0 .38rem .3rem .35rem}.recipe-pantry-finder li>.pantry-finder-plan:focus-visible{outline:3px solid #28563f;outline-offset:2px}'
 
 
 def render_saved_recipes(*, collection_route=False):
@@ -560,6 +560,7 @@ def render_saved_recipes(*, collection_route=False):
             '<option value="near">不足・要確認が1〜2項目の料理</option><option value="any">食材が1項目以上足りる料理</option></select></label>'
             '<label>使い切りたい食材<select data-pantry-finder-focus disabled><option value="">指定しない</option></select></label></div>'
             '<p data-pantry-finder-status role="status" aria-live="polite"></p>'
+            '<p class="pantry-finder-action" data-pantry-finder-action role="status" aria-live="polite"></p>'
             '<ul data-pantry-finder-results></ul>'
             '<p class="fine">在庫未登録の食材、適量・少量は要確認です。未保存の食品庫変更は判定に反映しません。水などレシピに登録されていない材料、期限・品質、調理器具は別途確認してください。</p></section>'
             '<section class="recipe-shopping recipe-cook" data-cook-panel hidden aria-labelledby="recipe-cook-heading">'

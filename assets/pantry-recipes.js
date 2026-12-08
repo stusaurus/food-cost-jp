@@ -89,7 +89,7 @@ function weekDraftMessage(){
   const i=Number(weekDay.value),replace=week[i]?'保存すると、'+weekDays[i]+'曜の献立を入れ替えます。':'曜日と人数を選んでから保存してください。';
   weekMessage('「'+weekTitle(weekDraft.id)+'」を入力しました。まだ保存していません。'+replace);
 }
-function prepareWeekRecipe(row){
+function prepareWeekRecipe(row,servings){
   const id=row.dataset.savedRecipe;
   if(!weekPanel||!weekCatalog.has(id)||!read().includes(id)||!refreshWeek())return;
   const current=Number(weekDay.value);
@@ -97,7 +97,7 @@ function prepareWeekRecipe(row){
     const free=week.findIndex(slot=>!slot);
     if(free>=0)weekDay.value=String(free);
   }
-  const n=Number(row.querySelector('[data-shopping-servings]')?.value);
+  const n=Number(servings??row.querySelector('[data-shopping-servings]')?.value);
   weekDraft={id,servings:Number.isInteger(n)&&n>=1&&n<=6?n:1};
   weekPanel.open=true;drawWeek();weekDraftMessage();weekDay.focus();
 }
@@ -195,6 +195,8 @@ const finderMode=finderPanel?.querySelector('[data-pantry-finder-mode]');
 const finderFocus=finderPanel?.querySelector('[data-pantry-finder-focus]');
 const finderJump=document.querySelector('[data-pantry-finder-jump]');
 const finderStatus=finderPanel?.querySelector('[data-pantry-finder-status]');
+const finderAction=finderPanel?.querySelector('[data-pantry-finder-action]');
+const tellFinder=message=>{if(finderAction)finderAction.textContent=message};
 const finderResults=finderPanel?.querySelector('[data-pantry-finder-results]');
 let committedStock=new Map();
 const cookPanel=document.querySelector('[data-cook-panel]');
@@ -410,6 +412,7 @@ function renderPantryFinder(){
   const left=p=>Math.max(0,chosen-amount(p));
   const candidates=all.filter(p=>p.enough>0&&(!focusKey||amount(p)>0)&&(mode==='any'||(mode==='ready'?gap(p)===0:gap(p)>=1&&gap(p)<=2)));
   candidates.sort((a,b)=>gap(a)-gap(b)||a.unknown.length-b.unknown.length||(focusKey?Number(amount(a)>chosen)-Number(amount(b)>chosen)||left(a)-left(b):0)||b.enough-a.enough||a.id.localeCompare(b.id));
+  const keptSet=finderAction?new Set(saved):null;
   const label=focusKey?pantryKeys.get(focusKey).label:'';
   finderStatus.textContent=candidates.length+' / '+all.length+'料理（'+n+'人前'+(label?'・'+label:'')+'）'+(candidates.length?'':'。条件を変更するか食品庫を更新してください。');
   for(const p of candidates){
@@ -430,6 +433,31 @@ function renderPantryFinder(){
     if(p.missing.length){const small=document.createElement('small');small.textContent='買い足す：'+p.missing.join('、');li.appendChild(small)}
     if(p.unknown.length){const small=document.createElement('small');small.textContent='確認する：'+p.unknown.join('、');li.appendChild(small)}
     li.appendChild(link);
+    if(weekPanel&&finderAction&&weekCatalog.has(p.id)){
+      const action=document.createElement('button');
+      action.type='button';
+      action.className='pantry-finder-plan';
+      action.dataset.pantryPlan=p.id;
+      const previous=keptSet.has(p.id);
+      action.dataset.recipeKept=String(previous);
+      action.textContent=previous?'献立の曜日を選ぶ':'作るリストに保存';
+      action.setAttribute('aria-label',previous?p.title+'の献立の曜日を選ぶ':p.title+'を届いたら作るリストに保存');
+      action.addEventListener('click',()=>{
+        const row=weekCatalog.get(p.id),fresh=read();
+        if(!row)return;
+        if(previous){
+          if(!fresh.includes(p.id)){saved=fresh;render();renderPantryFinder();tellFinder('別の画面で保存から外れました。料理をもう一度保存してください。');return}
+          tellFinder('');
+          prepareWeekRecipe(row,n);
+          return;
+        }
+        if(!fresh.includes(p.id)&&!saveFromPantry(p.id,fresh)){tellFinder('料理を保存できませんでした。ブラウザの保存設定をご確認ください。');return}
+        saved=read();render();renderPantryFinder();
+        tellFinder('「'+p.title+'」を保存しました。献立にする場合は曜日を選んでください。');
+        finderResults.querySelector('[data-pantry-plan="'+p.id+'"]')?.focus();
+      });
+      li.appendChild(action);
+    }
     if(cookPanel){
       const button=document.createElement('button');button.type='button';button.textContent='作った！ 在庫更新';
       button.addEventListener('click',()=>{const row=shoppingRows.find(r=>r.dataset.savedRecipe===p.id);if(row)previewCook(row,n)});
@@ -581,6 +609,14 @@ function render(){
   const empty=document.querySelector('[data-saved-recipe-empty]');
   if(empty){empty.hidden=rows.some(r=>!r.hidden);empty.textContent=saved.length?'保存した料理は現在のレシピ一覧にありません。':'まだ料理は保存されていません。'}
 }
+function saveFromPantry(id,current){
+  if(!valid(id)||current.includes(id)||current.length>=1000)return false;
+  if(!write([...current,id]))return false;
+  invalidateCook('保存料理が変更されました。再度確認してください。');
+  status('届いたら作るリストに追加しました。');
+  window.foodCostTrack?.('recipe_save_toggle',{recipe_id:id,saved:1});
+  return true;
+}
 function toggle(id,remove=false){
   if(!valid(id))return;
   invalidateCook('保存料理が変更されました。再度確認してください。');
@@ -588,7 +624,7 @@ function toggle(id,remove=false){
   const next=(remove||exists)?current.filter(x=>x!==id):[...current,id];
   if(next.length>1000){status('保存できる料理は1000件までです。');return}
   if(!write(next)){status('保存できませんでした。ブラウザの保存設定をご確認ください。');return}
-  saved=next;render();
+  saved=next;render();if(finderAction)renderPantryFinder();
   const active=next.includes(id);
   status(active?'届いたら作るリストに追加しました。':'リストから削除しました。');
   window.foodCostTrack?.('recipe_save_toggle',{recipe_id:id,saved:active?1:0});
@@ -601,7 +637,7 @@ window.addEventListener('storage',e=>{
     drawWeek();if(shoppingMode?.value==='week')renderShopping();
     if(weekDraft)weekDraftMessage();else weekMessage('別の画面で保存した献立を反映しました。');
   }
-  if(e.key===KEY||e.key===null){invalidateCook('保存料理が変更されました。再度確認してください。');saved=read();render()}
+  if(e.key===KEY||e.key===null){invalidateCook('保存料理が変更されました。再度確認してください。');saved=read();render();if(finderAction){renderPantryFinder();tellFinder('別の画面の保存リストの変更を反映しました。')}}
   if(pantryPanel&&(e.key===STOCK_KEY||e.key===null)){
     if(stockDirty){stockReadable=false;invalidateCook('別の画面で食品庫が変更されました。保存済みを読み直してください。');renderPantryFinder();pantryMessage('別の画面で食品庫が変更されました。保存済みを読み直してください。');}
     else if(readPantry()){renderPantry();renderShopping();pantryMessage('食品庫を更新しました。')}
