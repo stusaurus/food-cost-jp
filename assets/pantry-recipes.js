@@ -22,6 +22,16 @@ const shoppingMemo=shoppingPanel?.querySelector('[data-shopping-memo]');
 const memoField=shoppingMemo?.querySelector('[data-shopping-memo-text]');
 const memoCopy=shoppingMemo?.querySelector('[data-shopping-memo-copy]');
 const memoFeedback=shoppingMemo?.querySelector('[data-shopping-memo-feedback]');
+// Checks are for this open page only. The key is the food/line identity and
+// the signature is the exact requirement, source meals, and usable stock.
+const shoppingReviewed=new Map();
+let shoppingBaseStatus='';
+function updateShoppingProgress(){
+  if(!shoppingStatus||!shoppingList)return;
+  const count=[...shoppingList.children].filter(row=>!row.hidden&&row.querySelector('[data-shopping-review]')?.checked).length;
+  const next=shoppingBaseStatus+(count?'｜'+count+'件確認済み':'');
+  if(shoppingStatus.textContent!==next)shoppingStatus.textContent=next;
+}
 memoCopy?.addEventListener('click',async()=>{
   const value=memoField?.value;
   if(!value||stockConflict)return;
@@ -406,6 +416,7 @@ function applyShortageFilter(){
   if(!shoppingList)return;
   for(const row of shoppingList.children)row.hidden=!!shortageOnly?.checked&&row.dataset.stockState==='enough';
   if(stockEmpty)stockEmpty.hidden=!(shortageOnly?.checked&&shoppingList.children.length>0&&[...shoppingList.children].every(row=>row.hidden));
+  updateShoppingProgress();
 }
 shortageOnly?.addEventListener('change',applyShortageFilter);
 shoppingPanel?.querySelector('[data-shopping-stock-clear]')?.addEventListener('click',()=>{
@@ -601,11 +612,12 @@ function renderShopping(){
     const title=row.querySelector('b')?.textContent||row.dataset.savedRecipe;
     const origin=(Number.isInteger(day)?weekDays[day]+'曜・':'')+title+'（'+n+'人前）';
     const originKey=Number.isInteger(day)?'day-'+day:row.dataset.savedRecipe;
-    for(const item of materials){
+    for(const [ingredientPosition,item] of materials.entries()){
       if(!Array.isArray(item)||item.length!==3||item.some(v=>typeof v!=='string')){skipped++;continue}
       const [label,quantity,kind]=item;
       const parsed=parseShoppingQuantity(quantity);
-      if(!parsed){vague.push({label,quantity,kind,detail:origin+'・分量は作り方で確認'});continue}
+      if(!parsed){vague.push({label,quantity,kind,detail:origin+'・分量は作り方で確認',
+        reviewKey:JSON.stringify(['estimate',originKey,ingredientPosition,label,kind]),reviewSource:origin});continue}
       // Preserve acquisition type as well as the explicit food and unit.
       const key=JSON.stringify([label,parsed.unit,kind,parsed.prefix]);
       if(!combined.has(key))combined.set(key,{label,kind,unit:parsed.unit,prefix:parsed.prefix,value:0,origins:new Map()});
@@ -646,8 +658,29 @@ function renderShopping(){
     if(memoField.value!==value){memoField.value=value;if(memoFeedback)memoFeedback.textContent='';}
     memoCopy.disabled=!value;
   };
-  const append=(label,quantity,kind,detail,stock=null)=>{
+  const append=(label,quantity,kind,detail,stock=null,unmeasured=null)=>{
     const li=document.createElement('li'),wrap=document.createElement('label'),check=document.createElement('input'),body=document.createElement('span'),meta=document.createElement('small');
+    const reviewKey=stock?'measured:'+stock.key:unmeasured.reviewKey;
+    const needSignature=stock?JSON.stringify([stock.value,[...stock.origins.values()]]):JSON.stringify([quantity,unmeasured.reviewSource]);
+    const reviewSignature=()=>{
+      if(!stock)return needSignature;
+      if(stockConflict)return null; // Never carry a stale shortage check into a new shopping decision.
+      const onHand=parseStock(stockInputs.get(stock.key)||'');
+      return JSON.stringify([needSignature,onHand.state,onHand.value??null]);
+    };
+    const syncCheck=()=>{
+      const signature=reviewSignature();
+      if(shoppingReviewed.has(reviewKey)&&shoppingReviewed.get(reviewKey)!==signature)shoppingReviewed.delete(reviewKey);
+      check.checked=signature!==null&&shoppingReviewed.get(reviewKey)===signature;
+      check.disabled=signature===null;
+    };
+    check.setAttribute('data-shopping-review','');
+    check.addEventListener('change',()=>{
+      const signature=reviewSignature();
+      if(check.checked&&signature!==null)shoppingReviewed.set(reviewKey,signature);
+      else shoppingReviewed.delete(reviewKey);
+      updateShoppingProgress();
+    });
     check.type='checkbox';check.setAttribute('aria-label',label+' '+quantity+' '+kind+(detail?' '+detail:'')+'を確認済みにする');
     body.textContent=label+' '+quantity;meta.textContent=kind+(detail?'｜'+detail:'');body.appendChild(meta);
     wrap.append(check,body);li.appendChild(wrap);
@@ -679,12 +712,12 @@ function renderShopping(){
       };
       input.addEventListener('input',()=>{
         if(input.value==='')stockInputs.delete(stock.key);else stockInputs.set(stock.key,input.value);
-        check.checked=false;update();markPantryDirty();refreshMemo();
+        syncCheck();update();markPantryDirty();refreshMemo();updateShoppingProgress();
         // Do not hide the focused input while the user is typing.
       });
       input.addEventListener('change',applyShortageFilter);
       input.addEventListener('blur',applyShortageFilter);
-      stockResults.push(update);update();
+      stockResults.push(()=>{syncCheck();update()});update();
       const breakdown=document.createElement('details'),summary=document.createElement('summary'),sourceList=document.createElement('dl');
       breakdown.className='recipe-shopping-origins';
       breakdown.setAttribute('data-shopping-origins','');
@@ -699,20 +732,21 @@ function renderShopping(){
     }else{
       li.dataset.stockState='unknown';
     }
-    shoppingList.appendChild(li);
+    syncCheck();shoppingList.appendChild(li);
   };
   for(const [key,item] of combined){
     const amount=String(item.value/10);
     append(item.label,item.prefix?item.unit+amount:amount+item.unit,item.kind,'',{...item,key});
   }
-  for(const item of vague)append(item.label,item.quantity,item.kind,item.detail);
+  for(const item of vague)append(item.label,item.quantity,item.kind,item.detail,null,item);
   refreshShoppingInventory=()=>{stockResults.forEach(update=>update());applyShortageFilter();refreshMemo()};
   applyShortageFilter();refreshMemo();
   const unreadable=skipped?'（一部の材料データを読み込めませんでした）':'';
   const prefix=fromWeek&&rangeLabel!=='1週間'?rangeLabel+'｜':'';
-  shoppingStatus.textContent=invalidRange?'終了曜日は開始曜日と同じか、その後の曜日を選んでください。'
+  shoppingBaseStatus=invalidRange?'終了曜日は開始曜日と同じか、その後の曜日を選んでください。'
     :chosen?prefix+chosen+(fromWeek?'日分の夕食':'料理')+'・'+(combined.size+vague.length)+'材料項目'+unreadable
     :(fromWeek?(prefix?'選んだ曜日に集計できる料理がありません。':'献立に集計できる料理がありません。'):'買い物リストに含める料理を選んでください。')+unreadable;
+  updateShoppingProgress();
 }
 for(const row of shoppingRows){
   const choice=row.querySelector('[data-shopping-choice]');
