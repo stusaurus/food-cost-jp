@@ -466,6 +466,8 @@ SHOPPING_ORIGINS_CSS = '.recipe-shopping-origins{margin:0 0 .55rem 30px;min-widt
 
 SHOPPING_WEEK_RANGE_CSS = '.recipe-shopping-period{margin:.7rem 0;padding:.55rem .75rem .65rem;border:1px solid #b2c0ae;border-radius:.55rem;min-width:0;background:#f0f4eb;color:#2a4737}.recipe-shopping-period legend{padding:0 .25rem;font-weight:700;font-size:.9rem}.recipe-shopping-period-controls{display:flex;flex-wrap:wrap;gap:.4rem .65rem;align-items:end}.recipe-shopping-period label{display:grid;gap:.15rem;font-weight:650;font-size:.84rem}.recipe-shopping-period select,.recipe-shopping-period button{min-height:44px;box-sizing:border-box}.recipe-shopping-period button{max-width:100%}.recipe-shopping-period [aria-invalid="true"]{border-color:#9a3d25}.recipe-shopping-period p{margin:.42rem 0 0}'
 
+WEEK_COOK_CSS = '.recipe-week-cook{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem .8rem;padding:.65rem .75rem;margin:.6rem 0;border:1px solid #b3c2af;border-radius:.6rem;background:#f1f5ee;color:#294632}.recipe-week-cook[hidden]{display:none}.recipe-week-cook span{font-size:.88rem;overflow-wrap:anywhere;min-width:0}.recipe-week-cook a{display:inline-flex;align-items:center;min-height:44px;color:#264e39;font-weight:750;text-underline-offset:.2em}.recipe-week-cook a:focus-visible{outline:3px solid #315841;outline-offset:3px;border-radius:.18rem}'
+
 def render_saved_recipes(*, collection_route=False):
     """Stable recipe identity only; saved prices and delivery dates never persisted."""
     recipe_path = "../recipes/" if collection_route else "../"
@@ -510,6 +512,7 @@ def render_saved_recipes(*, collection_route=False):
               '<summary><span>夕食の予定</span><strong>1週間の献立</strong><small data-week-tally>0 / 7日</small></summary>'
               '<div class="recipe-week-body"><p>保存した料理を、月曜から日曜までの夕食に。届く日が分かってから曜日を選べます。</p>'
               f'<ol class="recipe-week-board" aria-label="曜日別の夕食">{week_days}</ol>'
+              '<p class="recipe-week-cook" data-week-cook hidden><span></span><a></a></p>'
               '<div class="recipe-week-editor">'
               f'<label>曜日<select data-week-day>{day_options}</select></label>'
               '<label>保存した料理<select data-week-recipe><option value="">未定</option></select></label>'
@@ -524,7 +527,7 @@ def render_saved_recipes(*, collection_route=False):
               '<a href="#weekly-shopping" data-week-shop hidden>この献立の買い物リストを見る →</a>'
               '<p class="fine">各曜日に1品。未定を選んで保存するとその曜日を空けられます。このブラウザに保存し、日付や配送予定とは連動しません。材料を買う日と調理する日は別に確認してください。</p>'
               '</div></details>')
-    return (f'<style>{PANTRY_FINDER_FOCUS_CSS}{SHOPPING_ORIGINS_CSS}{SHOPPING_WEEK_RANGE_CSS}</style>'
+    return (f'<style>{PANTRY_FINDER_FOCUS_CSS}{SHOPPING_ORIGINS_CSS}{SHOPPING_WEEK_RANGE_CSS}{WEEK_COOK_CSS}</style>'
             '<section class="section recipe-shelf" id="saved-recipes">'
             '<div class="section-kicker">MY PANTRY TABLE</div><h2>届いたら作るリスト</h2>'
             '<p class="sub">気になった料理をここに保存。食品が届いたら、材料と作り方を確認できます。</p>'

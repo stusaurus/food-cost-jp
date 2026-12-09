@@ -89,6 +89,23 @@ const weekServing=weekPanel?.querySelector('[data-week-servings]');
 const weekStatus=weekPanel?.querySelector('[data-week-status]');
 const weekSave=weekPanel?.querySelector('[data-week-save]');
 const weekCopy=weekPanel?.querySelector('[data-week-copy]');
+const weekCook=weekPanel?.querySelector('[data-week-cook]');
+function drawWeekCook(slot,day){
+  if(!weekCook)return;
+  weekCook.hidden=true;
+  const link=weekCook.querySelector('a'),label=weekCook.querySelector('span');
+  link.removeAttribute('href');label.textContent='';
+  if(!slot||!Number.isInteger(slot[1])||slot[1]<1||slot[1]>6)return;
+  const original=weekCatalog.get(slot[0])?.querySelector('a[href]');
+  if(!original)return;
+  const target=new URL(original.href,location.href);
+  if(target.origin!==location.origin||target.hash!=='#recipe-'+slot[0])return;
+  target.searchParams.set('servings',String(slot[1]));
+  label.textContent=weekDays[day]+'曜の保存済み：'+weekTitle(slot[0]);
+  link.href=target.href;
+  link.textContent=slot[1]+'人前の作り方を開く →';
+  weekCook.hidden=false;
+}
 const shoppingMode=shoppingPanel?.querySelector('[data-shopping-mode]');
 const shoppingDays=shoppingPanel?.querySelector('[data-shopping-day-range]');
 const shoppingStart=shoppingDays?.querySelector('[data-shopping-day-start]');
@@ -231,6 +248,7 @@ function drawWeek(){
   weekPanel.querySelector('[data-week-tally]').textContent=week.filter(Boolean).length+' / 7日';
   weekPanel.querySelector('[data-week-shop]').hidden=!week.some(Boolean);
   drawWeekReuse();
+  drawWeekCook(slot,Number(weekDay.value));
   weekPanel.querySelectorAll('[data-week-summary]').forEach(el=>{
     const item=week[Number(el.dataset.weekSummary)];
     el.textContent=item?weekTitle(item[0])+' · '+item[1]+'人前':'未定';
@@ -1239,6 +1257,10 @@ function bindServingPanel(panel){
   if(panel.open)update();
 }
 document.querySelectorAll('[data-recipe-servings]').forEach(bindServingPanel);
+// A week-plan link selects the amount on this card once; it does not edit the plan.
+const linkedServingHash=location.hash;
+const linkedServingValues=new URLSearchParams(location.search).getAll('servings');
+let linkedServingApplied=false;
 async function reveal(){
   const hash=location.hash.slice(1);
   if(!hash.startsWith('recipe-')||!valid(hash.slice(7)))return;
@@ -1263,6 +1285,15 @@ async function reveal(){
   if(ingredients)ingredients.open=true;
   const method=card.querySelector('details.recipe-method');
   if(method)method.open=true;
+  if(!linkedServingApplied&&location.hash===linkedServingHash&&linkedServingValues.length===1&&/^[1-6]$/.test(linkedServingValues[0])){
+    const panel=card.querySelector('details[data-recipe-servings]'),select=panel?.querySelector('[data-serving-count]');
+    if(select&&!panel.hidden){
+      linkedServingApplied=true;
+      select.value=linkedServingValues[0];
+      panel.open=true;
+      select.dispatchEvent(new Event('change'));
+    }
+  }
   // Deep links may jump thousands of pixels. Do not animate under a pressed pointer.
   card.scrollIntoView?.({block:'start',behavior:'instant'});
 }
