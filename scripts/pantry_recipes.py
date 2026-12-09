@@ -555,7 +555,7 @@ def render_saved_recipes(*, collection_route=False):
             '<label>買い足しメモ<textarea data-shopping-memo-text readonly rows="7" aria-describedby="recipe-shopping-memo-help" style="display:block;box-sizing:border-box;width:100%;min-width:0;padding:.65rem;margin:.35rem 0 .6rem;font:inherit;border:1px solid currentColor;border-radius:.65rem;background:var(--paper,#fffdf8);color:inherit"></textarea></label>'
             '<div class="recipe-stock-tools"><button type="button" data-shopping-memo-copy>メモをコピー</button></div>'
             '<p class="fine" data-shopping-memo-feedback role="status"></p></details>'
-            '<p class="fine">手持ち量は「マイ食品庫」で保存できます。確認チェックは画面内だけで有効です。料理・人数を変更しても同一材料の手持ち量は維持し、確認チェックは解除します。'
+            '<p class="fine">手持ち量は「マイ食品庫」で保存できます。確認チェックは購入の記録ではありません。同じタブで当日に開き直したとき、必要量・使う料理・手持ち量が同じ材料だけチェックを復元します。'
             '手持ち量は同じ食材・単位・区分でのみ差し引きます。別単位、適量・少量は自動換算しません。商品規格・購入セット数・価格は集計していません。</p></section>'
             '<section class="recipe-shopping recipe-pantry" data-pantry-panel hidden aria-labelledby="recipe-pantry-heading">'
             '<h3 id="recipe-pantry-heading">マイ食品庫</h3>'

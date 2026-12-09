@@ -22,9 +22,43 @@ const shoppingMemo=shoppingPanel?.querySelector('[data-shopping-memo]');
 const memoField=shoppingMemo?.querySelector('[data-shopping-memo-text]');
 const memoCopy=shoppingMemo?.querySelector('[data-shopping-memo-copy]');
 const memoFeedback=shoppingMemo?.querySelector('[data-shopping-memo-feedback]');
-// Checks are for this open page only. The key is the food/line identity and
-// the signature is the exact requirement, source meals, and usable stock.
-const shoppingReviewed=new Map();
+// Review is not purchase or inventory. Store only the current tab's
+// exact list checks, and discard them on restoration on a different day.
+const REVIEW_KEY='food_cost_shopping_review_session_v1';
+const reviewSessionDay=(()=>{
+  const date=new Date();return [date.getFullYear(),date.getMonth()+1,date.getDate()].join('-');
+})();
+const readShoppingReviews=()=>{
+  if(!shoppingPanel)return new Map();
+  try{
+    const raw=sessionStorage.getItem(REVIEW_KEY);
+    if(!raw||raw.length>750000)return new Map();
+    const entry=JSON.parse(raw);
+    if(entry?.v!==1||entry.day!==reviewSessionDay||!Array.isArray(entry.rows)||entry.rows.length>500)return new Map();
+    return new Map(entry.rows.filter(pair=>Array.isArray(pair)&&pair.length===2&&
+      typeof pair[0]==='string'&&pair[0].length<=512&&/^[sw]:/.test(pair[0])&&
+      typeof pair[1]==='string'&&pair[1].length<=4096));
+  }catch(_){return new Map()}
+};
+const shoppingReviewed=readShoppingReviews();
+let reviewSaveQueued=false;
+function writeShoppingReviews(){
+  if(!shoppingPanel)return;
+  try{
+    const data=JSON.stringify({v:1,day:reviewSessionDay,rows:[...shoppingReviewed].slice(-500)});
+    if(data.length>750000)throw Error('review list too large');
+    if(shoppingReviewed.size)sessionStorage.setItem(REVIEW_KEY,data);
+    else sessionStorage.removeItem(REVIEW_KEY);
+  }catch(_){
+    // Don't leave an earlier stored check behind after a failed replacement.
+    try{sessionStorage.removeItem(REVIEW_KEY)}catch(_){}
+  }
+}
+function forgetShoppingReview(key){
+  if(!shoppingReviewed.delete(key)||reviewSaveQueued)return;
+  reviewSaveQueued=true;
+  queueMicrotask(()=>{reviewSaveQueued=false;writeShoppingReviews()});
+}
 let shoppingBaseStatus='';
 function updateShoppingProgress(){
   if(!shoppingStatus||!shoppingList)return;
@@ -272,7 +306,7 @@ if(unreviewedOnly&&reviewEmpty){
   shoppingTools.insertBefore(label,shoppingTools.querySelector('[data-shopping-stock-clear]')||null);
   reviewEmpty.hidden=true;reviewEmpty.style.display='none';
   reviewEmpty.setAttribute('data-shopping-review-empty','');
-  reviewEmpty.textContent='表示条件に合う材料はすべて確認済みです。チェックを外すと全件に戻れます。';
+  reviewEmpty.textContent='表示条件に合う材料はすべて確認済みです。「未確認の材料だけ表示」を外すと、確認済みの材料も表示できます。';
   shoppingList.after(reviewEmpty);
   unreviewedOnly.addEventListener('change',applyShortageFilter);
 }
@@ -647,13 +681,13 @@ function renderShopping(){
       const [label,quantity,kind]=item;
       const parsed=parseShoppingQuantity(quantity);
       if(!parsed){vague.push({label,quantity,kind,detail:origin+'・分量は作り方で確認',
-        reviewKey:JSON.stringify(['estimate',originKey,ingredientPosition,label,kind]),reviewSource:origin});continue}
+        reviewKey:JSON.stringify(['estimate',originKey,ingredientPosition,label,kind]),reviewSource:[row.dataset.savedRecipe,origin]});continue}
       // Preserve acquisition type as well as the explicit food and unit.
       const key=JSON.stringify([label,parsed.unit,kind,parsed.prefix]);
       if(!combined.has(key))combined.set(key,{label,kind,unit:parsed.unit,prefix:parsed.prefix,value:0,origins:new Map()});
       const group=combined.get(key), amount=parsed.value*n;
       group.value+=amount;
-      if(!group.origins.has(originKey))group.origins.set(originKey,{label:origin,value:0});
+      if(!group.origins.has(originKey))group.origins.set(originKey,{label:origin,value:0,recipe:row.dataset.savedRecipe});
       group.origins.get(originKey).value+=amount;
     }
   }
@@ -690,7 +724,7 @@ function renderShopping(){
   };
   const append=(label,quantity,kind,detail,stock=null,unmeasured=null)=>{
     const li=document.createElement('li'),wrap=document.createElement('label'),check=document.createElement('input'),body=document.createElement('span'),meta=document.createElement('small');
-    const reviewKey=stock?'measured:'+stock.key:unmeasured.reviewKey;
+    const reviewKey=(fromWeek?'w:':'s:')+(stock?'measured:'+stock.key:unmeasured.reviewKey);
     const needSignature=stock?JSON.stringify([stock.value,[...stock.origins.values()]]):JSON.stringify([quantity,unmeasured.reviewSource]);
     const reviewSignature=()=>{
       if(!stock)return needSignature;
@@ -700,15 +734,17 @@ function renderShopping(){
     };
     const syncCheck=()=>{
       const signature=reviewSignature();
-      if(shoppingReviewed.has(reviewKey)&&shoppingReviewed.get(reviewKey)!==signature)shoppingReviewed.delete(reviewKey);
+      if(shoppingReviewed.has(reviewKey)&&shoppingReviewed.get(reviewKey)!==signature)forgetShoppingReview(reviewKey);
       check.checked=signature!==null&&shoppingReviewed.get(reviewKey)===signature;
       check.disabled=signature===null;
     };
     check.setAttribute('data-shopping-review','');
     check.addEventListener('change',()=>{
       const signature=reviewSignature();
-      if(check.checked&&signature!==null)shoppingReviewed.set(reviewKey,signature);
-      else shoppingReviewed.delete(reviewKey);
+      if(check.checked&&signature!==null){
+        shoppingReviewed.delete(reviewKey);shoppingReviewed.set(reviewKey,signature);
+      }else shoppingReviewed.delete(reviewKey);
+      writeShoppingReviews();
       const wasFocused=document.activeElement===check;
       applyShortageFilter(wasFocused?li:null);
     });
