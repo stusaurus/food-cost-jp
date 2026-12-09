@@ -468,6 +468,8 @@ SHOPPING_WEEK_RANGE_CSS = '.recipe-shopping-period{margin:.7rem 0;padding:.55rem
 
 WEEK_COOK_CSS = '.recipe-week-cook{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem .8rem;padding:.65rem .75rem;margin:.6rem 0;border:1px solid #b3c2af;border-radius:.6rem;background:#f1f5ee;color:#294632}.recipe-week-cook[hidden]{display:none}.recipe-week-cook span{font-size:.88rem;overflow-wrap:anywhere;min-width:0}.recipe-week-cook a{display:inline-flex;align-items:center;min-height:44px;color:#264e39;font-weight:750;text-underline-offset:.2em}.recipe-week-cook a:focus-visible{outline:3px solid #315841;outline-offset:3px;border-radius:.18rem}'
 
+WEEK_MEMO_CSS = '.recipe-week-memo{margin:.8rem 0;padding:0 .75rem .55rem;border:1px solid #c4ccbe;border-radius:.65rem;background:#fafbf7}.recipe-week-memo>summary{min-height:44px;display:list-item;align-content:center;font-weight:700;color:#2d4b35;cursor:pointer}.recipe-week-memo textarea{box-sizing:border-box;width:100%;max-width:100%;resize:vertical;padding:.55rem;border:1px solid #86977f;border-radius:.35rem;color:#23382b;background:#fff;font:inherit;line-height:1.55}.recipe-week-memo button{min-height:44px;margin-top:.4rem}.recipe-week-memo [hidden]{display:none}.recipe-week-memo :focus-visible{outline:3px solid #315841;outline-offset:2px}'
+
 def render_saved_recipes(*, collection_route=False):
     """Stable recipe identity only; saved prices and delivery dates never persisted."""
     recipe_path = "../recipes/" if collection_route else "../"
@@ -525,9 +527,14 @@ def render_saved_recipes(*, collection_route=False):
               '<p>同じ食材・単位で分量が分かるものを曜日ごとに表示。必要量の目安で、在庫や消費期限は反映していません。</p>'
               '<ul></ul></section>'
               '<a href="#weekly-shopping" data-week-shop hidden>この献立の買い物リストを見る →</a>'
+              '<details class="recipe-week-memo" data-week-memo hidden><summary>献立メモを開く</summary>'
+              '<p class="fine">保存した料理と人数だけをテキストにします。このページから送信はしません。</p>'
+              '<textarea rows="11" readonly aria-label="保存済みの週間献立メモ" spellcheck="false"></textarea>'
+              '<button type="button" data-week-memo-copy disabled>献立メモをコピー</button>'
+              '<p class="fine" role="status" data-week-memo-status></p></details>' 
               '<p class="fine">各曜日に1品。未定を選んで保存するとその曜日を空けられます。このブラウザに保存し、日付や配送予定とは連動しません。材料を買う日と調理する日は別に確認してください。</p>'
               '</div></details>')
-    return (f'<style>{PANTRY_FINDER_FOCUS_CSS}{SHOPPING_ORIGINS_CSS}{SHOPPING_WEEK_RANGE_CSS}{WEEK_COOK_CSS}</style>'
+    return (f'<style>{PANTRY_FINDER_FOCUS_CSS}{SHOPPING_ORIGINS_CSS}{SHOPPING_WEEK_RANGE_CSS}{WEEK_COOK_CSS}{WEEK_MEMO_CSS}</style>'
             '<section class="section recipe-shelf" id="saved-recipes">'
             '<div class="section-kicker">MY PANTRY TABLE</div><h2>届いたら作るリスト</h2>'
             '<p class="sub">気になった料理をここに保存。食品が届いたら、材料と作り方を確認できます。</p>'

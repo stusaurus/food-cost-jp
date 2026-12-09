@@ -90,6 +90,40 @@ const weekStatus=weekPanel?.querySelector('[data-week-status]');
 const weekSave=weekPanel?.querySelector('[data-week-save]');
 const weekCopy=weekPanel?.querySelector('[data-week-copy]');
 const weekCook=weekPanel?.querySelector('[data-week-cook]');
+const weekMemo=weekPanel?.querySelector('[data-week-memo]');
+const weekMemoField=weekMemo?.querySelector('textarea');
+const weekMemoCopy=weekMemo?.querySelector('[data-week-memo-copy]');
+const weekMemoStatus=weekMemo?.querySelector('[data-week-memo-status]');
+function drawWeekMemo(){
+  if(!weekMemoField||!weekMemoCopy||!weekMemoStatus)return '';
+  let savedSlots=null;
+  try{savedSlots=readWeek()}catch(_){}
+  const value=savedSlots?.some(Boolean)?[
+    '1週間の夕食メモ（保存済み）',
+    ...savedSlots.map((slot,i)=>weekDays[i]+'曜：'+(slot?
+      weekTitle(slot[0]).replace(/[\r\n\t]+/g,' ').trim()+'（'+slot[1]+'人前）':'未定'))
+  ].join('\n'):'';
+  if(weekMemoField.value!==value){weekMemoField.value=value;weekMemoStatus.textContent='';}
+  weekMemo.hidden=!value&&!weekMemo.open;
+  weekMemoField.hidden=weekMemoCopy.hidden=!value;
+  weekMemoCopy.disabled=!value;
+  if(!value)weekMemoStatus.textContent=savedSlots?'保存済みの献立がありません。':'保存した献立を読み込めないため、コピーできません。';
+  return value;
+}
+weekMemo?.addEventListener('toggle',drawWeekMemo);
+weekMemoCopy?.addEventListener('click',async()=>{
+  const requested=drawWeekMemo();
+  if(!requested)return;
+  try{
+    if(!navigator.clipboard?.writeText)throw Error('no clipboard API');
+    await navigator.clipboard.writeText(requested);
+    if(drawWeekMemo()===requested)weekMemoStatus.textContent='保存済みの献立をコピーしました。';
+  }catch(_){
+    if(drawWeekMemo()!==requested)return;
+    weekMemoField.focus();weekMemoField.select();
+    weekMemoStatus.textContent='自動でコピーできませんでした。選んだテキストを端末のコピー操作でコピーしてください。';
+  }
+});
 function drawWeekCook(slot,day){
   if(!weekCook)return;
   weekCook.hidden=true;
@@ -249,6 +283,7 @@ function drawWeek(){
   weekPanel.querySelector('[data-week-shop]').hidden=!week.some(Boolean);
   drawWeekReuse();
   drawWeekCook(slot,Number(weekDay.value));
+  drawWeekMemo();
   weekPanel.querySelectorAll('[data-week-summary]').forEach(el=>{
     const item=week[Number(el.dataset.weekSummary)];
     el.textContent=item?weekTitle(item[0])+' · '+item[1]+'人前':'未定';
@@ -896,6 +931,7 @@ const bindRecipeSave=b=>b.addEventListener('click',()=>toggle(b.dataset.recipeSa
 buttons.forEach(bindRecipeSave);
 document.querySelectorAll('[data-recipe-remove]').forEach(b=>b.addEventListener('click',()=>toggle(b.dataset.recipeRemove,true)));
 window.addEventListener('storage',e=>{
+  if(weekMemo&&(e.key===WEEK_KEY||e.key===null))drawWeekMemo();
   if(weekPanel&&(e.key===WEEK_KEY||e.key===null)&&refreshWeek()){
     drawWeek();if(shoppingMode?.value==='week')renderShopping();
     if(weekDraft)weekDraftMessage();else weekMessage('別の画面で保存した献立を反映しました。');
