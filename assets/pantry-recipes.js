@@ -117,10 +117,35 @@ function drawWeekReuse(){
   }
   panel.hidden=!display.length;
 }
+const slotRevision=slot=>JSON.stringify(slot??null);
+function stageWeekInputs(id,servings,kind){
+  const day=Number(weekDay.value),sameDay=weekDraft?.day===day;
+  weekDraft={id,servings:Number(servings),kind,day,base:sameDay?weekDraft.base:slotRevision(week[day])};
+  return weekDraft;
+}
 function weekDraftMessage(){
   if(!weekDraft)return;
-  const i=Number(weekDay.value),replace=week[i]?'保存すると、'+weekDays[i]+'曜の献立を入れ替えます。':'曜日と人数を選んでから保存してください。';
-  weekMessage('「'+weekTitle(weekDraft.id)+'」を入力しました。まだ保存していません。'+replace);
+  const i=weekDraft.day,slot=week[i];
+  if(slotRevision(slot)!==weekDraft.base){
+    const current=slot?'「'+weekTitle(slot[0])+'」'+slot[1]+'人前':'未定';
+    weekMessage('別の画面で'+weekDays[i]+'曜の献立が変更されました。保存済みは'+current+'。入力は残っています。');
+    return;
+  }
+  const next=weekDraft.id?'「'+weekTitle(weekDraft.id)+'」'+weekDraft.servings+'人前':'未定に戻す';
+  const replace=slot?'保存すると、'+weekDays[i]+'曜の献立を入れ替えます。':'曜日と人数を選んでから保存してください。';
+  weekMessage(next+'で入力中です。まだ保存していません。'+replace);
+}
+function switchWeekDay(){
+  const day=Number(weekDay.value);
+  let cleared=false;
+  if(weekDraft&&weekDraft.day!==day){
+    if(weekDraft.kind==='prepared') stageWeekInputs(weekDraft.id,weekDraft.servings,'prepared');
+    else{weekDraft=null;cleared=true;}
+  }
+  drawWeek();
+  if(cleared)weekMessage('曜日を切り替えたため、直前の未保存の入力を取り消しました。');
+  else if(weekDraft)weekDraftMessage();
+  else weekMessage('');
 }
 function prepareWeekRecipe(row,servings){
   const id=row.dataset.savedRecipe;
@@ -131,7 +156,7 @@ function prepareWeekRecipe(row,servings){
     if(free>=0)weekDay.value=String(free);
   }
   const n=Number(servings??row.querySelector('[data-shopping-servings]')?.value);
-  weekDraft={id,servings:Number.isInteger(n)&&n>=1&&n<=6?n:1};
+  stageWeekInputs(id,Number.isInteger(n)&&n>=1&&n<=6?n:1,'prepared');
   weekPanel.open=true;drawWeek();weekDraftMessage();weekDay.focus();
   return true;
 }
@@ -146,15 +171,16 @@ function drawWeek(){
     const el=document.createElement('option');el.value=id;el.textContent=title;fragment.append(el);
   }
   weekRecipe.replaceChildren(fragment);
-  if(weekDraft&&!saved.includes(weekDraft.id)){
+  if(weekDraft?.id&&!saved.includes(weekDraft.id)&&weekDraft.id!==slot?.[0]){
     weekDraft=null;weekMessage('保存リストから外れたため、献立への入力を取り消しました。');
   }
-  weekRecipe.value=weekDraft?.id||slot?.[0]||'';weekServing.value=String(weekDraft?.servings||slot?.[1]||1);
+  weekRecipe.value=weekDraft?weekDraft.id:slot?.[0]||'';weekServing.value=String(weekDraft?.servings||slot?.[1]||1);
   const empty=!ids.length;
   weekRecipe.disabled=empty;weekServing.disabled=empty||!weekRecipe.value;
   if(weekSave){
     weekSave.disabled=empty;
-    weekSave.textContent=slot&&weekDraft?'この曜日を入れ替えて保存':'この曜日を保存';
+    const conflict=weekDraft&&slotRevision(slot)!==weekDraft.base;
+    weekSave.textContent=conflict?'別の画面での変更を確認':slot&&weekDraft?'この曜日を入れ替えて保存':'この曜日を保存';
   }
   if(weekCopy)weekCopy.disabled=!weekPrevious(Number(weekDay.value));
   weekPanel.querySelector('[data-week-tally]').textContent=week.filter(Boolean).length+' / 7日';
@@ -171,24 +197,24 @@ function initWeek(){
   weekPanel.hidden=false;
   if(shoppingMode)shoppingMode.closest('[data-shopping-mode-wrap]').hidden=false;
   refreshWeek();
-  weekDay.addEventListener('change',()=>{drawWeek();weekDraftMessage()});
+  weekDay.addEventListener('change',switchWeekDay);
   weekRecipe.addEventListener('change',()=>{
-    const wasDraft=Boolean(weekDraft);weekDraft=null;weekSave.textContent='この曜日を保存';weekServing.disabled=!weekRecipe.value;
-    if(wasDraft)weekMessage('');
+    stageWeekInputs(weekRecipe.value,weekServing.value,'manual');drawWeek();weekDraftMessage();
   });
   weekServing.addEventListener('change',()=>{
-    if(weekDraft)weekDraft.servings=Number(weekServing.value);
+    stageWeekInputs(weekRecipe.value,weekServing.value,weekDraft?.kind||'manual');drawWeek();weekDraftMessage();
   });
   weekPanel.querySelectorAll('[data-week-jump]').forEach(button=>button.addEventListener('click',()=>{
-    weekDay.value=button.dataset.weekJump;drawWeek();weekDraftMessage();(weekRecipe.disabled?weekDay:weekRecipe).focus();
+    weekDay.value=button.dataset.weekJump;switchWeekDay();(weekRecipe.disabled?weekDay:weekRecipe).focus();
   }));
   weekCopy?.addEventListener('click',()=>{
     const day=Number(weekDay.value);let latest;
     try{latest=readWeek()}catch(_){weekMessage('前日の献立を読み込めません。');return}
     const previous=weekPrevious(day,latest);
     if(!previous||![...weekRecipe.options].some(o=>o.value===previous[0]))return;
-    weekDraft=null;weekSave.textContent='この曜日を保存';weekRecipe.value=previous[0];weekServing.disabled=false;weekServing.value=String(previous[1]);
-    weekMessage(weekDays[day]+'曜に、'+weekDays[day-1]+'曜の料理と人数を入力しました。まだ保存していません。');
+    stageWeekInputs(previous[0],previous[1],'copy');drawWeek();
+    if(slotRevision(week[day])!==weekDraft.base)weekDraftMessage();
+    else weekMessage(weekDays[day]+'曜に、'+weekDays[day-1]+'曜の料理と人数を入力しました。まだ保存していません。');
     weekServing.focus();
   });
   weekSave.addEventListener('click',()=>{
@@ -196,8 +222,15 @@ function initWeek(){
     if(!Number.isInteger(day)||day<0||day>6||(id&&(!weekCatalog.has(id)||!Number.isInteger(n)||n<1||n>6)))return;
     try{
       const next=readWeek();
-      if(weekDraft&&JSON.stringify(next[day])!==JSON.stringify(week[day])){
-        week=next;drawWeek();weekDraftMessage();return;
+      const current=slotRevision(next[day]),base=weekDraft?.base??slotRevision(week[day]);
+      if(current!==base){
+        week=next;drawWeek();if(shoppingMode?.value==='week')renderShopping();
+        if(weekDraft){
+          weekDraft.base=current;
+          weekSave.textContent='確認してこの曜日を保存';
+          weekMessage('まだ保存していません。'+weekDays[day]+'曜の保存済み献立を確認し、入れ替えるにはもう一度押してください。');
+        }else weekMessage('別の画面で変更されたため、最新の献立を表示しました。');
+        return;
       }
       next[day]=id?[id,n]:null;
       const raw=JSON.stringify(next);
