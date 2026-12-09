@@ -28,8 +28,9 @@ const shoppingReviewed=new Map();
 let shoppingBaseStatus='';
 function updateShoppingProgress(){
   if(!shoppingStatus||!shoppingList)return;
-  const count=[...shoppingList.children].filter(row=>!row.hidden&&row.querySelector('[data-shopping-review]')?.checked).length;
-  const next=shoppingBaseStatus+(count?'｜'+count+'件確認済み':'');
+  const rows=[...shoppingList.children].filter(r=>!shortageOnly?.checked||r.dataset.stockState!=='enough');
+  const checked=rows.filter(r=>r.querySelector('[data-shopping-review]')?.checked).length;
+  const next=shoppingBaseStatus+(unreviewedOnly?.checked&&rows.length?'｜未確認 '+(rows.length-checked)+'件表示':checked?'｜'+checked+'件確認済み':'');
   if(shoppingStatus.textContent!==next)shoppingStatus.textContent=next;
 }
 memoCopy?.addEventListener('click',async()=>{
@@ -261,6 +262,20 @@ function initWeek(){
 }
 const shortageOnly=shoppingPanel?.querySelector('[data-shopping-shortage-only]');
 const stockEmpty=shoppingPanel?.querySelector('[data-shopping-stock-empty]');
+const shoppingTools=shortageOnly?.closest('.recipe-stock-tools');
+const unreviewedOnly=shoppingTools?document.createElement('input'):null;
+const reviewEmpty=shoppingList&&shoppingTools?document.createElement('p'):null;
+if(unreviewedOnly&&reviewEmpty){
+  const label=document.createElement('label');
+  unreviewedOnly.type='checkbox';unreviewedOnly.setAttribute('data-shopping-unreviewed-only','');
+  label.append(unreviewedOnly,'未確認の材料だけ表示');
+  shoppingTools.insertBefore(label,shoppingTools.querySelector('[data-shopping-stock-clear]')||null);
+  reviewEmpty.hidden=true;reviewEmpty.style.display='none';
+  reviewEmpty.setAttribute('data-shopping-review-empty','');
+  reviewEmpty.textContent='表示条件に合う材料はすべて確認済みです。チェックを外すと全件に戻れます。';
+  shoppingList.after(reviewEmpty);
+  unreviewedOnly.addEventListener('change',applyShortageFilter);
+}
 const stockInputs=new Map(); // Editable draft; only explicit save writes inventory.
 const STOCK_KEY='food_cost_pantry_v1';
 const pantryPanel=document.querySelector('[data-pantry-panel]');
@@ -412,10 +427,25 @@ function parseStock(raw){
   const value=Math.round(Number(raw)*10);
   return Number.isSafeInteger(value)&&value>=0&&value<=1000000?{state:'valid',value}:{state:'invalid'};
 }
-function applyShortageFilter(){
+function applyShortageFilter(advanceFrom=null){
   if(!shoppingList)return;
-  for(const row of shoppingList.children)row.hidden=!!shortageOnly?.checked&&row.dataset.stockState==='enough';
-  if(stockEmpty)stockEmpty.hidden=!(shortageOnly?.checked&&shoppingList.children.length>0&&[...shoppingList.children].every(row=>row.hidden));
+  const rows=[...shoppingList.children];
+  const available=rows.filter(row=>!(shortageOnly?.checked&&row.dataset.stockState==='enough'));
+  const visible=available.filter(row=>!(unreviewedOnly?.checked&&row.querySelector('[data-shopping-review]')?.checked));
+  const show=new Set(visible);
+  for(const row of rows)row.hidden=!show.has(row);
+  if(stockEmpty)stockEmpty.hidden=!(shortageOnly?.checked&&rows.length>0&&available.length===0);
+  if(unreviewedOnly)unreviewedOnly.disabled=rows.length===0;
+  if(reviewEmpty){
+    const shown=Boolean(unreviewedOnly.checked&&available.length&&!visible.length);
+    reviewEmpty.hidden=!shown;reviewEmpty.style.display=shown?'':'none';
+  }
+  // Clicking/tapping the review box hides its row in this view. Keep the
+  // keyboard and assistive-technology focus in the list rather than the body.
+  if(advanceFrom?.hidden&&unreviewedOnly?.checked){
+    const i=rows.indexOf(advanceFrom),next=rows.slice(i+1).find(r=>show.has(r))||[...rows.slice(0,i)].reverse().find(r=>show.has(r));
+    (next?.querySelector('[data-shopping-review]:not([disabled])')||unreviewedOnly).focus();
+  }
   updateShoppingProgress();
 }
 shortageOnly?.addEventListener('change',applyShortageFilter);
@@ -679,7 +709,8 @@ function renderShopping(){
       const signature=reviewSignature();
       if(check.checked&&signature!==null)shoppingReviewed.set(reviewKey,signature);
       else shoppingReviewed.delete(reviewKey);
-      updateShoppingProgress();
+      const wasFocused=document.activeElement===check;
+      applyShortageFilter(wasFocused?li:null);
     });
     check.type='checkbox';check.setAttribute('aria-label',label+' '+quantity+' '+kind+(detail?' '+detail:'')+'を確認済みにする');
     body.textContent=label+' '+quantity;meta.textContent=kind+(detail?'｜'+detail:'');body.appendChild(meta);
