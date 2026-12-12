@@ -1,0 +1,5 @@
+# Recipe expansion 57 | 540 → 548 | Draft #113
+
+Eight named approaches across eight pantry categories: wrapped cabbage tomato rolls with ready rice and lentils; oven-paper cod and scallion rice with retained juices; multilayer steamed cabbage and canned clam pasta with separate toasted crumbs; thin oil-fried tofu pockets packed with parboiled shredded daikon; oat-chive egg pancakes with a thin batter; ginger-poached pear and warm/cold granola contrast; black-vinegar pork-shiitake gravy over drained bag noodles; and bean sprouts steamed before they are set in a small egg side for cup noodles.
+
+For raw fish, pork and egg, use the [MHLW household food safety guideline](https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/shokuhin/syokuchu/01_00008.html) and separate or wash raw-contact implements. Soaking is separately indicated where not part of the cooker's rice program. No test-kitchen trial, new nutrient assertions, prices, shipping or delivery claims. No merge or deployment.

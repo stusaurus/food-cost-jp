@@ -1,0 +1,17 @@
+.meal-budget{margin:1rem 0;padding:.35rem .85rem;background:#f7f9f3;border:1px solid #c7d4bc;border-radius:14px;color:#243a29}
+.meal-budget>summary{display:list-item;cursor:pointer;min-height:44px;padding:.52rem .15rem;font-weight:800}
+.meal-budget-body{padding:.2rem 0 .65rem}.meal-budget-body p{margin:.45rem 0}
+.meal-budget-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem .8rem;margin:.72rem 0}
+.meal-budget-options label{display:grid;align-content:end;gap:.25rem;font-size:.93rem;color:#263d2d}
+.meal-budget-options :is(input,select){width:100%;min-width:0;min-height:44px;padding:.4rem;border:1px solid #7d937b;border-radius:8px;background:#fff;color:#233527;font:inherit}
+.meal-budget-check{display:flex;align-items:center;gap:.45rem;min-height:44px;color:#263d2d}
+.meal-budget-check input{width:18px;height:18px;flex:none}
+.meal-budget [data-budget-run]{min-height:44px;margin:.4rem 0;padding:.45rem .8rem;border:1px solid #316749;border-radius:9px;background:#315f45;color:#fff;font:inherit;font-weight:750;cursor:pointer}
+.meal-budget [data-budget-run]:disabled{opacity:.65}
+.meal-budget :is(summary,button,input,select,a):focus-visible{outline:3px solid #a15a1e;outline-offset:3px}
+.meal-budget [data-budget-results]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;gap:.55rem;padding:0;margin:.7rem 0}
+.meal-budget [data-budget-results]:empty{display:none}.meal-budget [data-budget-results] li{display:grid;gap:.24rem;min-width:0;background:#fff;border:1px solid #c8d3c0;border-radius:9px;padding:.66rem;overflow-wrap:anywhere}
+.meal-budget-price{color:#194936;font-weight:800}.meal-budget-unknown{color:#743d26;font-size:.88rem}
+.meal-budget a{display:inline-flex;align-items:center;min-height:44px;color:#21533b;text-decoration:underline}
+.meal-budget [data-budget-plan]{min-height:44px;min-width:0;padding:.4rem .6rem;border:1px solid #417858;border-radius:8px;background:#eef5e9;color:#234c34;font:inherit;font-weight:760;cursor:pointer;text-align:left;overflow-wrap:anywhere}
+@media(max-width:560px){.meal-budget-options,.meal-budget [data-budget-results]{grid-template-columns:minmax(0,1fr)}}

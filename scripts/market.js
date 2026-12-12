@@ -235,7 +235,10 @@ const syncUtilityButtons=()=>{
     const active=compareKeys.has((btn.dataset.productCategory||'')+'|'+(btn.dataset.productId||''));
     btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));btn.textContent=active?'✓ 比較中':'＋ 比較する'
   });
-  const count=document.querySelector('[data-saved-count]');if(count)count.textContent=String(saved.length)
+  document.querySelectorAll('[data-saved-count]').forEach(count=>{
+    count.textContent=String(saved.length);
+    if(count.classList.contains('mobile-memo-count'))count.hidden=!saved.length
+  })
 };
 const renderSaved=()=>{
   const root=document.querySelector('[data-saved-list]');if(!root)return;
@@ -317,6 +320,8 @@ const openModal=modal=>{
   document.querySelectorAll('.market-masthead,header,nav,main,footer').forEach(el=>el.inert=!el.contains(modal));
   modal.hidden=false;focusable(modal)[0]?.focus({preventScroll:true});
 };
+const isMobileMemo=()=>window.matchMedia?.('(max-width: 759px)').matches;
+const mobileMemoLink=()=>isMobileMemo()&&document.querySelector('[data-open-saved-mobile]');
 document.addEventListener('click',e=>{
   const saveBtn=e.target.closest('[data-save-product]');
   if(saveBtn){
@@ -348,12 +353,23 @@ document.addEventListener('click',e=>{
   const remove=e.target.closest('[data-remove-saved]');
   if(remove){saved=saved.filter(x=>itemKey(x)!==remove.dataset.removeSaved);persistUtilities();return}
   const removeCompare=e.target.closest('[data-remove-compare]');
-  if(removeCompare){compared=compared.filter(x=>itemKey(x)!==removeCompare.dataset.removeCompare);persistUtilities();toast('比較から外しました');document.querySelector(compared.length?'[data-open-compare]':'[data-open-saved]')?.focus({preventScroll:true});return}
+  if(removeCompare){
+    compared=compared.filter(x=>itemKey(x)!==removeCompare.dataset.removeCompare);
+    persistUtilities();toast('比較から外しました');
+    const fallback=mobileMemoLink();
+    (compared.length?document.querySelector('[data-open-compare]'):fallback||document.querySelector('[data-open-saved]'))?.focus({preventScroll:true});
+    return
+  }
+  const mobileMemo=e.target.closest('[data-open-saved-mobile]');
+  const mobileDialog=mobileMemo && !e.defaultPrevented && !e.altKey && !e.ctrlKey &&
+    !e.metaKey && !e.shiftKey && isMobileMemo() &&
+    document.querySelector('[data-saved-modal]');
+  if(mobileDialog){e.preventDefault();mobileMemo.focus({preventScroll:true});renderSaved();openModal(mobileDialog);return}
   if(e.target.closest('[data-open-saved]')){renderSaved();openModal(document.querySelector('[data-saved-modal]'));return}
   if(e.target.closest('[data-close-saved]')){closeModal();return}
   if(e.target.closest('[data-open-compare]')){renderCompare();openModal(document.querySelector('[data-compare-modal]'));send('product_compare_open',{compare_count:compared.length});return}
   if(e.target.closest('[data-close-compare]')){closeModal();return}
-  if(e.target.closest('[data-clear-compare]')){compared=[];persistUtilities();toast('比較をクリアしました');return}
+  if(e.target.closest('[data-clear-compare]')){compared=[];persistUtilities();mobileMemoLink()?.focus?.({preventScroll:true});toast('比較をクリアしました');return}
   const modal=e.target.closest('.utility-modal');
   if(modal&&e.target===modal)closeModal()
 });

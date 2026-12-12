@@ -305,3 +305,12 @@ class GuideTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_food_comparison_guides_keep_mobile_memo_in_flow_and_desktop_drawer():
+    for spec in GUIDE_SPECS:
+        category = next(c for c in CATEGORIES if c["id"] == spec["category_id"])
+        text = guide_page(spec, category, [], NOW)
+        assert text.count("data-open-saved-mobile>買い物メモ") == 1
+        assert 'class="saved-fab saved-fab-desktop"' in text
+        assert 'https://stusaurus.github.io/food-cost-jp/saved/" data-open-saved-mobile' in text

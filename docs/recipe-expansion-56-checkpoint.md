@@ -1,0 +1,5 @@
+# Recipe expansion 56 | 532 → 540 | Draft #113
+
+Eight authored methods across eight pantry categories: use steamed salmon liquor in a greens bowl, crush only half the white beans and finish with toasted crumbs, bake dressed short pasta shallow for crisp edges, serve charred cauliflower with a crushed pea and yogurt sauce, roll a dry oat-shiitake filling in briefly blanched lettuce, set a date-cocoa slice in the refrigerator, chill and drain bag noodles for a vinegar vegetable dressing, and separately toast crumbs for stuffed roasted peppers.
+
+The rice soak and granola chilling are explicitly separate waits. Raw salmon instructions use the general [MHLW home food-safety guidance](https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/shokuhin/syokuchu/01_00008.html) and separate utensils. Follow the [Consumer Affairs Agency caution on nuts and choking](https://www.caa.go.jp/policies/policy/consumer_safety/child/project_001/mail/20240122). These are editorial/simulation checks, not test-kitchen trials. No new nutrient assertions, prices, shipping or discounts. Do not merge or deploy.
