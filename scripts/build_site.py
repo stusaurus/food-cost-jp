@@ -1193,9 +1193,9 @@ def product_action_buttons(item: dict, category: dict, primary: float) -> str:
         f'data-product-url="{html.escape(item["url"], quote=True)}" '
         f'data-product-image="{html.escape(item["image"] or "", quote=True)}"'
     )
-    return f"""<div class="product-actions">
-<button type="button" class="utility-btn" data-save-product {attrs}>＋ 買い物メモ</button>
-<button type="button" class="utility-btn" data-compare-product {attrs}>＋ 比較する</button>
+    return f"""<div class="product-actions" {attrs}>
+<button type="button" class="utility-btn" data-save-product>＋ 買い物メモ</button>
+<button type="button" class="utility-btn" data-compare-product>＋ 比較する</button>
 </div>"""
 
 def category_insights_html(category: dict, items: list[dict]) -> str:
