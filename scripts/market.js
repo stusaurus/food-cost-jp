@@ -188,22 +188,28 @@ const SAVED_KEY='food_cost_saved_v1',COMPARE_KEY='food_cost_compare_v1';
 const readList=key=>{try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
 const writeList=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}};
 const itemKey=x=>x.category+'|'+x.id;
-const fromButton=btn=>({
-  id:btn.dataset.productId||'',
-  name:btn.dataset.productName||'',
-  category:btn.dataset.productCategory||'',
-  categoryName:btn.dataset.productCategoryName||'',
-  price:Number(btn.dataset.productPrice||0),
-  unit:Number(btn.dataset.productUnit||0),
-  unitLabel:btn.dataset.productUnitLabel||'',
-  metric:btn.dataset.productMetric||'',
-  shipping:btn.dataset.productShipping||'',
-  signal:btn.dataset.productSignal||'',
-  signalTone:btn.dataset.productSignalTone||'neutral',
+const actionData=btn=>btn.closest('.product-actions').dataset;
+const actionKey=btn=>{
+  const {productCategory,productId}=actionData(btn);
+  return itemKey({category:productCategory,id:productId})
+};
+const fromButton=btn=>fromProductData(actionData(btn));
+const fromProductData=data=>({
+  id:data.productId||'',
+  name:data.productName||'',
+  category:data.productCategory||'',
+  categoryName:data.productCategoryName||'',
+  price:Number(data.productPrice||0),
+  unit:Number(data.productUnit||0),
+  unitLabel:data.productUnitLabel||'',
+  metric:data.productMetric||'',
+  shipping:data.productShipping||'',
+  signal:data.productSignal||'',
+  signalTone:data.productSignalTone||'neutral',
   verified:true,
-  quantity:btn.dataset.productQuantity||'',
-  url:btn.dataset.productUrl||'',
-  image:btn.dataset.productImage||''
+  quantity:data.productQuantity||'',
+  url:data.productUrl||'',
+  image:data.productImage||''
 });
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const money=n=>'¥'+Number(n||0).toLocaleString('ja-JP',{maximumFractionDigits:1});
@@ -228,11 +234,11 @@ const toast=message=>{
 const syncUtilityButtons=()=>{
   const savedKeys=new Set(saved.map(itemKey)),compareKeys=new Set(compared.map(itemKey));
   document.querySelectorAll('[data-save-product]').forEach(btn=>{
-    const active=savedKeys.has((btn.dataset.productCategory||'')+'|'+(btn.dataset.productId||''));
+    const active=savedKeys.has(actionKey(btn));
     btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));btn.textContent=active?'✓ メモ済み':'＋ 買い物メモ'
   });
   document.querySelectorAll('[data-compare-product]').forEach(btn=>{
-    const active=compareKeys.has((btn.dataset.productCategory||'')+'|'+(btn.dataset.productId||''));
+    const active=compareKeys.has(actionKey(btn));
     btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));btn.textContent=active?'✓ 比較中':'＋ 比較する'
   });
   const count=document.querySelector('[data-saved-count]');if(count)count.textContent=String(saved.length)

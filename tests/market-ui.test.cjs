@@ -3,6 +3,10 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
 const source=fs.readFileSync('site/index.html','utf8').replace(/<script\b[^>]*src=[^>]*>[\s\S]*?<\/script>/gi,'');
+// Let pending JSDOM callbacks finish between tests so closed storefronts
+// can be collected before the next full catalog is parsed.
+test.afterEach(() => new Promise(resolve => setImmediate(resolve)));
+
 function boot(html=source,url='https://stusaurus.github.io/food-cost-jp/?test=1'){
  const events=[];
  const instrumented=html.replace('</head>', '<script>window.gtag=(...args)=>window.__testEvents.push(args);</script></head>');
@@ -115,7 +119,19 @@ test('new category save, comparison and history links retain category-specific u
 
 test('saved and comparison modal affiliate clicks retain complete attribution',()=>{
  const b=boot(),panel=b.d.querySelector('[data-finder-picks="rice:cheap"]');
- panel.querySelector('[data-save-product]').click();panel.querySelector('[data-compare-product]').click();
+ const actions=panel.querySelector('.product-actions');
+ const merchant=panel.querySelector('a[data-affiliate]');
+ assert.equal(actions.dataset.productUrl,merchant.href);
+ assert.equal(actions.querySelectorAll('[data-product-url]').length,0);
+ for(const [button,key] of [['[data-save-product]','food_cost_saved_v1'],['[data-compare-product]','food_cost_compare_v1']]){
+  const btn=actions.querySelector(button);
+  btn.click();
+  assert.equal(btn.getAttribute('aria-pressed'),'true');
+  const [item]=JSON.parse(b.dom.window.localStorage.getItem(key));
+  assert.equal(item.id,merchant.dataset.productId);
+  assert.equal(item.url,merchant.href);
+  assert.equal(item.name,merchant.dataset.productName);
+ }
  for(const [open,link,source] of [['[data-open-saved]','[data-saved-list] [data-affiliate]','saved_modal'],['[data-open-compare]','[data-compare-table] [data-affiliate]','compare_modal']]){
   b.click(open);const a=b.d.querySelector(link);assert.ok(a);a.addEventListener('click',e=>e.preventDefault());a.click();
   const x=b.events.filter(e=>e[1]==='affiliate_click').at(-1)[2];
