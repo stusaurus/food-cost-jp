@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-13T17:48:17.787440+09:00",
+  "generated_at": "2026-12-13T18:35:54.675825+09:00",
   "site_id": "food_cost_jp",
   "inventory": {
     "pack-rice": {
@@ -10,20 +10,20 @@
         "fetch_errors": 0,
         "queries": 2,
         "fetched": 60,
-        "normalized": 21,
+        "normalized": 22,
         "exact_duplicates": 2,
         "practical_duplicates": 0,
-        "accepted_unique": 19,
+        "accepted_unique": 20,
         "included_available": 17,
-        "shipping_unknown_available": 2,
+        "shipping_unknown_available": 3,
         "displayed_included": 17,
-        "displayed_shipping_unknown": 2,
+        "displayed_shipping_unknown": 3,
         "reasons": {
           "wrong_product_type": 10,
-          "limited_purchase": 8,
-          "ambiguous_quantity": 14,
+          "limited_purchase": 7,
+          "ambiguous_quantity": 15,
           "missing_category_evidence": 1,
-          "set_count_conflict": 6
+          "set_count_conflict": 5
         },
         "cleaned_examples": [
           {
@@ -37,6 +37,10 @@
           {
             "before": "低温製法米のおいしいごはん　国産米100％（180g×10食）×4袋 アイリスフーズ オイシイゴハン180G10P",
             "after": "低温製法米のおいしいごはん 国産米100％（180g×10食）×4袋 アイリスフーズ オイシイゴハン180G10P"
+          },
+          {
+            "before": "お歳暮 プレゼント ギフト 福島県 浜通り 被災12市町村米使用 パックご飯 180g×36食 ふくふくご飯 国産米100％ 送料無料 （沖縄除く） パック飯 パックごはん レトルト ご飯 米 無菌化包装米飯 常温保存 保存食 一人暮らし 仕送り OKOME",
+            "after": "お歳暮 プレゼント ギフト 福島県 浜通り 被災12市町村米使用 パックご飯 180g×36食 ふくふくご飯 国産米100％ （沖縄除く） パック飯 パックごはん レトルト ご飯 米 無菌化包装米飯 常温保存 保存食 一人暮らし 仕送り OKOME"
           }
         ],
         "rejection_samples": {
@@ -53,7 +57,7 @@
           "ambiguous_quantity": [
             "40食 48食 パックご飯 120g 150g 180g 200g 250g 300gレトルトご飯 低温製法米のおいしいごはん パック米 パックごはん レトルトごはん 国産米 アイリスフーズ 一人暮らし ご飯パック お米 パック",
             "【40食・48食】米 パックご飯 180g 200g 250g 300g お惣菜12食セット アイリスオーヤマ レトルトご飯 パックごはん レトルト 防災 常温保存可 保存食 非常食 仕送り 低温製法米 アイリスオーヤマ こめ",
-            "【40食/48食セット】パックご飯 120g 150g 180g 200g 250g 300g ご飯パック アイリスオーヤマ 国産 低温製法米のおいしいごはん 送料無料 パック米 パックご飯 パックごはん レトルト レンチン ご飯 国産 非常食 保存食 備蓄 簡単 お米"
+            "【120食セット】パックご飯 120g 150g 180g 200g ごはんパック アイリスオーヤマ 国産 低温製法米 送料無料 パック米 パックご飯 パックごはん 簡単 レンチン ご飯 国産米 非常食 保存食 備蓄"
           ],
           "missing_category_evidence": [
             "＼9本セットがお得！1本当たり120円！／水 2リットル 12本 9本 6本 アイリスオーヤマ ラベルレス 天然水 軟水 備蓄水 防災 ミネラルウォーター 2l 2L 送料無料 富士山 バナジウム天然水 自然 ストック 大容量 備蓄 備蓄用 飲料 飲料水 【代引き不可】"
@@ -66,7 +70,7 @@
         }
       },
       "included_count": 17,
-      "shipping_unknown_count": 2,
+      "shipping_unknown_count": 3,
       "history_ready_count": 17,
       "history_ready_rate": 1.0
     },
@@ -78,17 +82,17 @@
         "fetch_errors": 0,
         "queries": 2,
         "fetched": 60,
-        "normalized": 29,
+        "normalized": 31,
         "exact_duplicates": 5,
         "practical_duplicates": 0,
-        "accepted_unique": 24,
+        "accepted_unique": 26,
         "included_available": 16,
-        "shipping_unknown_available": 8,
+        "shipping_unknown_available": 10,
         "displayed_included": 16,
-        "displayed_shipping_unknown": 8,
+        "displayed_shipping_unknown": 10,
         "reasons": {
-          "wrong_product_type": 5,
-          "ambiguous_quantity": 22,
+          "wrong_product_type": 4,
+          "ambiguous_quantity": 21,
           "set_count_conflict": 1,
           "missing_category_evidence": 1,
           "limited_purchase": 2
@@ -131,12 +135,12 @@
             "after": "令和8年産 新米入荷！無洗米 あきたこまち 10kg(5kg×2）おいしい♪手間なし♪簡単♪ 千葉県産 本州・四国 【当店オススメ】【売れ筋】※九州・北海道発送不可※"
           },
           {
-            "before": "新米【数量限定】【送料無料】令和8年産 産地直送 島根県産 神楽の郷 石見の こしひかり 5kg コシヒカリ こしひかり 米 お米 ギフト ブランド米 白米 5キロ 国産 国内産 安い 米 5kg",
-            "after": "新米 令和8年産 産地直送 島根県産 神楽の郷 石見の こしひかり 5kg コシヒカリ こしひかり 米 お米 ギフト ブランド米 白米 5キロ 国産 国内産 安い 米 5kg"
-          },
-          {
             "before": "糖質オフ 無洗米 金芽米 ハイセレクト 9kg(4.5kg×2袋) 糖質オフ 国内産10割 ブレンド米 工場直送 送料無料 玄米の栄養を残した白米 きんめまい 国産玄米 冷めても美味しい お弁当",
             "after": "糖質オフ 無洗米 金芽米 ハイセレクト 9kg(4.5kg×2袋) 糖質オフ 国内産10割 ブレンド米 工場直送 玄米の栄養を残した白米 きんめまい 国産玄米 冷めても美味しい お弁当"
+          },
+          {
+            "before": "新米 米 白米 10kg 送料無料 コシヒカリ 5kg×2袋 愛知県産 令和8年産 コシヒカリ お米 10キロ あす楽 安い 送料無料【沖縄、配送不可】",
+            "after": "新米 米 白米 10kg コシヒカリ 5kg×2袋 愛知県産 令和8年産 コシヒカリ お米 10キロ あす楽 安い 【沖縄、配送不可】"
           },
           {
             "before": "新米 5kg 「愛媛県産 ひめの凜 5kg」 令和8年産 白米 5キロ 送料無料 ※北海道.東北.沖縄配送不可",
@@ -152,7 +156,7 @@
           "ambiguous_quantity": [
             "【20kg購入で5kg実質1,725円！】「2026年 楽天年間ランキング1位」 令和8年産 90％以上使用 国産 ブレンド米 極味精米 5kg 10kg 20kg (こめ お米 米 白米 全国 送料無料 （北海道 沖縄 離島含む) 安い 生活応援米 10キロ 5キロ ) 山川食糧",
             "【令和8年産100％使用】白米 無洗米 和の輝き ブレンド米 10kg (5kg×2袋) 15kg (5kg×3袋) 密封新鮮パック 脱酸素剤入り 米 お米 国産 10キロ 15キロ 低温製法米 送料無料 アイリスオーヤマ",
-            "【秋田県300円割引クーポンあり】新米！【お助け米】令和8年産 あきたこまち 家計お助け米 農家直送便 5kg 10kg (5kg×2袋) 20kg (5kg×4袋) 27kg"
+            "コシヒカリ 令和8年産 米 三重県産 こしひかり 新米 送料無料 農家直送 5kg 10kg 15kg 20kg 25kg 令和8年 令和8年度 三重 白米 精米 お米 三重県 美味しい 新米5キロ お米5キロ 米5キロ 精米5キロ お米10キロ お米20キロ 白米5キロ 白米10キロ 5キロ 10 キロ 15キロ ギフト"
           ],
           "set_count_conflict": [
             "800円クーポン配布12/14月10時～【1kgあたり291円から！】新米8年産入り 生活応援米 岡山県WEB物産展"
@@ -167,7 +171,7 @@
         }
       },
       "included_count": 16,
-      "shipping_unknown_count": 8,
+      "shipping_unknown_count": 10,
       "history_ready_count": 16,
       "history_ready_rate": 1.0
     },
@@ -179,17 +183,17 @@
         "fetch_errors": 0,
         "queries": 3,
         "fetched": 90,
-        "normalized": 39,
+        "normalized": 40,
         "exact_duplicates": 6,
         "practical_duplicates": 0,
-        "accepted_unique": 33,
+        "accepted_unique": 34,
         "included_available": 15,
-        "shipping_unknown_available": 18,
+        "shipping_unknown_available": 19,
         "displayed_included": 15,
-        "displayed_shipping_unknown": 18,
+        "displayed_shipping_unknown": 19,
         "reasons": {
           "missing_category_evidence": 20,
-          "set_count_conflict": 12,
+          "set_count_conflict": 11,
           "ambiguous_quantity": 12,
           "limited_purchase": 3,
           "wrong_product_type": 4
@@ -248,12 +252,12 @@
           "missing_category_evidence": [
             "【最安値に挑戦中！】国産ミネラルウォーター 彩水-あやみず- やさしい軟水 500ml×24本 送料無料※一部地域除く ライフドリンクカンパニー LIFEDRINK 水 ラベルレス 天然水 飲料水 軟水 備蓄水 非常用（※採水地指定不可）",
             "【楽天オリジナル】水 500ml×24本 天然水 ラベルレス ミネラルウォーター 飲料水 まとめ買い 安い 業務用 家庭用 大容量 オフィス コスパ最強 熱中症対策　500ml 24本",
-            "＼1本当たり46.9円〜！／水 天然水 500ml 48本 ラベルレス 備蓄水 お茶 緑茶 ミネラルウォーター 富士山の天然水 富士山 ケース バナジウム バナジウム天然水 バナジウム含有 アイリスオーヤマ 飲料水 送料無料 【代引き不可】"
+            "【 ラベルレス 】国産 ミネラルウォーター ピュアの森 水 500ml 24本 2箱【計48本】軟水 天然水 断食【 送料無料 】【 楽天グルメ大賞2020受賞 】 硝酸態窒素 亜硝酸態窒素 PFOS PFOA PFAS 検出限界以下"
           ],
           "set_count_conflict": [
             "【最短翌日お届け┃365日出荷】VOX 強炭酸水 500ml 24本 35本 ラベルレス シリカ 50mg/L 世界最高レベルの炭酸充填量5.0 炭酸水 日本の天然水 ミネラルウォーター 全5種 ストレート シリカ炭酸水 シリカ水 ミント レモン コーラ フレーバー 無糖 ゼロカロリー 国産",
             "＼高評価★4.7以上／ 炭酸水 500ml 24本/48本 ペットボトル プレーン 24本入 1箱/2箱 LDC 国産 山形産 やさしい水の炭酸水 ケース まとめ買い ソーダ ハイボール 割材",
-            "【2ケース買いが圧倒的にお得 1本あたり73円税別】 アサヒ ウィルキンソン 炭酸水 500ml×24本 2ケース 計48本 水 タンサン GLY"
+            "【最短翌日お届け┃365日出荷】VOX 強炭酸水 500ml 24本 35本 ラベルレス シリカ 50mg/L 世界最高レベルの炭酸充填量5.0 炭酸水 日本の天然水 ミネラルウォーター 全5種 ストレート シリカ炭酸水 シリカ水 ミント レモン コーラ フレーバー 無糖 ゼロカロリー 国産"
           ],
           "ambiguous_quantity": [
             "【最安値挑戦中】炭酸水 500ml 送料無料 (一部地域を除く) 24本 SURF VOLT 公式 強炭酸水 炭酸飲料 無糖 プレーン レモン 強炭酸 スパークリングウォーター 箱買い ケース買い 割材 ハイボール レモンサワー 長期保存 サーフボルト さーふ ぼると ボルト",
@@ -273,7 +277,7 @@
         }
       },
       "included_count": 15,
-      "shipping_unknown_count": 18,
+      "shipping_unknown_count": 19,
       "history_ready_count": 15,
       "history_ready_rate": 1.0
     },
@@ -375,20 +379,20 @@
         "fetch_errors": 0,
         "queries": 3,
         "fetched": 90,
-        "normalized": 17,
+        "normalized": 16,
         "exact_duplicates": 4,
         "practical_duplicates": 0,
-        "accepted_unique": 13,
-        "included_available": 8,
+        "accepted_unique": 12,
+        "included_available": 7,
         "shipping_unknown_available": 5,
-        "displayed_included": 8,
+        "displayed_included": 7,
         "displayed_shipping_unknown": 5,
         "reasons": {
-          "ambiguous_quantity": 43,
-          "wrong_product_type": 16,
-          "restricted_or_selectable_product": 8,
+          "ambiguous_quantity": 45,
+          "wrong_product_type": 15,
+          "restricted_or_selectable_product": 7,
           "limited_purchase": 4,
-          "missing_category_evidence": 2
+          "missing_category_evidence": 3
         },
         "cleaned_examples": [
           {
@@ -430,18 +434,19 @@
           ],
           "limited_purchase": [
             "【ふるさと納税】【発送時期・定期便が選べる】富士山蒼天の水 ＜ラベルレス＞ 500ml 96本 (4ケース) 国産 天然水 ミネラルウォーター 水 シリカ 防災 備蓄 人気 ランキング ペットボトル 大容量 軟水 長期保存 飲料水 キャンプ 熱中症対策 年内配送 ※沖縄県離島不可",
-            "【ふるさと納税】高評価 国産 天然水 2L 定期便あり 軟水 ミネラルウォーター 水 防災 備蓄 人気 ランキング ペットボトル 大容量 長期保存 飲料水 キャンプ 5000円以内 5000円以下 4000円以下 LDC自然の恵み天然水 F7Z-2132var",
-            "【ふるさと納税】 【定期便】 サントリー 天然水 水 2L 選べる回数 3ヶ月 6ヵ月 12ヶ月 選べる本数 6本 12本 サントリー 南アルプス ナチュラル ミネラルウォーター 定期便 白州 防災 備蓄 仕送りギフト h009"
+            "【ふるさと納税】 【定期便】 サントリー 天然水 水 2L 選べる回数 3ヶ月 6ヵ月 12ヶ月 選べる本数 6本 12本 サントリー 南アルプス ナチュラル ミネラルウォーター 定期便 白州 防災 備蓄 仕送りギフト h009",
+            "【ふるさと納税】高評価 国産 天然水 2L 定期便あり 軟水 ミネラルウォーター 水 防災 備蓄 人気 ランキング ペットボトル 大容量 長期保存 飲料水 キャンプ 5000円以内 5000円以下 4000円以下 LDC自然の恵み天然水 F7Z-2132var"
           ],
           "missing_category_evidence": [
             "【6本】コカ・コーラ　い・ろ・は・す　2L　備蓄水　ペットボトル　1ケース（6本）",
-            "【6本】伊藤園　磨かれて、澄みきった日本の水　2L　備蓄水　ペットボトル　1ケース（6本）"
+            "【6本】伊藤園　磨かれて、澄みきった日本の水　2L　備蓄水　ペットボトル　1ケース（6本）",
+            "【12本】水　備蓄水　ニチネン　尾瀬のおいしい水　2L　ペットボトル　1セット（12本：6本×2ケース）"
           ]
         }
       },
-      "included_count": 8,
+      "included_count": 7,
       "shipping_unknown_count": 5,
-      "history_ready_count": 8,
+      "history_ready_count": 7,
       "history_ready_rate": 1.0
     },
     "pasta": {
@@ -535,8 +540,8 @@
           ],
           "missing_category_evidence": [
             "雪和食品 デュラム小麦粉セモリナ 1kg × 5袋【まとめ買い】",
-            "雪和食品 デュラム小麦粉セモリナ 1kg",
-            "雪和食品 デュラム小麦粉セモリナ 1kg × 3袋【まとめ買い】"
+            "雪和食品 デュラム小麦粉セモリナ 1kg × 3袋【まとめ買い】",
+            "雪和食品 デュラム小麦粉セモリナ 1kg"
           ],
           "limited_purchase": [
             "【ふるさと納税】【全2回定期便】「麦の匠」デュラムセモリナ100％スパゲッティ300g×40袋/ パスタ 国産 貝塚産 麺 もちもち 大阪府貝塚市 | パスタ 国産パスタ 貝塚産パスタ パスタ麺 もちもちパスタ スパゲティ 国産スパゲッティ 貝塚産スパゲティ スパゲッティ"
@@ -556,17 +561,17 @@
         "fetch_errors": 0,
         "queries": 3,
         "fetched": 90,
-        "normalized": 27,
+        "normalized": 26,
         "exact_duplicates": 0,
         "practical_duplicates": 0,
-        "accepted_unique": 27,
+        "accepted_unique": 26,
         "included_available": 14,
-        "shipping_unknown_available": 13,
+        "shipping_unknown_available": 12,
         "displayed_included": 14,
-        "displayed_shipping_unknown": 13,
+        "displayed_shipping_unknown": 12,
         "reasons": {
           "wrong_product_type": 17,
-          "ambiguous_quantity": 30,
+          "ambiguous_quantity": 31,
           "restricted_or_selectable_product": 12,
           "missing_category_evidence": 2,
           "limited_purchase": 2
@@ -648,7 +653,7 @@
         }
       },
       "included_count": 14,
-      "shipping_unknown_count": 13,
+      "shipping_unknown_count": 12,
       "history_ready_count": 14,
       "history_ready_rate": 1.0
     },
@@ -660,18 +665,18 @@
         "fetch_errors": 0,
         "queries": 5,
         "fetched": 150,
-        "normalized": 52,
+        "normalized": 53,
         "exact_duplicates": 4,
         "practical_duplicates": 0,
-        "accepted_unique": 48,
-        "included_available": 14,
+        "accepted_unique": 49,
+        "included_available": 15,
         "shipping_unknown_available": 34,
-        "displayed_included": 14,
+        "displayed_included": 15,
         "displayed_shipping_unknown": 20,
         "reasons": {
-          "restricted_or_selectable_product": 51,
-          "ambiguous_quantity": 26,
-          "wrong_product_type": 11,
+          "restricted_or_selectable_product": 49,
+          "ambiguous_quantity": 28,
+          "wrong_product_type": 10,
           "limited_purchase": 2,
           "missing_category_evidence": 8
         },
@@ -693,16 +698,20 @@
             "after": "カゴメ 大豆ミートのキーマカレー 180g×30個入｜ カレー レトルト 野菜 レトルトカレー ヴィーガン"
           },
           {
-            "before": "神戸アールティー トマトベースのベジタブルカレー 180g×10箱 ≪パッケージ版≫ 送料無料 Tomato Vegetable Curry レトルトカレー 野菜 長期保存 常温保存 ギフト まとめ買い セット商品",
-            "after": "神戸アールティー トマトベースのベジタブルカレー 180g×10箱 ≪パッケージ版≫ Tomato Vegetable Curry レトルトカレー 野菜 長期保存 常温保存 ギフト まとめ買い セット商品"
-          },
-          {
             "before": "神戸アールティー チキンココナッツカレー 180g×10箱 ≪パッケージ版≫ 送料無料 Chicken Coconut Curry レトルトカレー マイルド 鶏肉 長期保存 常温保存 ギフト まとめ買い セット商品",
             "after": "神戸アールティー チキンココナッツカレー 180g×10箱 ≪パッケージ版≫ Chicken Coconut Curry レトルトカレー マイルド 鶏肉 長期保存 常温保存 ギフト まとめ買い セット商品"
           },
           {
+            "before": "神戸アールティー トマトベースのベジタブルカレー 180g×10箱 ≪パッケージ版≫ 送料無料 Tomato Vegetable Curry レトルトカレー 野菜 長期保存 常温保存 ギフト まとめ買い セット商品",
+            "after": "神戸アールティー トマトベースのベジタブルカレー 180g×10箱 ≪パッケージ版≫ Tomato Vegetable Curry レトルトカレー 野菜 長期保存 常温保存 ギフト まとめ買い セット商品"
+          },
+          {
             "before": "ハウス食品 カレーマルシェ 中辛 180g×30個入｜ 送料無料 カレー レトルト カレーマルシェ レトルトカレー",
             "after": "ハウス食品 カレーマルシェ 中辛 180g×30個入｜ カレー レトルト カレーマルシェ レトルトカレー"
+          },
+          {
+            "before": "神戸アールティー バターチキンカレー 180g×10箱 ≪パッケージ版≫ 送料無料 Butter Chicken Curry レトルトカレー 鶏肉 マイルド 長期保存 常温保存 ギフト まとめ買い セット商品",
+            "after": "神戸アールティー バターチキンカレー 180g×10箱 ≪パッケージ版≫ Butter Chicken Curry レトルトカレー 鶏肉 マイルド 長期保存 常温保存 ギフト まとめ買い セット商品"
           },
           {
             "before": "淡路島玉ねぎと淡路牛のカレー200g×3個（中辛）＃淡路カレ－3食＃ たまねぎ カレー レトルトカレー 淡路島 玉ねぎ 送料無料 淡路牛 玉葱 今井ファーム セット 通販 ギフト プレゼント 自宅用 家庭用 お取り寄せ",
@@ -719,10 +728,6 @@
           {
             "before": "【楽天1位】 【3食】淡路牛と淡路島たまねぎカレー 200g×3個入り たまねぎ カレー レトルトカレー 淡路島 玉ねぎ 送料無料 淡路牛 玉葱 セット 通販 ギフト プレゼント 自宅用 家庭用 お取り寄せ",
             "after": "【楽天1位】 【3食】淡路牛と淡路島たまねぎカレー 200g×3個入り たまねぎ カレー レトルトカレー 淡路島 玉ねぎ 淡路牛 玉葱 セット 通販 ギフト プレゼント 自宅用 家庭用 お取り寄せ"
-          },
-          {
-            "before": "淡路島玉ねぎと淡路牛のカレー200g×3個（中辛）＃淡路カレ−3食＃ たまねぎ カレー レトルトカレー 淡路島 玉ねぎ 送料無料 淡路牛 玉葱 今井ファーム セット 通販 ギフト プレゼント 自宅用 家庭用 お取り寄せ",
-            "after": "淡路島玉ねぎと淡路牛のカレー200g×3個（中辛）＃淡路カレ−3食＃ たまねぎ カレー レトルトカレー 淡路島 玉ねぎ 淡路牛 玉葱 今井ファーム セット 通販 ギフト プレゼント 自宅用 家庭用 お取り寄せ"
           }
         ],
         "rejection_samples": {
@@ -752,9 +757,9 @@
           ]
         }
       },
-      "included_count": 14,
+      "included_count": 15,
       "shipping_unknown_count": 20,
-      "history_ready_count": 14,
+      "history_ready_count": 15,
       "history_ready_rate": 1.0
     },
     "bag-noodles": {
@@ -774,10 +779,10 @@
         "displayed_included": 5,
         "displayed_shipping_unknown": 20,
         "reasons": {
-          "wrong_product_type": 34,
+          "wrong_product_type": 33,
           "set_count_conflict": 56,
           "ambiguous_quantity": 39,
-          "restricted_or_selectable_product": 38,
+          "restricted_or_selectable_product": 39,
           "missing_category_evidence": 10
         },
         "cleaned_examples": [
@@ -790,12 +795,12 @@
             "after": "サッポロ一番 みそラーメン 5食×6袋入 30食"
           },
           {
-            "before": "サッポロ一番　しょうゆ味　5食×6袋入　30食入",
-            "after": "サッポロ一番 しょうゆ味 5食×6袋入 30食入"
-          },
-          {
             "before": "サッポロ一番　塩らーめん　5食×6袋入　30食",
             "after": "サッポロ一番 塩らーめん 5食×6袋入 30食"
+          },
+          {
+            "before": "サッポロ一番　しょうゆ味　5食×6袋入　30食入",
+            "after": "サッポロ一番 しょうゆ味 5食×6袋入 30食入"
           },
           {
             "before": "【期間限定特売】サンヨー食品 サッポロ一番 みそラーメン 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん",
@@ -826,8 +831,8 @@
             "after": "サッポロ一番 みそラーメン 5食×6個×1ケース(計30食)サンヨー食品KK"
           },
           {
-            "before": "【期間限定特売】サンヨー食品 サッポロ一番 5食入り×12袋（合計60食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん みそ 塩",
-            "after": "サンヨー食品 サッポロ一番 5食入り×12袋（合計60食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん みそ 塩"
+            "before": "【期間限定特売】サンヨー食品 サッポロ一番 みそラーメン 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん",
+            "after": "サンヨー食品 サッポロ一番 みそラーメン 5食入り×6袋（合計30食） 送料無料(北海道は別途700円かかります。沖縄配送不可) / 袋めん"
           }
         ],
         "rejection_samples": {
@@ -871,19 +876,19 @@
         "fetch_errors": 0,
         "queries": 3,
         "fetched": 90,
-        "normalized": 29,
+        "normalized": 27,
         "exact_duplicates": 0,
         "practical_duplicates": 0,
-        "accepted_unique": 29,
-        "included_available": 7,
-        "shipping_unknown_available": 22,
-        "displayed_included": 7,
+        "accepted_unique": 27,
+        "included_available": 6,
+        "shipping_unknown_available": 21,
+        "displayed_included": 6,
         "displayed_shipping_unknown": 20,
         "reasons": {
           "missing_category_evidence": 7,
-          "wrong_product_type": 26,
-          "ambiguous_quantity": 19,
-          "restricted_or_selectable_product": 9
+          "wrong_product_type": 25,
+          "ambiguous_quantity": 20,
+          "restricted_or_selectable_product": 11
         },
         "cleaned_examples": [
           {
@@ -919,12 +924,12 @@
             "after": "農心ジャパン 辛カップラーメン 68g×12個入｜ インスタントラーメン 辛 即席"
           },
           {
-            "before": "農心ジャパン 辛カップラーメン 68g×12個入｜ 送料無料 インスタントラーメン 辛 即席",
-            "after": "農心ジャパン 辛カップラーメン 68g×12個入｜ インスタントラーメン 辛 即席"
-          },
-          {
             "before": "【予約販売:2026年12月10日から順次発送！】「韓国 農心」ユッケジャンカップラーメン 86g×12個セット【一部地域 送料無料】輸入食品 ユッケジャンラーメン 韓国料理/韓国お土産/韓国ラーメ/防災用/防災グッズ/乾麺/インスタントラーメン/ユッケジャンサバル麺カップ",
             "after": "【予約販売:2026年12月10日から順次発送！】「韓国 農心」ユッケジャンカップラーメン 86g×12個セット【一部地域 】輸入食品 ユッケジャンラーメン 韓国料理/韓国お土産/韓国ラーメ/防災用/防災グッズ/乾麺/インスタントラーメン/ユッケジャンサバル麺カップ"
+          },
+          {
+            "before": "農心ジャパン 辛カップラーメン 68g×12個入｜ 送料無料 インスタントラーメン 辛 即席",
+            "after": "農心ジャパン 辛カップラーメン 68g×12個入｜ インスタントラーメン 辛 即席"
           }
         ],
         "rejection_samples": {
@@ -944,15 +949,15 @@
             "【12/13限定！全品ポイント2倍以上！】送料無料 日清 カップヌードル 78g ×1箱【20個】"
           ],
           "restricted_or_selectable_product": [
+            "日清ラ王 カップ麺 4種12個セット 各3個 背脂醤油 とろ熟味噌 焙煎ごま担々 とろまろ塩 食べ比べ アソート 詰め合わせ まとめ買い N8201",
             "カップラーメン カップヌードル 日清 選べる20個セット 単種20個 4種×5個 カップ麺 カレー 醤油 シーフード チリトマト 即席ラーメン 即席麺 謎肉 夜食 時短 ストック 常備食 手軽 インスタント CUP NOODLE 日清食品 *",
-            "【選べるセット】【日清食品】カップヌードルシリーズ＼＼18種類から選べる20個セット(2個単位選択)／／(カップ麺 カップめん カップラーメン インスタントラーメン ラーメンセット PRO プロ 塩分控えめ 低糖質 高たんぱく 詰め合わせ まとめ買い 箱買い)",
-            "日清 カップヌードル 10種 20個 各2個 アソート 食べ比べ 辛豚 魚豚 味噌 欧風チーズカレー あっさりおいしい 江戸そば 京うどん 詰め合わせ C20x"
+            "【選べるセット】【日清食品】カップヌードルシリーズ＼＼18種類から選べる20個セット(2個単位選択)／／(カップ麺 カップめん カップラーメン インスタントラーメン ラーメンセット PRO プロ 塩分控えめ 低糖質 高たんぱく 詰め合わせ まとめ買い 箱買い)"
           ]
         }
       },
-      "included_count": 7,
+      "included_count": 6,
       "shipping_unknown_count": 20,
-      "history_ready_count": 7,
+      "history_ready_count": 6,
       "history_ready_rate": 1.0
     },
     "dried-wakame": {
@@ -1053,19 +1058,19 @@
         "fetch_errors": 0,
         "queries": 6,
         "fetched": 151,
-        "normalized": 29,
+        "normalized": 30,
         "exact_duplicates": 6,
         "practical_duplicates": 0,
-        "accepted_unique": 23,
-        "included_available": 5,
+        "accepted_unique": 24,
+        "included_available": 6,
         "shipping_unknown_available": 18,
-        "displayed_included": 5,
+        "displayed_included": 6,
         "displayed_shipping_unknown": 18,
         "reasons": {
-          "restricted_or_selectable_product": 73,
+          "restricted_or_selectable_product": 72,
           "missing_category_evidence": 10,
-          "ambiguous_quantity": 35,
-          "wrong_product_type": 2,
+          "ambiguous_quantity": 36,
+          "wrong_product_type": 1,
           "limited_purchase": 2
         },
         "cleaned_examples": [
@@ -1121,8 +1126,8 @@
         "rejection_samples": {
           "restricted_or_selectable_product": [
             "【ふるさと納税】【45人前】あさひうどん太口 乾麺（麺250g×15袋） 麺類　お届け：麺を自然乾燥にて製造しておりますので、天候の影響により、お届けに約2カ月要する場合がございます。",
-            "訳あり 稲庭うどん 切り落とし麺 500g 約5〜6人前 無限堂 秋田 手綯い製法 乾麺 常温保存 長期保存 お徳用 家庭用 自宅用 細麺 備蓄食 防災 ローリングストック 保存食 メール便 送料無料 お取り寄せ グルメ ご当地うどん まとめ買い",
-            "【ふるさと納税】うどん あさひうどん乾麺 54人前 香川 さぬきの老舗 製麺所 麺類 小麦製品 長期保存 常温品　お届け：麺を自然乾燥にて製造しておりますので、天候の影響により、お届けに約2カ月要する場合がございます。"
+            "【ふるさと納税】うどん あさひうどん乾麺 54人前 香川 さぬきの老舗 製麺所 麺類 小麦製品 長期保存 常温品　お届け：麺を自然乾燥にて製造しておりますので、天候の影響により、お届けに約2カ月要する場合がございます。",
+            "訳あり 稲庭うどん 切り落とし麺 500g 約5〜6人前 無限堂 秋田 手綯い製法 乾麺 常温保存 長期保存 お徳用 家庭用 自宅用 細麺 備蓄食 防災 ローリングストック 保存食 メール便 送料無料 お取り寄せ グルメ ご当地うどん まとめ買い"
           ],
           "missing_category_evidence": [
             "麺有楽 播州ざるうどん(500g*5袋セット)【麺有楽】",
@@ -1135,8 +1140,7 @@
             "乾麺 送料無料 お徳用 乾麺 藤原製麺 製造 うどん 500 g(5束入)・御 そば 450 g(5束入) 各1袋 うどん 蕎麦"
           ],
           "wrong_product_type": [
-            "随時発送中 お徳用 うどん 送料無料 乾麺 北海道地粉 干しうどん 北海道 うどん 500 g(1袋5束入)×2袋 お試し 昆布つゆ 付き 饂飩 ポイント消化 麺類 うどん 1000 円 ポッキリ",
-            "ひもかわうどん「帯麺」（乾麺）6人前 つゆ付き【ひもかわ】【ひも川】ポイント消化【1000円ポッキリ 送料無料】桐生名物 ご当地グルメ お取り寄せ 買い回り 幅広うどん 紐皮うどん きしめん ぐんまちゃん"
+            "随時発送中 お徳用 うどん 送料無料 乾麺 北海道地粉 干しうどん 北海道 うどん 500 g(1袋5束入)×2袋 お試し 昆布つゆ 付き 饂飩 ポイント消化 麺類 うどん 1000 円 ポッキリ"
           ],
           "limited_purchase": [
             "【ふるさと納税】稲庭うどん 醍醐味 18cm 家庭用 500g×1袋 5人前【選べる お届け回数（定期便）】ゆうパケット いなにわうどん いなにわ手綯うどん 乾麺 秋田 保存食 長期保存 お試し [稲庭うどん いなにわうどん 手綯うどん うどん 乾麺]",
@@ -1144,9 +1148,9 @@
           ]
         }
       },
-      "included_count": 5,
+      "included_count": 6,
       "shipping_unknown_count": 18,
-      "history_ready_count": 5,
+      "history_ready_count": 6,
       "history_ready_rate": 1.0
     },
     "cake-flour": {
@@ -1166,8 +1170,8 @@
         "displayed_included": 4,
         "displayed_shipping_unknown": 20,
         "reasons": {
-          "wrong_product_type": 14,
-          "ambiguous_quantity": 15,
+          "wrong_product_type": 13,
+          "ambiguous_quantity": 16,
           "missing_category_evidence": 25,
           "restricted_or_selectable_product": 9,
           "reviewed_pack_count_conflict": 1
@@ -1194,8 +1198,12 @@
             "after": "桜井食品 岐阜県産 薄力粉 500g×12袋入｜ 薄力粉 国産 小麦粉 はくりきこ"
           },
           {
-            "before": "【国産】岩手県産・小麦粉（薄力粉）　500g（HZ)",
-            "after": "【国産】岩手県産・小麦粉（薄力粉） 500g（HZ)"
+            "before": "桜井食品 岐阜県産 薄力粉 500g×12袋入｜ 送料無料 薄力粉 国産 小麦粉 はくりきこ",
+            "after": "桜井食品 岐阜県産 薄力粉 500g×12袋入｜ 薄力粉 国産 小麦粉 はくりきこ"
+          },
+          {
+            "before": "日清製粉ウェルナ 日清 フラワー チャック付 500g×12袋入｜ 送料無料 小麦粉 薄力粉 顆粒 料理",
+            "after": "日清製粉ウェルナ 日清 フラワー チャック付 500g×12袋入｜ 小麦粉 薄力粉 顆粒 料理"
           },
           {
             "before": "日清製粉ウェルナ 日清 フラワー チャック付 500g×12袋入｜ 送料無料 小麦粉 薄力粉 顆粒 料理",
@@ -1206,20 +1214,16 @@
             "after": "共立食品 北海道産薄力粉 ドルチェ 500g×6袋入｜ 一般食品 小麦粉 薄力粉 製菓材料 菓子材料"
           },
           {
-            "before": "日清製粉ウェルナ 日清 フラワー チャック付 500g×12袋入｜ 送料無料 小麦粉 薄力粉 顆粒 料理",
-            "after": "日清製粉ウェルナ 日清 フラワー チャック付 500g×12袋入｜ 小麦粉 薄力粉 顆粒 料理"
-          },
-          {
             "before": "桜井食品 岐阜県産 薄力粉 500g×12袋入｜ 送料無料 薄力粉 国産 小麦粉 はくりきこ",
             "after": "桜井食品 岐阜県産 薄力粉 500g×12袋入｜ 薄力粉 国産 小麦粉 はくりきこ"
           },
           {
-            "before": "ニップン　薄力小麦粉　ハート　1kg",
-            "after": "ニップン 薄力小麦粉 ハート 1kg"
+            "before": "共立食品 北海道産薄力粉 ドルチェ 500g×6袋入｜ 送料無料 一般食品 小麦粉 薄力粉 製菓材料 菓子材料",
+            "after": "共立食品 北海道産薄力粉 ドルチェ 500g×6袋入｜ 一般食品 小麦粉 薄力粉 製菓材料 菓子材料"
           },
           {
-            "before": "[ランキング入賞！] 【送料無料】国内産薄力小麦粉 菊 900gx15袋 ニップン",
-            "after": "[ランキング入賞！] 国内産薄力小麦粉 菊 900gx15袋 ニップン"
+            "before": "ニップン　薄力小麦粉　ハート　1kg",
+            "after": "ニップン 薄力小麦粉 ハート 1kg"
           }
         ],
         "rejection_samples": {
@@ -1235,8 +1239,8 @@
           ],
           "missing_category_evidence": [
             "日清 フラワー 密封チャック付(1kg)【日清製粉ウェルナ】",
-            "ムソー 北海道産 てんさい含蜜糖 500g 20袋セット",
-            "ムソー 北海道産てんさい含蜜糖 粉末 500g 20袋"
+            "ムソー 北海道産てんさい含蜜糖 粉末 500g 20袋",
+            "ムソー 北海道産 てんさい含蜜糖 500g 20袋セット"
           ],
           "restricted_or_selectable_product": [
             "日清 フラワー 薄力粉小麦粉 1kg ギフト 御祝 熨斗",
@@ -1309,12 +1313,12 @@
             "after": "麺有楽 播州そうめん 500g×20袋入｜ そうめん 乾麺 袋麺"
           },
           {
-            "before": "はくばく こどもそうめん プレーン 200g×10袋入｜ 送料無料 乾麺 袋 素麺",
-            "after": "はくばく こどもそうめん プレーン 200g×10袋入｜ 乾麺 袋 素麺"
-          },
-          {
             "before": "麺有楽 そうめん 270g×30袋入｜ 送料無料 そうめん 乾麺 袋麺",
             "after": "麺有楽 そうめん 270g×30袋入｜ そうめん 乾麺 袋麺"
+          },
+          {
+            "before": "はくばく 絹の食卓そうめん 360g×12袋入｜ 送料無料 一般食品 乾麺 素麺",
+            "after": "はくばく 絹の食卓そうめん 360g×12袋入｜ 一般食品 乾麺 素麺"
           },
           {
             "before": "送料無料 半田そうめん2kg 阿波おどり太口 半田手延べ素麺 半田素麺 徳島県名産品 お中元 贈答 家庭用 内い たきはら製麺 太め はんだそうめん 半田手延べ 半田麺",
@@ -1338,13 +1342,13 @@
           ],
           "ambiguous_quantity": [
             "[須崎屋] そうめん 謹製手延素麺「上村久人」箱 500g(50g×5束×2袋) /麺 そうめん 素麺 手延べそうめん 長崎県 島原 上村製麺 乾麺 須崎屋 手延素麺 伝統 ものづくり 島原素麺 謹製手延素麺 国産小麦",
-            "そうめん 送料無料 3袋セット [のうち製麺] 手延べ梅そうめん 500g(50g×10束)×3袋セット/ 麺類 島原 麺 梅風味 素麺 風物詩 夏 軽食 お昼ごはん 乾麺",
-            "随時発送中 お徳用 そうめん 送料無料 素麺 乾麺 北海道地粉 干しそうめん ソーメン 500g×20袋 1ケース(1箱) 麺類 そーめん"
+            "随時発送中 お徳用 そうめん 送料無料 素麺 乾麺 北海道地粉 干しそうめん ソーメン 500g×20袋 1ケース(1箱) 麺類 そーめん",
+            "そうめん 送料無料 3袋セット [のうち製麺] 手延べ梅そうめん 500g(50g×10束)×3袋セット/ 麺類 島原 麺 梅風味 素麺 風物詩 夏 軽食 お昼ごはん 乾麺"
           ],
           "missing_category_evidence": [
             "【送料無料】★まとめ買い★　高尾製粉播州そうめん L 1Kg 　×12個【イージャパンモール】",
-            "10個セット 大分県産小麦100%使用 長洲そうめん嘉市 200g 太陽と潮風を浴びた風味豊な独特なコシのある麺 四井製麺 【送料込】",
-            "2個セット 大分県産小麦100%使用 長洲そうめん嘉市 200g 太陽と潮風を浴びた風味豊な独特なコシのある麺 四井製麺 【メール便送料込】"
+            "大分県産小麦100%使用 長洲そうめん嘉市 200g 太陽と潮風を浴びた風味豊な独特なコシのある麺 四井製麺",
+            "大分県産小麦100%使用 長洲そうめん嘉市 200g 太陽と潮風を浴びた風味豊な独特なコシのある麺 四井製麺"
           ]
         }
       },
@@ -1427,7 +1431,7 @@
       {
         "slug": "retort-curry-10-servings-cost",
         "category_id": "retort-curry",
-        "matched_count": 11,
+        "matched_count": 12,
         "title": "レトルトカレー10食以上のコスパ比較"
       }
     ]
@@ -1452,7 +1456,6 @@
       "categories": [
         "mineral-water",
         "granola",
-        "retort-curry",
         "bag-noodles",
         "cup-noodles",
         "dried-wakame",
