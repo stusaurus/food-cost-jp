@@ -188,22 +188,28 @@ const SAVED_KEY='food_cost_saved_v1',COMPARE_KEY='food_cost_compare_v1';
 const readList=key=>{try{const v=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}};
 const writeList=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}};
 const itemKey=x=>x.category+'|'+x.id;
-const fromButton=btn=>({
-  id:btn.dataset.productId||'',
-  name:btn.dataset.productName||'',
-  category:btn.dataset.productCategory||'',
-  categoryName:btn.dataset.productCategoryName||'',
-  price:Number(btn.dataset.productPrice||0),
-  unit:Number(btn.dataset.productUnit||0),
-  unitLabel:btn.dataset.productUnitLabel||'',
-  metric:btn.dataset.productMetric||'',
-  shipping:btn.dataset.productShipping||'',
-  signal:btn.dataset.productSignal||'',
-  signalTone:btn.dataset.productSignalTone||'neutral',
+const actionData=btn=>btn.closest('.product-actions').dataset;
+const actionKey=btn=>{
+  const {productCategory,productId}=actionData(btn);
+  return itemKey({category:productCategory,id:productId})
+};
+const fromButton=btn=>fromProductData(actionData(btn));
+const fromProductData=data=>({
+  id:data.productId||'',
+  name:data.productName||'',
+  category:data.productCategory||'',
+  categoryName:data.productCategoryName||'',
+  price:Number(data.productPrice||0),
+  unit:Number(data.productUnit||0),
+  unitLabel:data.productUnitLabel||'',
+  metric:data.productMetric||'',
+  shipping:data.productShipping||'',
+  signal:data.productSignal||'',
+  signalTone:data.productSignalTone||'neutral',
   verified:true,
-  quantity:btn.dataset.productQuantity||'',
-  url:btn.dataset.productUrl||'',
-  image:btn.dataset.productImage||''
+  quantity:data.productQuantity||'',
+  url:data.productUrl||'',
+  image:data.productImage||''
 });
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const money=n=>'¥'+Number(n||0).toLocaleString('ja-JP',{maximumFractionDigits:1});
@@ -228,11 +234,11 @@ const toast=message=>{
 const syncUtilityButtons=()=>{
   const savedKeys=new Set(saved.map(itemKey)),compareKeys=new Set(compared.map(itemKey));
   document.querySelectorAll('[data-save-product]').forEach(btn=>{
-    const active=savedKeys.has((btn.dataset.productCategory||'')+'|'+(btn.dataset.productId||''));
+    const active=savedKeys.has(actionKey(btn));
     btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));btn.textContent=active?'✓ メモ済み':'＋ 買い物メモ'
   });
   document.querySelectorAll('[data-compare-product]').forEach(btn=>{
-    const active=compareKeys.has((btn.dataset.productCategory||'')+'|'+(btn.dataset.productId||''));
+    const active=compareKeys.has(actionKey(btn));
     btn.classList.toggle('active',active);btn.setAttribute('aria-pressed',String(active));btn.textContent=active?'✓ 比較中':'＋ 比較する'
   });
   const count=document.querySelector('[data-saved-count]');if(count)count.textContent=String(saved.length)
@@ -251,6 +257,10 @@ const renderSaved=()=>{
       '<button type="button" class="saved-remove" data-remove-saved="'+esc(key)+'" aria-label="保存から削除">削除</button></div>'
   }).join('')
 };
+document.querySelector('[data-compare-table]')?.addEventListener('error',event=>{
+  if(event.target.matches?.('.compare-photo'))event.target.hidden=true
+},true);
+const compactComparison=window.matchMedia?.('(max-width: 759px)');
 const renderCompare=()=>{
   const root=document.querySelector('[data-compare-table]');if(!root)return;
   if(!compared.length){root.innerHTML='<div class="utility-empty">「比較する」から同じ食品を最大3商品まで選べます。</div>';return}
@@ -259,18 +269,28 @@ const renderCompare=()=>{
     const tone=['buy','wait','neutral'].includes(x.signalTone)?x.signalTone:'neutral';
     return x.signal?'<span class="compare-signal '+tone+'">'+esc(x.signal)+'</span>':'—'
   };
+  const fields=[
+    ['主要単価',x=>'<strong>'+money(x.unit)+'</strong><small class="compare-unit-label">'+esc(x.unitLabel)+'</small>'],
+    ['商品価格',x=>money(x.price)],
+    ['送料',x=>x.shipping==='included'?'送料込み':'送料別・不明'],
+    ['内容量',x=>esc(x.quantity)],
+    ['価格の状態',signalCell],
+    ['データ',x=>x.verified?'現在の掲載価格':'保存時価格・要確認'],
+    ['販売先',(x,i)=>retailLink(x,'compare_modal',i+1)]
+  ];
+  const photo=x=>x.image?'<img class="compare-photo" src="'+esc(x.image)+'" alt="">':'';
+  if(compactComparison?.matches){
+    root.innerHTML=compared.map((x,i)=>'<section class="compare-product"><h3>'+photo(x)+
+      '<span>'+esc(x.name)+'</span></h3><dl>'+fields.map(([label,value])=>
+        '<div><dt>'+label+'</dt><dd>'+value(x,i)+'</dd></div>').join('')+'</dl></section>').join('');
+    return
+  }
   root.innerHTML='<div class="compare-table"><table><thead><tr><th>比較項目</th>'+
-    compared.map(x=>'<th>'+esc(x.name)+'</th>').join('')+
-    '</tr></thead><tbody>'+
-    cells('商品価格',x=>money(x.price))+
-    cells('内容量',x=>esc(x.quantity))+
-    cells('主要単価',x=>'<strong>'+money(x.unit)+'</strong><small class="compare-unit-label">'+esc(x.unitLabel)+'</small>')+
-    cells('価格の状態',signalCell)+
-    cells('送料',x=>x.shipping==='included'?'送料込み':'送料別・不明')+
-    cells('データ',x=>x.verified?'現在の掲載価格':'保存時価格・要確認')+
-    cells('販売先',(x,i)=>retailLink(x,'compare_modal',i+1))+
+    compared.map(x=>'<th scope="col">'+photo(x)+esc(x.name)+'</th>').join('')+
+    '</tr></thead><tbody>'+fields.map(([label,value])=>cells(label,value)).join('')+
     '</tbody></table></div>'
 };
+compactComparison?.addEventListener?.('change',renderCompare);
 const syncCompareBar=()=>{
   const bar=document.querySelector('[data-compare-bar]');if(!bar)return;
   bar.hidden=!compared.length;

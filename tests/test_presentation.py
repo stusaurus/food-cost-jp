@@ -113,7 +113,7 @@ class PresentationTests(unittest.TestCase):
         self.assertIn("毎日の食品を、賢く選ぶ小さなマルシェ", html)
         self.assertIn("いつもの食品を、", html)
         self.assertIn('class="hero-visual"', html)
-        self.assertIn('assets/marche-hero.webp', html)
+        self.assertIn('assets/marche-salmon-rice.webp', html)
         self.assertIn("1食・1本あたりの単価と、実際に払う金額", html)
         self.assertIn("今日は、どう探す？", html)
         self.assertIn('data-finder-category="rice"', html)
