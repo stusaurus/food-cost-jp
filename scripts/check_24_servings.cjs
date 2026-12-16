@@ -3,12 +3,19 @@ const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const output='pack-size-evidence', root=path.resolve('site');
 const yen = value => '¥'+value.toLocaleString('ja-JP', { maximumFractionDigits: 1 });
 
-async function checkBoxSizes(page, categoryUrl, catalog, width) {
+async function checkBoxSizes(page, categoryUrl, catalog, width, indexable) {
  const category = await page.goto(categoryUrl, {waitUntil:'domcontentloaded'});
  assert.equal(category.status(),200);
  const entry = page.locator('.intent-card[href$="/pack-rice-24-servings-cost/#pack-rice-planner"]');
- await entry.click();
- await page.waitForURL('**/pack-rice-24-servings-cost/#pack-rice-planner');
+ if (indexable) {
+  assert.equal(await entry.count(),1);
+  await entry.click();
+  await page.waitForURL('**/pack-rice-24-servings-cost/#pack-rice-planner');
+ } else {
+  assert.equal(await entry.count(),0,'sparse guides stay off the category intent cards');
+  const hiddenGuide=new URL('../../guides/pack-rice-24-servings-cost/#pack-rice-planner',categoryUrl);
+  await page.goto(hiddenGuide.href,{waitUntil:'domcontentloaded'});
+ }
  const planner = page.locator('#pack-rice-planner');
  await planner.locator('[data-rice-size-summary]').waitFor();
  const weight = planner.locator('[data-rice-planner-weight]');
@@ -71,14 +78,17 @@ async function checkBoxSizes(page, categoryUrl, catalog, width) {
  await weight.selectOption(String(selectedWeight));
  await stock.fill('10');
  await planner.locator('.rice-planner-body').first().screenshot({path:output+'/'+width+'-box-compare.png'});
- await planner.locator('[data-rice-offer-details] summary').click();
+ const detailToggle=planner.locator('[data-rice-offer-details] summary');
+ if (await detailToggle.count()) await detailToggle.click();
 }
 
 (async()=>{
  fs.mkdirSync(output,{recursive:true});
  const snapshot=JSON.parse(fs.readFileSync('site/data/products.json'));
- const expected=snapshot.categories['pack-rice'].included.filter(x=>x.quantity.count===24).sort((a,b)=>a.unit_prices.per_serving-b.unit_prices.per_serving||a.price-b.price).slice(0,3);
- assert(expected.length>=3);
+ // Shipping-confirmed inventory can legitimately offer fewer than three 24-pack choices.
+ const catalog=snapshot.categories['pack-rice'];
+ const exact24=catalog.included.filter(x=>x.quantity.count===24).sort((a,b)=>a.unit_prices.per_serving-b.unit_prices.per_serving||a.price-b.price);
+ const expected=exact24.slice(0,3);
  const server=http.createServer((req,res)=>{
   const pathname=new URL(req.url,'http://localhost').pathname.replace(/^\/food-cost-jp\//,'');
   const resolved=path.resolve(root,pathname);
@@ -96,11 +106,40 @@ async function checkBoxSizes(page, categoryUrl, catalog, width) {
    await context.route(/google-analytics\.com|googletagmanager\.com|analytics\.google\.com/,r=>r.abort());
    const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
    const response=await page.goto(url+'?test=1',{waitUntil:'domcontentloaded'});assert.equal(response.status(),200);
-   await checkBoxSizes(page,new URL('../../categories/pack-rice/',url).href+'?test=1',snapshot.categories['pack-rice'],width);
-   await page.locator('[data-rice-stock-input]').fill('0');
-   const cards=page.locator('.podium-card');assert.equal(await cards.count(),3);
+   const cards=page.locator('.podium-card');
    const canonical=await page.locator('link[rel=canonical]').getAttribute('href');assert.equal(canonical,'https://stusaurus.github.io/food-cost-jp/guides/pack-rice-24-servings-cost/');
-   for(let i=0;i<3;i++){
+   assert.equal(await page.locator('h1').count(),1);
+   const robots=await page.locator('meta[name=robots]').getAttribute('content');
+   assert.equal(robots,expected.length<3?'noindex,follow':'index,follow');
+   if (!expected.length) {
+    assert.equal(await cards.count(),0);
+    assert.equal(await page.locator('[data-rice-planner-product], [data-rice-planner-buy]').count(),0);
+    if (catalog.included.length) {
+     await checkBoxSizes(page,new URL('../../categories/pack-rice/',url).href+'?test=1',catalog,width,expected.length>=3);
+     assert.equal(await page.locator('[data-rice-box-size="24"]').count(),0);
+     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
+     assert(!overflow);assert.deepEqual(errors,[]);
+     results.push({width,status:200,overflow,errors,cards:0,canonical,otherBoxSizesOnly:true,priced24Offers:0});
+     await context.close();continue;
+    }
+    const fallback=page.locator('[data-rice-quantity-only]');
+    assert.equal(await fallback.count(),1);
+    assert.equal(await fallback.locator('a, [data-rice-planner-buy]').count(),0);
+    assert.equal(await fallback.locator('[data-rice-quantity-boxes]').innerText(),'2箱');
+    await fallback.locator('[data-rice-quantity-stock]').fill('30');
+    assert.equal(await fallback.locator('[data-rice-quantity-shortage]').innerText(),'0食');
+    assert.equal(await fallback.locator('[data-rice-quantity-boxes]').innerText(),'0箱');
+    assert.equal(await fallback.locator('[data-rice-quantity-leftover]').innerText(),'0食');
+    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);
+    assert(!overflow);assert.deepEqual(errors,[]);
+    await fallback.screenshot({path:output+'/'+width+'-quantity-only.png'});
+    results.push({width,status:200,overflow,errors,cards:0,canonical,quantityOnly:true,purchaseLinks:0});
+    await context.close();continue;
+   }
+   await checkBoxSizes(page,new URL('../../categories/pack-rice/',url).href+'?test=1',catalog,width,expected.length>=3);
+   await page.locator('[data-rice-stock-input]').fill('0');
+   assert.equal(await cards.count(),expected.length);
+   for(let i=0;i<expected.length;i++){
     const text=await cards.nth(i).locator('.podium-size-comparison').innerText();
     assert(text.includes('1食 '+expected[i].quantity.unit_weight_g+'g'));
     const anchor=cards.nth(i).locator('a[data-affiliate=rakuten]');
@@ -120,11 +159,14 @@ async function checkBoxSizes(page, categoryUrl, catalog, width) {
    assert.equal(await planner.locator('[data-rice-days]').innerText(),'12日');
    assert.equal(await planner.locator('[data-rice-boxes]').innerText(),'3箱');
    assert.equal(await planner.locator('[data-rice-purchase]').innerText(), '¥'+(3*expected[0].price).toLocaleString('ja-JP'));
-   await selected.selectOption('1');
-   assert.equal(await buy.getAttribute('href'),expected[1].url);
-   assert.equal(await buy.getAttribute('data-product-id'),expected[1].id);
-   assert.equal(await buy.getAttribute('data-rank'),'2');
-   assert.equal(await planner.locator('[data-rice-purchase]').innerText(), '¥'+(3*expected[1].price).toLocaleString('ja-JP'));
+   assert.equal(await selected.locator('option').count(),exact24.length);
+   if (expected.length>1) {
+    await selected.selectOption('1');
+    assert.equal(await buy.getAttribute('href'),expected[1].url);
+    assert.equal(await buy.getAttribute('data-product-id'),expected[1].id);
+    assert.equal(await buy.getAttribute('data-rank'),'2');
+    assert.equal(await planner.locator('[data-rice-purchase]').innerText(), '¥'+(3*expected[1].price).toLocaleString('ja-JP'));
+   }
    await input.fill('0');
    assert.equal(await planner.locator('[data-rice-planner-results]').isVisible(),false);
    assert.equal(await planner.locator('[data-rice-planner-error]').isVisible(),true);
@@ -159,7 +201,7 @@ async function checkBoxSizes(page, categoryUrl, catalog, width) {
    await planner.screenshot({path:output+'/'+width+'-planner.png'});
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);assert(!overflow);assert.deepEqual(errors,[]);
    await cards.first().scrollIntoViewIfNeeded();await page.screenshot({path:output+'/'+width+'.png'});
-   results.push({width,status:200,overflow,errors,cards:3,canonical,purchaseLinksUnchanged:true,plannerInteractive:true,stockNoBuyTested:true,boxSizeComparisonTested:true,boxSizeScreenshot:width+'-box-compare.png',stockNoBuyScreenshot:width+'-stock-no-buy.png',plannerScreenshot:width+'-planner.png'});await context.close();
+   results.push({width,status:200,overflow,errors,cards:expected.length,canonical,purchaseLinksUnchanged:true,plannerInteractive:true,stockNoBuyTested:true,boxSizeComparisonTested:true,boxSizeScreenshot:width+'-box-compare.png',stockNoBuyScreenshot:width+'-stock-no-buy.png',plannerScreenshot:width+'-planner.png'});await context.close();
   }
   const {default:lighthouse}=await import(process.env.LIGHTHOUSE_MODULE||'lighthouse');
   const {launch}=await import(process.env.CHROME_LAUNCHER_MODULE||'chrome-launcher');
@@ -169,7 +211,15 @@ async function checkBoxSizes(page, categoryUrl, catalog, width) {
     const settings=mode==='desktop'?{formFactor:'desktop',screenEmulation:{mobile:false,width:1440,height:900,deviceScaleFactor:1,disabled:false}}:{};
     const r=await lighthouse(url+'?test=1',{port:chrome.port,logLevel:'error',output:'json',onlyCategories:['performance','accessibility','best-practices','seo'],blockedUrlPatterns:['*google-analytics.com*','*googletagmanager.com*'],...settings});
     fs.writeFileSync(output+'/lighthouse-'+mode+'.json',r.report);
-    results.push({lighthouse:mode,scores:Object.fromEntries(Object.entries(r.lhr.categories).map(([k,v])=>[k,v.score]))});assert(r.lhr.categories.seo.score>=.9);assert(r.lhr.categories.accessibility.score>=.9);
+    const seo=r.lhr.categories.seo;
+    // The product intentionally noindexes guide pages with fewer than three verified candidates.
+    const refs=seo.auditRefs.filter(a=>a.weight>0 && (expected.length>=3 || a.id!=='is-crawlable'))
+      .filter(a=>typeof r.lhr.audits[a.id]?.score==='number');
+    assert(refs.length>0);
+    const applicableSeo=refs.reduce((s,a)=>s+a.weight*r.lhr.audits[a.id].score,0)/refs.reduce((s,a)=>s+a.weight,0);
+    results.push({lighthouse:mode,scores:Object.fromEntries(Object.entries(r.lhr.categories).map(([k,v])=>[k,v.score])),applicableSeo,intentionallyNoindex:expected.length<3});
+    assert((expected.length>=3?seo.score:applicableSeo)>=.9);
+    assert(r.lhr.categories.accessibility.score>=.9);
    }
   }finally{await chrome.kill();}
   fs.writeFileSync(output+'/report.json',JSON.stringify({snapshotGeneratedAt:snapshot.generated_at,results},null,2));console.log(JSON.stringify(results));

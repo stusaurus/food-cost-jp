@@ -148,7 +148,7 @@ def local_path(url, site):
 
 def validate_pages(site, eligible):
     errors, audited = [], {}
-    important = ['index.html','deals/index.html','saved/index.html','404.html'] + [f'categories/{cid}/index.html' for cid in eligible]
+    important = ['index.html','deals/index.html','recipes/index.html','saved/index.html','404.html'] + [f'categories/{cid}/index.html' for cid in eligible]
     for name in important:
         if not (site/name).exists(): errors.append('missing important page: '+name)
     for page in sorted(site.rglob('*.html')):
@@ -206,7 +206,7 @@ def audit_site(site, previous=None):
     published,aliases=build.publication_guides(results)
     from water_server_compare import URL as WATER_COST_URL
     from meal_delivery_budget import URL as FAMILY_MEAL_BUDGET_URL
-    expected={SITE_URL,SITE_URL+'deals/',WATER_COST_URL,FAMILY_MEAL_BUDGET_URL}|{SITE_URL+f'categories/{c}/' for c in eligible_categories(data)}|{SITE_URL+f'guides/{s["slug"]}/' for s in published}
+    expected={SITE_URL,SITE_URL+'deals/',SITE_URL+'recipes/',WATER_COST_URL,FAMILY_MEAL_BUDGET_URL}|{SITE_URL+f'categories/{c}/' for c in eligible_categories(data)}|{SITE_URL+f'guides/{s["slug"]}/' for s in published}
     from rice_household_planner import URL as RICE_HOUSEHOLD_URL
     # Keep quantity guidance indexable during temporary verified-offer gaps.
     # No unverified seller prices or purchase links may appear in fallback mode.
