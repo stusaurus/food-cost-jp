@@ -33,6 +33,7 @@ function page() {
     '<button type="button" data-rice-meal-choice="4" aria-pressed="false">4食</button>',
     '</div>',
     '<input id="rice-meals-day" type="number" value="1">',
+    '<input data-rice-period-input type="number" value="30">',
     '<input data-rice-stock-input type="number" value="0">',
     '<select data-rice-planner-product>',
     '<option value="0" data-count="24" data-price="3600" data-grams="180"',
@@ -209,7 +210,33 @@ test('box-size comparison uses stock, matches weights, and keeps one verified of
     assert.deepEqual(result.alternatives.map(metrics), [other]);
   }
   assert.deepEqual(compareSizes(offers, 150, 1, 0), { exact: undefined, alternatives: [] });
+  const twoWeeks = compareSizes(offers, 180, 2, 5, 14);
+  assert.deepEqual(metrics(twoWeeks.exact), [1, 3880, 1, 3880 / 24, 'exact']);
+  assert.deepEqual(metrics(twoWeeks.alternatives[0]), [1, 4440, 17, 111, 'other']);
   const onlyOther = compareSizes(offers, 200, 1, 0);
   assert.equal(onlyOther.exact, undefined);
   assert.equal(onlyOther.alternatives[0].id, 'different-weight');
+});
+
+test('purchase period updates the selected offer and rejects invalid days', () => {
+  const { dom, events } = page();
+  const doc = dom.window.document;
+  const period = doc.querySelector('[data-rice-period-input]');
+  const get = label => doc.querySelector('[data-rice-' + label + ']');
+  period.value = '14';
+  period.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  assert.equal(get('shortage').textContent, '14食');
+  assert.equal(get('boxes').textContent, '1箱');
+  assert.equal(get('purchase').textContent, '¥3,600');
+  assert.equal(get('leftover').textContent, '10食');
+  assert.ok(events.length);
+  assert.ok(events.every(event => event.info.period_days === undefined));
+
+  for (const value of ['', '0', '90.5', '91']) {
+    period.value = value;
+    period.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    assert.equal(period.getAttribute('aria-invalid'), 'true');
+    assert.equal(get('planner-results').hidden, true);
+    assert.equal(get('planner-buy').hidden, true);
+  }
 });
