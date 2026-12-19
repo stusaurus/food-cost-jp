@@ -345,7 +345,8 @@ assert expansion_price_preview([row],[dict(hit,name=hit['name'].replace('3袋','
         self.assertIsNone(merchant_jan_hint("14901777062702"))
         base="https://ck.jp.ap.valuecommerce.com/servlet/referral"
         config=base+"?sid=3790012&pid=456&vc_url="
-        jan="4901777062702"
+        # Use a synthetic GTIN for discovery; the old real one is now in the verified registry.
+        jan="4900000005127"
         name="サントリー 天然水 2L×6本"
         row={"id":"shop:1","name":name,"price":1200,"shipping_status":"included",
              "postage_included":True,"quantity":{"unit_volume_ml":2000,"total_volume_ml":12000,"count":6},
@@ -385,7 +386,7 @@ assert expansion_price_preview([row],[dict(hit,name=hit['name'].replace('3袋','
                     "postage_included":True,"quantity":{"unit_volume_ml":ml,"total_volume_ml":ml*6,"count":6},
                     "url":"https://hb.afl.rakuten.co.jp/hgc/test/?"+urlencode({"pc":"https://item.rakuten.co.jp/shop/"+jan+"/"})}
         older="4967576631877"
-        new="4901777062702"
+        new="4900000005127"
         data={"categories":{"mineral-water":{"included":[row(older,1,"アイリス 富士山の天然水 ラベルレス 2L×6本",2000),
                                                              row(new,2,"サントリー 天然水 2L×6本",2000)]}}}
         calls=[]

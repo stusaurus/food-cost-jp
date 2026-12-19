@@ -12,7 +12,11 @@ def main():
     snapshot = json.loads(Path('data/products.json').read_text())
     updated = datetime.fromisoformat(snapshot['generated_at'])
     results, excluded, corrected = {}, [], []
-    history = load_price_history(Path('data/price-history.json'))
+    archived_history = load_price_history(Path('data/price-history.json'))
+    published_history = build.public_price_history(archived_history)
+    # Keep the historical input file intact; apply replay signals to an independent copy.
+    from copy import deepcopy
+    history = deepcopy(published_history)
     for c in build.CATEGORIES:
         # New category has no historical data until the first successful live build.
         # Only this explicit migration may be empty; missing existing categories fail.
@@ -38,6 +42,8 @@ def main():
     shutil.copytree('assets',output/'assets',dirs_exist_ok=True)
     shutil.copytree('data',output/'data',dirs_exist_ok=True)
     (output/'data/products.json').write_text(json.dumps(snapshot,ensure_ascii=False,indent=2))
+    if published_history is not archived_history:
+        (output/'data/price-history.json').write_text(json.dumps(published_history,ensure_ascii=False,indent=2))
     build.render_pages(results,updated)
     print(f'Replayed snapshot at original timestamp {snapshot["generated_at"]}; exclusions={excluded}; quantity corrections={corrected}')
 if __name__=='__main__': main()
