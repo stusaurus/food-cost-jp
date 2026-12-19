@@ -40,11 +40,11 @@
     };
   }
 
-  function compareSizes(offers, grams, mealsPerDay, stockMeals) {
+  function compareSizes(offers, grams, mealsPerDay, stockMeals, periodDays = 30) {
     const bestBySize = new Map();
     for (const offer of offers) {
       if (offer.grams !== grams) continue;
-      const plan = calculateWithStock(offer.count, offer.price, mealsPerDay, stockMeals);
+      const plan = calculateWithStock(offer.count, offer.price, mealsPerDay, stockMeals, periodDays);
       if (!plan) continue;
       const previous = bestBySize.get(offer.count);
       if (!previous || offer.price < previous.price) {
@@ -68,6 +68,7 @@
   if (!root) return;
   const input = root.querySelector('#rice-meals-day');
   const mealChoices = [...root.querySelectorAll('[data-rice-meal-choice]')];
+  const periodInput = root.querySelector('[data-rice-period-input]');
   const stockInput = root.querySelector('[data-rice-stock-input]');
   const select = root.querySelector('[data-rice-planner-product]');
   const weight = root.querySelector('[data-rice-planner-weight]');
@@ -93,7 +94,7 @@
     } catch (_) { return false; }
   };
 
-  function sizeCard(plan) {
+  function sizeCard(plan, cheapestUnit, cheapestTotal) {
     const card = sizeTemplate.content.cloneNode(true);
     const values = {
       count: plan.count + '食入り',
@@ -101,10 +102,18 @@
       total: yen(plan.purchaseTotal),
       left: plan.remainingMeals.toLocaleString('ja-JP') + '食',
       unit: yen(plan.oneMealPrice),
-      product: plan.shop || plan.name
+      product: plan.name + (plan.shop ? ' ｜ ' + plan.shop : '')
     };
     for (const [field, value] of Object.entries(values)) {
       card.querySelector('[data-rice-size-' + field + ']').textContent = value;
+    }
+    const awards = [];
+    if (plan.oneMealPrice === cheapestUnit) awards.push('1食単価最安');
+    if (plan.purchaseTotal === cheapestTotal) awards.push('支払総額最安');
+    const badge = card.querySelector('[data-rice-size-awards]');
+    if (badge) {
+      badge.textContent = awards.join('・');
+      badge.hidden = awards.length === 0;
     }
     card.firstElementChild.dataset.riceBoxSize = plan.count;
     const link = card.querySelector('a');
@@ -124,9 +133,9 @@
   }
 
   let renderedSizeInputs;
-  function updateSizes(used, stockMeals, valid) {
+  function updateSizes(used, stockMeals, periodDays, valid) {
     if (!sizeResults) return;
-    const inputs = valid ? [used, stockMeals, weight.value].join('/') : null;
+    const inputs = valid ? [used, stockMeals, periodDays, weight.value].join('/') : null;
     // Moving focus off an edited input fires change before a purchase link's click.
     // Keep the rendered link in place if input already rendered the same result.
     if (inputs === renderedSizeInputs) return;
@@ -135,18 +144,18 @@
     sizeOffers.replaceChildren();
     if (!valid) return;
 
-    const needed = used * 30;
+    const needed = used * periodDays;
     const shortage = Math.max(0, needed - stockMeals);
     const grams = Number(weight.value);
     if (shortage === 0) {
-      sizeSummary.textContent = '買い足し不要。0箱・支払総額 ¥0・30日後の余り ' +
+      sizeSummary.textContent = '買い足し不要。0箱・支払総額 ¥0・' + periodDays + '日後の余り ' +
         (stockMeals - needed).toLocaleString('ja-JP') + '食。';
       return;
     }
 
-    const { exact, alternatives } = compareSizes(offers, grams, used, stockMeals);
+    const { exact, alternatives } = compareSizes(offers, grams, used, stockMeals, periodDays);
     const cheapestOther = alternatives[0];
-    const summary = '1食' + weight.value + 'g・30日分' + needed + '食のうち、不足 ' + shortage + '食。';
+    const summary = '1食' + weight.value + 'g・' + periodDays + '日分（' + needed + '食）のうち、不足 ' + shortage + '食。';
     if (!exact && !cheapestOther) {
       sizeSummary.textContent = summary + ' 比較可能な商品はありません。';
       return;
@@ -161,11 +170,15 @@
     } else {
       sizeSummary.textContent = summary;
     }
-    sizeOffers.append(exact ? sizeCard(exact) : sizeMessage('この重さの24食入りは掲載されていません。'));
+    const plans = exact ? [exact, ...alternatives] : alternatives;
+    const cheapestUnit = Math.min(...plans.map(plan => plan.oneMealPrice));
+    const cheapestTotal = Math.min(...plans.map(plan => plan.purchaseTotal));
+    const renderCard = plan => sizeCard(plan, cheapestUnit, cheapestTotal);
+    sizeOffers.append(exact ? renderCard(exact) : sizeMessage('この重さの24食入りは掲載されていません。'));
     if (!cheapestOther) {
       sizeOffers.append(sizeMessage('この重さの他の箱サイズは掲載されていません。'));
     }
-    sizeOffers.append(...alternatives.map(sizeCard));
+    sizeOffers.append(...alternatives.map(renderCard));
   }
 
   function update(track) {
@@ -177,17 +190,21 @@
     const used = /^\d+$/.test(rawMeal) ? Number(rawMeal) : NaN;
     const stockRaw = stockInput.value.trim();
     const stockMeals = /^\d+$/.test(stockRaw) ? Number(stockRaw) : NaN;
+    const rawPeriod = periodInput?.value.trim() ?? '30';
+    const periodDays = /^\d+$/.test(rawPeriod) ? Number(rawPeriod) : NaN;
+    const validPeriod = Number.isInteger(periodDays) && periodDays >= 1 && periodDays <= 90;
     const count = Number(option?.dataset.count);
     const price = Number(option?.dataset.price);
-    const data = calculateWithStock(count, price, used, stockMeals);
+    const data = calculateWithStock(count, price, used, stockMeals, periodDays);
     const dest = option?.dataset.productUrl;
     const validMeals = Number.isInteger(used) && used >= 1 && used <= 24;
     const validStock = Number.isSafeInteger(stockMeals) && stockMeals >= 0 && stockMeals <= 100000;
-    const valid = validMeals && validStock;
-    const validProduct = Boolean(data && dest && validRakuten(dest));
-    updateSizes(used, stockMeals, valid);
+    const valid = validMeals && validStock && validPeriod;
+    const validProduct = Boolean(valid && data && dest && validRakuten(dest));
+    updateSizes(used, stockMeals, periodDays, valid);
     error.hidden = valid && (Boolean(sizeResults) || validProduct);
     input.setAttribute('aria-invalid', String(!validMeals));
+    periodInput?.setAttribute('aria-invalid', String(!validPeriod));
     stockInput.setAttribute('aria-invalid', String(!validStock));
     if (!results) return;
     results.hidden = !validProduct;
@@ -252,6 +269,8 @@
   }));
   form.addEventListener('submit', e => { e.preventDefault(); update(true); });
   input.addEventListener('input', () => update(false));
+  periodInput?.addEventListener('input', () => update(false));
+  periodInput?.addEventListener('change', () => update(true));
   stockInput.addEventListener('input', () => update(false));
   stockInput.addEventListener('change', () => update(true));
   input.addEventListener('change', () => update(true));
