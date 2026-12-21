@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-21T20:31:23.773395+09:00",
+  "generated_at": "2026-12-21T20:49:51.815350+09:00",
   "categories": {
     "pack-rice": {
       "included": [
@@ -42667,220 +42667,6 @@
           }
         },
         {
-          "id": "minamimatumoto:10000316",
-          "raw_name": "明治 のこだわり仕込み 特製ビーフカレー中辛 165g×10食【送料無料】【常温便】 meiji カレー レトルト レトルトカレー 常備食 非常食 まとめ買い ビーフカレー おいしいカレー 香典返し 贈答 イベントレトルトレトルトカレー カレー",
-          "name": "明治 のこだわり仕込み 特製ビーフカレー中辛 165g×10食 【常温便】 meiji カレー レトルト レトルトカレー 常備食 非常食 まとめ買い ビーフカレー おいしいカレー 香典返し 贈答 イベントレトルトレトルトカレー カレー",
-          "price": 3308,
-          "shop": "信濃商店",
-          "url": "https://hb.afl.rakuten.co.jp/hgc/g00st62o.7cx6me88.g00st62o.7cx6n180/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fminamimatumoto%2Fcurry_10%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fminamimatumoto%2Fi%2F10000316%2F&rafcid=wsc_i_is_006e7687-8b08-432e-85b9-5fee1b6bb6f5",
-          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/minamimatumoto/cabinet/05578107/10955781/curry_03.jpg?_ex=128x128",
-          "postage_included": true,
-          "shipping_status": "included",
-          "quantity": {
-            "count": 10,
-            "component_counts": [
-              10
-            ],
-            "unit_weight_g": 165.0,
-            "total_weight_g": 1650.0,
-            "confidence": 0.99,
-            "evidence": "165gx10食"
-          },
-          "unit_prices": {
-            "per_serving": 330.8,
-            "per_100g": 200.4848484848485
-          },
-          "comparison_metric": "per_serving",
-          "unit_label": "1食あたり",
-          "quantity_label": "合計1.65kg / 10食",
-          "promotion_mentioned": false,
-          "price_history": {
-            "observed_days": 37,
-            "previous_date": "2026-12-20",
-            "previous_price": 3308,
-            "previous_unit": 330.8,
-            "previous_label": "昨日比",
-            "price_delta": 0,
-            "unit_delta": 0.0,
-            "percent_delta": 0.0,
-            "lowest_30d_unit": 330.8,
-            "highest_30d_unit": 330.8,
-            "lowest_7d_unit": 330.8,
-            "highest_7d_unit": 330.8,
-            "trend_7d": "stable",
-            "is_30d_low": true,
-            "series_7d": [
-              {
-                "date": "2026-12-16",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-17",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-18",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-19",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-20",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-21",
-                "price": 3308,
-                "unit": 330.8
-              }
-            ],
-            "series_30d": [
-              {
-                "date": "2026-11-21",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-11-22",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-11-23",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-11-24",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-11-25",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-11-26",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-11-27",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-11-28",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-11-29",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-11-30",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-01",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-02",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-03",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-05",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-06",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-07",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-08",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-09",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-10",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-12",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-13",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-16",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-17",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-18",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-19",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-20",
-                "price": 3308,
-                "unit": 330.8
-              },
-              {
-                "date": "2026-12-21",
-                "price": 3308,
-                "unit": 330.8
-              }
-            ]
-          }
-        },
-        {
           "id": "awajishima-imaifarm:10000118",
           "raw_name": "【大感謝祭ポイント2倍】淡路島玉ねぎと淡路牛のカレー200g×3個（中辛）＃淡路カレ−3食＃ たまねぎ カレー レトルトカレー 淡路島 玉ねぎ 送料無料 淡路牛 玉葱 今井ファーム セット 通販 ギフト プレゼント 自宅用 家庭用 お取り寄せ",
           "name": "【大感謝祭ポイント2倍】淡路島玉ねぎと淡路牛のカレー200g×3個（中辛）＃淡路カレ−3食＃ たまねぎ カレー レトルトカレー 淡路島 玉ねぎ 淡路牛 玉葱 今井ファーム セット 通販 ギフト プレゼント 自宅用 家庭用 お取り寄せ",
@@ -44907,6 +44693,140 @@
           }
         },
         {
+          "id": "aarti:10005121",
+          "raw_name": "神戸アールティー ダールチキンカレー 180g×5箱 ≪パッケージ版≫ 送料無料 Dal Chicken Curry レトルトカレー 豆 鶏肉 長期保存 常温保存 ギフト まとめ買い セット商品",
+          "name": "神戸アールティー ダールチキンカレー 180g×5箱 ≪パッケージ版≫ Dal Chicken Curry レトルトカレー 豆 鶏肉 長期保存 常温保存 ギフト まとめ買い セット商品",
+          "price": 3410,
+          "shop": "インドカレーの店 アールティ",
+          "url": "https://hb.afl.rakuten.co.jp/hgc/g00q6hbo.7cx6mf67.g00q6hbo.7cx6nc04/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Faarti%2F10005121%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Faarti%2Fi%2F10005121%2F&rafcid=wsc_i_is_006e7687-8b08-432e-85b9-5fee1b6bb6f5",
+          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/aarti/cabinet/03518412/imgrc0105768001.jpg?_ex=128x128",
+          "postage_included": true,
+          "shipping_status": "included",
+          "quantity": {
+            "count": 5,
+            "component_counts": [
+              5
+            ],
+            "unit_weight_g": 180.0,
+            "total_weight_g": 900.0,
+            "confidence": 0.99,
+            "evidence": "180gx5箱"
+          },
+          "unit_prices": {
+            "per_serving": 682.0,
+            "per_100g": 378.8888888888889
+          },
+          "comparison_metric": "per_serving",
+          "unit_label": "1食あたり",
+          "quantity_label": "合計900g / 5食",
+          "promotion_mentioned": false,
+          "price_history": {
+            "observed_days": 23,
+            "previous_date": "2026-12-18",
+            "previous_price": 3410,
+            "previous_unit": 682.0,
+            "previous_label": "前回比",
+            "price_delta": 0,
+            "unit_delta": 0.0,
+            "percent_delta": 0.0,
+            "lowest_30d_unit": 613.8,
+            "highest_30d_unit": 682.0,
+            "lowest_7d_unit": 682.0,
+            "highest_7d_unit": 682.0,
+            "trend_7d": "stable",
+            "is_30d_low": false,
+            "series_7d": [
+              {
+                "date": "2026-12-14",
+                "price": 3410,
+                "unit": 682.0
+              },
+              {
+                "date": "2026-12-18",
+                "price": 3410,
+                "unit": 682.0
+              },
+              {
+                "date": "2026-12-21",
+                "price": 3410,
+                "unit": 682.0
+              }
+            ],
+            "series_30d": [
+              {
+                "date": "2026-11-21",
+                "price": 3410,
+                "unit": 682.0
+              },
+              {
+                "date": "2026-11-22",
+                "price": 3410,
+                "unit": 682.0
+              },
+              {
+                "date": "2026-11-24",
+                "price": 3069,
+                "unit": 613.8
+              },
+              {
+                "date": "2026-11-26",
+                "price": 3069,
+                "unit": 613.8
+              },
+              {
+                "date": "2026-11-27",
+                "price": 3069,
+                "unit": 613.8
+              },
+              {
+                "date": "2026-11-28",
+                "price": 3069,
+                "unit": 613.8
+              },
+              {
+                "date": "2026-11-30",
+                "price": 3069,
+                "unit": 613.8
+              },
+              {
+                "date": "2026-12-01",
+                "price": 3069,
+                "unit": 613.8
+              },
+              {
+                "date": "2026-12-07",
+                "price": 3069,
+                "unit": 613.8
+              },
+              {
+                "date": "2026-12-08",
+                "price": 3069,
+                "unit": 613.8
+              },
+              {
+                "date": "2026-12-10",
+                "price": 3069,
+                "unit": 613.8
+              },
+              {
+                "date": "2026-12-14",
+                "price": 3410,
+                "unit": 682.0
+              },
+              {
+                "date": "2026-12-18",
+                "price": 3410,
+                "unit": 682.0
+              },
+              {
+                "date": "2026-12-21",
+                "price": 3410,
+                "unit": 682.0
+              }
+            ]
+          }
+        },
+        {
           "id": "tema551:10000034",
           "raw_name": "てまごこちカレー 甘口(180g×10袋)【送料無料】宮崎県産 九州産 国産 レトルトカレー レストラン フレンチカレー 野菜カレー ベジカレー チキンカレー 鶏もも肉 子供カレー 高級 美味しい おいしい 取り寄せ シェフ監修 ご当地 ストック こだわり ギフト 贈り物 プレゼント",
           "name": "てまごこちカレー 甘口(180g×10袋) 宮崎県産 九州産 国産 レトルトカレー レストラン フレンチカレー 野菜カレー ベジカレー チキンカレー 鶏もも肉 子供カレー 高級 美味しい おいしい 取り寄せ シェフ監修 ご当地 ストック こだわり ギフト 贈り物 プレゼント",
@@ -45610,6 +45530,170 @@
                 "date": "2026-12-21",
                 "price": 4808,
                 "unit": 120.2
+              }
+            ]
+          }
+        },
+        {
+          "id": "sankin-asaichi:10051808",
+          "raw_name": "JFDA ビーフカレー 200g×10食セット(レトルトカレー) ジェフダ",
+          "name": "JFDA ビーフカレー 200g×10食セット(レトルトカレー) ジェフダ",
+          "price": 1411,
+          "shop": "食品のネットスーパー・さんきん",
+          "url": "https://hb.afl.rakuten.co.jp/hgc/g00puiwo.7cx6me8c.g00puiwo.7cx6n81d/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fsankin-asaichi%2Fjfd90186%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fsankin-asaichi%2Fi%2F10051808%2F&rafcid=wsc_i_is_006e7687-8b08-432e-85b9-5fee1b6bb6f5",
+          "image": "https://thumbnail.image.rakuten.co.jp/@0_gold/sankin-asaichi/images/jfd90186.jpg?_ex=128x128",
+          "postage_included": false,
+          "shipping_status": "extra_or_unknown",
+          "quantity": {
+            "count": 10,
+            "component_counts": [
+              10
+            ],
+            "unit_weight_g": 200.0,
+            "total_weight_g": 2000.0,
+            "confidence": 0.99,
+            "evidence": "200gx10食"
+          },
+          "unit_prices": {
+            "per_serving": 141.1,
+            "per_100g": 70.55
+          },
+          "comparison_metric": "per_serving",
+          "unit_label": "1食あたり",
+          "quantity_label": "合計2kg / 10食",
+          "promotion_mentioned": false,
+          "price_history": {
+            "observed_days": 23,
+            "previous_date": "2026-12-20",
+            "previous_price": 1411,
+            "previous_unit": 141.1,
+            "previous_label": "昨日比",
+            "price_delta": 0,
+            "unit_delta": 0.0,
+            "percent_delta": 0.0,
+            "lowest_30d_unit": 141.1,
+            "highest_30d_unit": 141.1,
+            "lowest_7d_unit": 141.1,
+            "highest_7d_unit": 141.1,
+            "trend_7d": "stable",
+            "is_30d_low": true,
+            "series_7d": [
+              {
+                "date": "2026-12-16",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-12-17",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-12-19",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-12-20",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-12-21",
+                "price": 1411,
+                "unit": 141.1
+              }
+            ],
+            "series_30d": [
+              {
+                "date": "2026-11-21",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-11-23",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-11-24",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-11-25",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-11-26",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-11-27",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-11-29",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-11-30",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-12-01",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-12-02",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-12-03",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-12-04",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-12-06",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-12-16",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-12-17",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-12-19",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-12-20",
+                "price": 1411,
+                "unit": 141.1
+              },
+              {
+                "date": "2026-12-21",
+                "price": 1411,
+                "unit": 141.1
               }
             ]
           }
@@ -46733,6 +46817,221 @@
           }
         },
         {
+          "id": "misono-support:10011036",
+          "raw_name": "ハウス食品 ビーフカレー シェフブレンド 中辛 180g×30袋入｜ 送料無料 カレー ビーフ レトルト ビーフカレー 中辛",
+          "name": "ハウス食品 ビーフカレー シェフブレンド 中辛 180g×30袋入｜ カレー ビーフ レトルト ビーフカレー 中辛",
+          "price": 5140,
+          "shop": "飲料 食品専門店 味園サポート",
+          "url": "https://hb.afl.rakuten.co.jp/hgc/g00q23do.7cx6mdeb.g00q23do.7cx6n015/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmisono-support%2Fa310-53%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fmisono-support%2Fi%2F10011036%2F&rafcid=wsc_i_is_006e7687-8b08-432e-85b9-5fee1b6bb6f5",
+          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/misono-support/cabinet/13818287/a310-53_marathon.jpg?_ex=128x128",
+          "postage_included": false,
+          "shipping_caption_evidence": "離島・一部地域は追加送料",
+          "shipping_status": "extra_or_unknown",
+          "quantity": {
+            "count": 30,
+            "component_counts": [
+              30
+            ],
+            "unit_weight_g": 180.0,
+            "total_weight_g": 5400.0,
+            "confidence": 0.99,
+            "evidence": "180gx30袋入"
+          },
+          "unit_prices": {
+            "per_serving": 171.33333333333334,
+            "per_100g": 95.18518518518519
+          },
+          "comparison_metric": "per_serving",
+          "unit_label": "1食あたり",
+          "quantity_label": "合計5.4kg / 30食",
+          "promotion_mentioned": false,
+          "price_history": {
+            "observed_days": 39,
+            "previous_date": "2026-12-19",
+            "previous_price": 5140,
+            "previous_unit": 171.33333333333334,
+            "previous_label": "前回比",
+            "price_delta": 0,
+            "unit_delta": 0.0,
+            "percent_delta": 0.0,
+            "lowest_30d_unit": 170.63333333333333,
+            "highest_30d_unit": 171.33333333333334,
+            "lowest_7d_unit": 170.63333333333333,
+            "highest_7d_unit": 171.33333333333334,
+            "trend_7d": "stable",
+            "is_30d_low": false,
+            "series_7d": [
+              {
+                "date": "2026-12-14",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-16",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-17",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-18",
+                "price": 5140,
+                "unit": 171.33333333333334
+              },
+              {
+                "date": "2026-12-19",
+                "price": 5140,
+                "unit": 171.33333333333334
+              },
+              {
+                "date": "2026-12-21",
+                "price": 5140,
+                "unit": 171.33333333333334
+              }
+            ],
+            "series_30d": [
+              {
+                "date": "2026-11-21",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-11-22",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-11-23",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-11-24",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-11-25",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-11-26",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-11-27",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-11-28",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-11-29",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-11-30",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-01",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-02",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-04",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-05",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-06",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-08",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-09",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-10",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-11",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-12",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-13",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-14",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-16",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-17",
+                "price": 5119,
+                "unit": 170.63333333333333
+              },
+              {
+                "date": "2026-12-18",
+                "price": 5140,
+                "unit": 171.33333333333334
+              },
+              {
+                "date": "2026-12-19",
+                "price": 5140,
+                "unit": 171.33333333333334
+              },
+              {
+                "date": "2026-12-21",
+                "price": 5140,
+                "unit": 171.33333333333334
+              }
+            ]
+          }
+        },
+        {
           "id": "misonoya:10013211",
           "raw_name": "ハウス食品 ビーフカレー シェフブレンド 中辛 180g×30袋入｜ 送料無料 カレー ビーフ レトルト ビーフカレー 中辛",
           "name": "ハウス食品 ビーフカレー シェフブレンド 中辛 180g×30袋入｜ カレー ビーフ レトルト ビーフカレー 中辛",
@@ -47398,6 +47697,136 @@
           }
         },
         {
+          "id": "nozomi-market:10101904",
+          "raw_name": "ハウス食品 ポークカレー 180g×30袋入｜ 送料無料 一般食品 レトルト カレー ポーク",
+          "name": "ハウス食品 ポークカレー 180g×30袋入｜ 一般食品 レトルト カレー ポーク",
+          "price": 6598,
+          "shop": "のぞみマーケット楽天市場店",
+          "url": "https://hb.afl.rakuten.co.jp/hgc/g00r1iqo.7cx6m46c.g00r1iqo.7cx6n261/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fnozomi-market%2Fa310-295%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fnozomi-market%2Fi%2F10101904%2F&rafcid=wsc_i_is_006e7687-8b08-432e-85b9-5fee1b6bb6f5",
+          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/nozomi-market/cabinet/202505_28/a310-295-1.jpg?_ex=128x128",
+          "postage_included": false,
+          "shipping_caption_evidence": "離島・一部地域は追加送料",
+          "shipping_status": "extra_or_unknown",
+          "quantity": {
+            "count": 30,
+            "component_counts": [
+              30
+            ],
+            "unit_weight_g": 180.0,
+            "total_weight_g": 5400.0,
+            "confidence": 0.99,
+            "evidence": "180gx30袋入"
+          },
+          "unit_prices": {
+            "per_serving": 219.93333333333334,
+            "per_100g": 122.18518518518519
+          },
+          "comparison_metric": "per_serving",
+          "unit_label": "1食あたり",
+          "quantity_label": "合計5.4kg / 30食",
+          "promotion_mentioned": false,
+          "price_history": {
+            "observed_days": 21,
+            "previous_date": "2026-12-16",
+            "previous_price": 6598,
+            "previous_unit": 219.93333333333334,
+            "previous_label": "前回比",
+            "price_delta": 0,
+            "unit_delta": 0.0,
+            "percent_delta": 0.0,
+            "lowest_30d_unit": 219.93333333333334,
+            "highest_30d_unit": 219.93333333333334,
+            "lowest_7d_unit": 219.93333333333334,
+            "highest_7d_unit": 219.93333333333334,
+            "trend_7d": "stable",
+            "is_30d_low": true,
+            "series_7d": [
+              {
+                "date": "2026-12-14",
+                "price": 6598,
+                "unit": 219.93333333333334
+              },
+              {
+                "date": "2026-12-16",
+                "price": 6598,
+                "unit": 219.93333333333334
+              },
+              {
+                "date": "2026-12-21",
+                "price": 6598,
+                "unit": 219.93333333333334
+              }
+            ],
+            "series_30d": [
+              {
+                "date": "2026-11-22",
+                "price": 6598,
+                "unit": 219.93333333333334
+              },
+              {
+                "date": "2026-11-24",
+                "price": 6598,
+                "unit": 219.93333333333334
+              },
+              {
+                "date": "2026-11-25",
+                "price": 6598,
+                "unit": 219.93333333333334
+              },
+              {
+                "date": "2026-11-30",
+                "price": 6598,
+                "unit": 219.93333333333334
+              },
+              {
+                "date": "2026-12-01",
+                "price": 6598,
+                "unit": 219.93333333333334
+              },
+              {
+                "date": "2026-12-02",
+                "price": 6598,
+                "unit": 219.93333333333334
+              },
+              {
+                "date": "2026-12-03",
+                "price": 6598,
+                "unit": 219.93333333333334
+              },
+              {
+                "date": "2026-12-04",
+                "price": 6598,
+                "unit": 219.93333333333334
+              },
+              {
+                "date": "2026-12-08",
+                "price": 6598,
+                "unit": 219.93333333333334
+              },
+              {
+                "date": "2026-12-10",
+                "price": 6598,
+                "unit": 219.93333333333334
+              },
+              {
+                "date": "2026-12-14",
+                "price": 6598,
+                "unit": 219.93333333333334
+              },
+              {
+                "date": "2026-12-16",
+                "price": 6598,
+                "unit": 219.93333333333334
+              },
+              {
+                "date": "2026-12-21",
+                "price": 6598,
+                "unit": 219.93333333333334
+              }
+            ]
+          }
+        },
+        {
           "id": "nozomi-market:10002556",
           "raw_name": "ハウス食品 ククレカレー 甘口 180g×30個入｜ 送料無料 一般食品 レトルト食品 カレー",
           "name": "ハウス食品 ククレカレー 甘口 180g×30個入｜ 一般食品 レトルト食品 カレー",
@@ -47628,135 +48057,6 @@
                 "date": "2026-12-21",
                 "price": 7182,
                 "unit": 239.4
-              }
-            ]
-          }
-        },
-        {
-          "id": "misonoya:10097030",
-          "raw_name": "ニチレイフーズ インド風 バターチキンカレー 180g×30袋入｜ 送料無料 一般食品 レトルト食品 カレー バター チキンカレー",
-          "name": "ニチレイフーズ インド風 バターチキンカレー 180g×30袋入｜ 一般食品 レトルト食品 カレー バター チキンカレー",
-          "price": 7506,
-          "shop": "MISONOYA楽天市場店",
-          "url": "https://hb.afl.rakuten.co.jp/hgc/g00qrf9o.7cx6mf08.g00qrf9o.7cx6n813/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmisonoya%2Fb34-57%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fmisonoya%2Fi%2F10097030%2F&rafcid=wsc_i_is_006e7687-8b08-432e-85b9-5fee1b6bb6f5",
-          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/misonoya/cabinet/13824372/b34-57_marathon.jpg?_ex=128x128",
-          "postage_included": false,
-          "shipping_status": "extra_or_unknown",
-          "quantity": {
-            "count": 30,
-            "component_counts": [
-              30
-            ],
-            "unit_weight_g": 180.0,
-            "total_weight_g": 5400.0,
-            "confidence": 0.99,
-            "evidence": "180gx30袋入"
-          },
-          "unit_prices": {
-            "per_serving": 250.2,
-            "per_100g": 139.0
-          },
-          "comparison_metric": "per_serving",
-          "unit_label": "1食あたり",
-          "quantity_label": "合計5.4kg / 30食",
-          "promotion_mentioned": false,
-          "price_history": {
-            "observed_days": 15,
-            "previous_date": "2026-12-19",
-            "previous_price": 7506,
-            "previous_unit": 250.2,
-            "previous_label": "前回比",
-            "price_delta": 0,
-            "unit_delta": 0.0,
-            "percent_delta": 0.0,
-            "lowest_30d_unit": 236.5,
-            "highest_30d_unit": 250.2,
-            "lowest_7d_unit": 250.2,
-            "highest_7d_unit": 250.2,
-            "trend_7d": "stable",
-            "is_30d_low": false,
-            "series_7d": [
-              {
-                "date": "2026-12-18",
-                "price": 7506,
-                "unit": 250.2
-              },
-              {
-                "date": "2026-12-19",
-                "price": 7506,
-                "unit": 250.2
-              },
-              {
-                "date": "2026-12-21",
-                "price": 7506,
-                "unit": 250.2
-              }
-            ],
-            "series_30d": [
-              {
-                "date": "2026-11-21",
-                "price": 7095,
-                "unit": 236.5
-              },
-              {
-                "date": "2026-11-22",
-                "price": 7095,
-                "unit": 236.5
-              },
-              {
-                "date": "2026-11-23",
-                "price": 7095,
-                "unit": 236.5
-              },
-              {
-                "date": "2026-11-24",
-                "price": 7095,
-                "unit": 236.5
-              },
-              {
-                "date": "2026-11-25",
-                "price": 7095,
-                "unit": 236.5
-              },
-              {
-                "date": "2026-11-28",
-                "price": 7484,
-                "unit": 249.46666666666667
-              },
-              {
-                "date": "2026-12-01",
-                "price": 7484,
-                "unit": 249.46666666666667
-              },
-              {
-                "date": "2026-12-02",
-                "price": 7484,
-                "unit": 249.46666666666667
-              },
-              {
-                "date": "2026-12-04",
-                "price": 7484,
-                "unit": 249.46666666666667
-              },
-              {
-                "date": "2026-12-11",
-                "price": 7484,
-                "unit": 249.46666666666667
-              },
-              {
-                "date": "2026-12-18",
-                "price": 7506,
-                "unit": 250.2
-              },
-              {
-                "date": "2026-12-19",
-                "price": 7506,
-                "unit": 250.2
-              },
-              {
-                "date": "2026-12-21",
-                "price": 7506,
-                "unit": 250.2
               }
             ]
           }
@@ -49145,415 +49445,25 @@
               }
             ]
           }
-        },
-        {
-          "id": "misono-support:10178097",
-          "raw_name": "富良野地方卸売市場 ゴロッとじゃがいもと厚切り豚バラのポークカレー 210g×40袋入｜ 送料無料 レトルト カレー ポークカレー 北海道 レンジ",
-          "name": "富良野地方卸売市場 ゴロッとじゃがいもと厚切り豚バラのポークカレー 210g×40袋入｜ レトルト カレー ポークカレー 北海道 レンジ",
-          "price": 11836,
-          "shop": "飲料 食品専門店 味園サポート",
-          "url": "https://hb.afl.rakuten.co.jp/hgc/g00q23do.7cx6mdeb.g00q23do.7cx6n015/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmisono-support%2Fa450-4%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fmisono-support%2Fi%2F10178097%2F&rafcid=wsc_i_is_006e7687-8b08-432e-85b9-5fee1b6bb6f5",
-          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/misono-support/cabinet/13819737/a450-4_marathon.jpg?_ex=128x128",
-          "postage_included": false,
-          "shipping_caption_evidence": "離島・一部地域は追加送料",
-          "shipping_status": "extra_or_unknown",
-          "quantity": {
-            "count": 40,
-            "component_counts": [
-              40
-            ],
-            "unit_weight_g": 210.0,
-            "total_weight_g": 8400.0,
-            "confidence": 0.99,
-            "evidence": "210gx40袋入"
-          },
-          "unit_prices": {
-            "per_serving": 295.9,
-            "per_100g": 140.9047619047619
-          },
-          "comparison_metric": "per_serving",
-          "unit_label": "1食あたり",
-          "quantity_label": "合計8.4kg / 40食",
-          "promotion_mentioned": false,
-          "price_history": {
-            "observed_days": 45,
-            "previous_date": "2026-12-20",
-            "previous_price": 11836,
-            "previous_unit": 295.9,
-            "previous_label": "昨日比",
-            "price_delta": 0,
-            "unit_delta": 0.0,
-            "percent_delta": 0.0,
-            "lowest_30d_unit": 295.375,
-            "highest_30d_unit": 295.9,
-            "lowest_7d_unit": 295.375,
-            "highest_7d_unit": 295.9,
-            "trend_7d": "stable",
-            "is_30d_low": false,
-            "series_7d": [
-              {
-                "date": "2026-12-14",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-16",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-17",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-18",
-                "price": 11836,
-                "unit": 295.9
-              },
-              {
-                "date": "2026-12-19",
-                "price": 11836,
-                "unit": 295.9
-              },
-              {
-                "date": "2026-12-20",
-                "price": 11836,
-                "unit": 295.9
-              },
-              {
-                "date": "2026-12-21",
-                "price": 11836,
-                "unit": 295.9
-              }
-            ],
-            "series_30d": [
-              {
-                "date": "2026-11-21",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-11-22",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-11-23",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-11-24",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-11-25",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-11-26",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-11-27",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-11-28",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-11-29",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-11-30",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-01",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-02",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-03",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-04",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-05",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-06",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-07",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-08",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-09",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-10",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-11",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-12",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-13",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-14",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-16",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-17",
-                "price": 11815,
-                "unit": 295.375
-              },
-              {
-                "date": "2026-12-18",
-                "price": 11836,
-                "unit": 295.9
-              },
-              {
-                "date": "2026-12-19",
-                "price": 11836,
-                "unit": 295.9
-              },
-              {
-                "date": "2026-12-20",
-                "price": 11836,
-                "unit": 295.9
-              },
-              {
-                "date": "2026-12-21",
-                "price": 11836,
-                "unit": 295.9
-              }
-            ]
-          }
-        },
-        {
-          "id": "misono-support:10013347",
-          "raw_name": "ハウス食品 ビーフとオニオンの欧風カレー 辛口 200g×30袋入｜ 送料無料 カレー レトルト 辛口",
-          "name": "ハウス食品 ビーフとオニオンの欧風カレー 辛口 200g×30袋入｜ カレー レトルト 辛口",
-          "price": 9028,
-          "shop": "飲料 食品専門店 味園サポート",
-          "url": "https://hb.afl.rakuten.co.jp/hgc/g00q23do.7cx6mdeb.g00q23do.7cx6n015/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmisono-support%2Fa310-129%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fmisono-support%2Fi%2F10013347%2F&rafcid=wsc_i_is_006e7687-8b08-432e-85b9-5fee1b6bb6f5",
-          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/misono-support/cabinet/13818287/a310-129_marathon.jpg?_ex=128x128",
-          "postage_included": false,
-          "shipping_caption_evidence": "離島・一部地域は追加送料",
-          "shipping_status": "extra_or_unknown",
-          "quantity": {
-            "count": 30,
-            "component_counts": [
-              30
-            ],
-            "unit_weight_g": 200.0,
-            "total_weight_g": 6000.0,
-            "confidence": 0.99,
-            "evidence": "200gx30袋入"
-          },
-          "unit_prices": {
-            "per_serving": 300.93333333333334,
-            "per_100g": 150.46666666666667
-          },
-          "comparison_metric": "per_serving",
-          "unit_label": "1食あたり",
-          "quantity_label": "合計6kg / 30食",
-          "promotion_mentioned": false,
-          "price_history": {
-            "observed_days": 27,
-            "previous_date": "2026-12-20",
-            "previous_price": 9028,
-            "previous_unit": 300.93333333333334,
-            "previous_label": "昨日比",
-            "price_delta": 0,
-            "unit_delta": 0.0,
-            "percent_delta": 0.0,
-            "lowest_30d_unit": 300.23333333333335,
-            "highest_30d_unit": 300.93333333333334,
-            "lowest_7d_unit": 300.23333333333335,
-            "highest_7d_unit": 300.93333333333334,
-            "trend_7d": "stable",
-            "is_30d_low": false,
-            "series_7d": [
-              {
-                "date": "2026-12-14",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-12-16",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-12-18",
-                "price": 9028,
-                "unit": 300.93333333333334
-              },
-              {
-                "date": "2026-12-20",
-                "price": 9028,
-                "unit": 300.93333333333334
-              },
-              {
-                "date": "2026-12-21",
-                "price": 9028,
-                "unit": 300.93333333333334
-              }
-            ],
-            "series_30d": [
-              {
-                "date": "2026-11-26",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-11-28",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-11-30",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-12-01",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-12-02",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-12-04",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-12-06",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-12-07",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-12-08",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-12-11",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-12-13",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-12-14",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-12-16",
-                "price": 9007,
-                "unit": 300.23333333333335
-              },
-              {
-                "date": "2026-12-18",
-                "price": 9028,
-                "unit": 300.93333333333334
-              },
-              {
-                "date": "2026-12-20",
-                "price": 9028,
-                "unit": 300.93333333333334
-              },
-              {
-                "date": "2026-12-21",
-                "price": 9028,
-                "unit": 300.93333333333334
-              }
-            ]
-          }
         }
       ],
       "quality_audit": {
         "fetch_errors": 0,
         "queries": 5,
         "fetched": 150,
-        "normalized": 53,
+        "normalized": 54,
         "exact_duplicates": 4,
         "practical_duplicates": 0,
-        "accepted_unique": 49,
+        "accepted_unique": 50,
         "included_available": 13,
-        "shipping_unknown_available": 36,
+        "shipping_unknown_available": 37,
         "displayed_included": 13,
         "displayed_shipping_unknown": 20,
         "reasons": {
-          "restricted_or_selectable_product": 50,
+          "restricted_or_selectable_product": 51,
           "ambiguous_quantity": 26,
-          "wrong_product_type": 12,
-          "limited_purchase": 3,
+          "wrong_product_type": 11,
+          "limited_purchase": 2,
           "missing_category_evidence": 6
         }
       }
@@ -54945,9 +54855,9 @@
         "displayed_shipping_unknown": 20,
         "reasons": {
           "wrong_product_type": 38,
+          "set_count_conflict": 57,
+          "ambiguous_quantity": 38,
           "restricted_or_selectable_product": 35,
-          "set_count_conflict": 56,
-          "ambiguous_quantity": 39,
           "missing_category_evidence": 10
         }
       }
@@ -60105,9 +60015,9 @@
         "displayed_shipping_unknown": 20,
         "reasons": {
           "missing_category_evidence": 8,
-          "wrong_product_type": 28,
+          "wrong_product_type": 27,
           "ambiguous_quantity": 18,
-          "restricted_or_selectable_product": 10
+          "restricted_or_selectable_product": 11
         }
       }
     },
@@ -65808,6 +65718,135 @@
       ],
       "shipping_unknown": [
         {
+          "id": "drink-market:10071893",
+          "raw_name": "麺有楽 讃岐うどん 500g×20袋入｜ 送料無料 うどん 乾麺 袋麺",
+          "name": "麺有楽 讃岐うどん 500g×20袋入｜ うどん 乾麺 袋麺",
+          "price": 6739,
+          "shop": "ドリンクマーケット",
+          "url": "https://hb.afl.rakuten.co.jp/hgc/g00s7wdo.7cx6mf7a.g00s7wdo.7cx6n171/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fdrink-market%2Fa523-8%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fdrink-market%2Fi%2F10071893%2F&rafcid=wsc_i_is_006e7687-8b08-432e-85b9-5fee1b6bb6f5",
+          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/drink-market/cabinet/202308_06/r3_a523-8-1.jpg?_ex=128x128",
+          "postage_included": false,
+          "shipping_status": "extra_or_unknown",
+          "quantity": {
+            "unit_weight_g": 500.0,
+            "total_weight_g": 10000.0,
+            "count": 20,
+            "component_counts": [
+              20
+            ],
+            "confidence": 0.99,
+            "evidence": "500gx20袋入"
+          },
+          "unit_prices": {
+            "per_100g": 67.39,
+            "per_kg": 673.9
+          },
+          "comparison_metric": "per_100g",
+          "unit_label": "100gあたり",
+          "quantity_label": "合計10kg / 20袋・個",
+          "promotion_mentioned": false,
+          "price_history": {
+            "observed_days": 11,
+            "previous_date": "2026-12-20",
+            "previous_price": 6739,
+            "previous_unit": 67.39,
+            "previous_label": "昨日比",
+            "price_delta": 0,
+            "unit_delta": 0.0,
+            "percent_delta": 0.0,
+            "lowest_30d_unit": 67.39,
+            "highest_30d_unit": 67.39,
+            "lowest_7d_unit": 67.39,
+            "highest_7d_unit": 67.39,
+            "trend_7d": "stable",
+            "is_30d_low": true,
+            "series_7d": [
+              {
+                "date": "2026-12-14",
+                "price": 6739,
+                "unit": 67.39
+              },
+              {
+                "date": "2026-12-16",
+                "price": 6739,
+                "unit": 67.39
+              },
+              {
+                "date": "2026-12-17",
+                "price": 6739,
+                "unit": 67.39
+              },
+              {
+                "date": "2026-12-20",
+                "price": 6739,
+                "unit": 67.39
+              },
+              {
+                "date": "2026-12-21",
+                "price": 6739,
+                "unit": 67.39
+              }
+            ],
+            "series_30d": [
+              {
+                "date": "2026-12-05",
+                "price": 6739,
+                "unit": 67.39
+              },
+              {
+                "date": "2026-12-06",
+                "price": 6739,
+                "unit": 67.39
+              },
+              {
+                "date": "2026-12-08",
+                "price": 6739,
+                "unit": 67.39
+              },
+              {
+                "date": "2026-12-09",
+                "price": 6739,
+                "unit": 67.39
+              },
+              {
+                "date": "2026-12-12",
+                "price": 6739,
+                "unit": 67.39
+              },
+              {
+                "date": "2026-12-13",
+                "price": 6739,
+                "unit": 67.39
+              },
+              {
+                "date": "2026-12-14",
+                "price": 6739,
+                "unit": 67.39
+              },
+              {
+                "date": "2026-12-16",
+                "price": 6739,
+                "unit": 67.39
+              },
+              {
+                "date": "2026-12-17",
+                "price": 6739,
+                "unit": 67.39
+              },
+              {
+                "date": "2026-12-20",
+                "price": 6739,
+                "unit": 67.39
+              },
+              {
+                "date": "2026-12-21",
+                "price": 6739,
+                "unit": 67.39
+              }
+            ]
+          }
+        },
+        {
           "id": "misono-support:10157105",
           "raw_name": "麺有楽 讃岐うどん 500g×20袋入｜ 送料無料 うどん 乾麺 袋麺",
           "name": "麺有楽 讃岐うどん 500g×20袋入｜ うどん 乾麺 袋麺",
@@ -67307,6 +67346,160 @@
           }
         },
         {
+          "id": "yamagatamaru:10006368",
+          "raw_name": "うどん 乾麺 山形の味 うどん 200g x20袋入 送料無料 酒井製麺 昼ごはん 買い置き 保存食 常備食 非常食",
+          "name": "うどん 乾麺 山形の味 うどん 200g x20袋入 酒井製麺 昼ごはん 買い置き 保存食 常備食 非常食",
+          "price": 5616,
+          "shop": "まるごと山形",
+          "url": "https://hb.afl.rakuten.co.jp/hgc/g00pyv3o.7cx6m857.g00pyv3o.7cx6nb42/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fyamagatamaru%2F4966205030067-20%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fyamagatamaru%2Fi%2F10006368%2F&rafcid=wsc_i_is_006e7687-8b08-432e-85b9-5fee1b6bb6f5",
+          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/yamagatamaru/cabinet/goq002/6948_1.jpg?_ex=128x128",
+          "postage_included": false,
+          "shipping_status": "extra_or_unknown",
+          "quantity": {
+            "unit_weight_g": 200.0,
+            "total_weight_g": 4000.0,
+            "count": 20,
+            "component_counts": [
+              20
+            ],
+            "confidence": 0.99,
+            "evidence": "200g x20袋入"
+          },
+          "unit_prices": {
+            "per_100g": 140.4,
+            "per_kg": 1404.0
+          },
+          "comparison_metric": "per_100g",
+          "unit_label": "100gあたり",
+          "quantity_label": "合計4kg / 20袋・個",
+          "promotion_mentioned": false,
+          "price_history": {
+            "observed_days": 15,
+            "previous_date": "2026-12-20",
+            "previous_price": 5616,
+            "previous_unit": 140.4,
+            "previous_label": "昨日比",
+            "price_delta": 0,
+            "unit_delta": 0.0,
+            "percent_delta": 0.0,
+            "lowest_30d_unit": 140.4,
+            "highest_30d_unit": 140.4,
+            "lowest_7d_unit": 140.4,
+            "highest_7d_unit": 140.4,
+            "trend_7d": "stable",
+            "is_30d_low": true,
+            "series_7d": [
+              {
+                "date": "2026-12-14",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-16",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-17",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-19",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-20",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-21",
+                "price": 5616,
+                "unit": 140.4
+              }
+            ],
+            "series_30d": [
+              {
+                "date": "2026-12-05",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-06",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-07",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-08",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-09",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-10",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-11",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-12",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-13",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-14",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-16",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-17",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-19",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-20",
+                "price": 5616,
+                "unit": 140.4
+              },
+              {
+                "date": "2026-12-21",
+                "price": 5616,
+                "unit": 140.4
+              }
+            ]
+          }
+        },
+        {
           "id": "mameya-sanei:10000482",
           "raw_name": "【宅配便】京家 稲庭手もみうどん【800g】稲庭うどん 切り落とし うどん 乾麺",
           "name": "【宅配便】京家 稲庭手もみうどん【800g】稲庭うどん 切り落とし うどん 乾麺",
@@ -68179,6 +68372,105 @@
           }
         },
         {
+          "id": "jyuumonjiya:10000526",
+          "raw_name": "のりうどん 海苔うどん 東松島市 名産 200g×4袋セット 乾麺 メール便送料無料 10万円でできるかな サンドウィッチマン hsk 宮城県WEB物産展",
+          "name": "のりうどん 海苔うどん 東松島市 名産 200g×4袋セット 乾麺 メール便送料無料 10万円でできるかな サンドウィッチマン hsk 宮城県WEB物産展",
+          "price": 2780,
+          "shop": "味の匠 十文字屋商店",
+          "url": "https://hb.afl.rakuten.co.jp/hgc/g00s4awo.7cx6m550.g00s4awo.7cx6nd8d/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fjyuumonjiya%2Fnori-udon_5%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fjyuumonjiya%2Fi%2F10000526%2F&rafcid=wsc_i_is_006e7687-8b08-432e-85b9-5fee1b6bb6f5",
+          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/jyuumonjiya/cabinet/noriudon/thum_nrudn4p.jpg?_ex=128x128",
+          "postage_included": false,
+          "shipping_status": "extra_or_unknown",
+          "quantity": {
+            "unit_weight_g": 200.0,
+            "total_weight_g": 800.0,
+            "count": 4,
+            "component_counts": [
+              4
+            ],
+            "confidence": 0.99,
+            "evidence": "200gx4袋"
+          },
+          "unit_prices": {
+            "per_100g": 347.5,
+            "per_kg": 3475.0
+          },
+          "comparison_metric": "per_100g",
+          "unit_label": "100gあたり",
+          "quantity_label": "合計800g / 4袋・個",
+          "promotion_mentioned": false,
+          "price_history": {
+            "observed_days": 6,
+            "previous_date": "2026-12-19",
+            "previous_price": 2780,
+            "previous_unit": 347.5,
+            "previous_label": "前回比",
+            "price_delta": 0,
+            "unit_delta": 0.0,
+            "percent_delta": 0.0,
+            "lowest_30d_unit": 347.5,
+            "highest_30d_unit": 347.5,
+            "lowest_7d_unit": 347.5,
+            "highest_7d_unit": 347.5,
+            "trend_7d": "stable",
+            "is_30d_low": true,
+            "series_7d": [
+              {
+                "date": "2026-12-16",
+                "price": 2780,
+                "unit": 347.5
+              },
+              {
+                "date": "2026-12-18",
+                "price": 2780,
+                "unit": 347.5
+              },
+              {
+                "date": "2026-12-19",
+                "price": 2780,
+                "unit": 347.5
+              },
+              {
+                "date": "2026-12-21",
+                "price": 2780,
+                "unit": 347.5
+              }
+            ],
+            "series_30d": [
+              {
+                "date": "2026-12-08",
+                "price": 2780,
+                "unit": 347.5
+              },
+              {
+                "date": "2026-12-10",
+                "price": 2780,
+                "unit": 347.5
+              },
+              {
+                "date": "2026-12-16",
+                "price": 2780,
+                "unit": 347.5
+              },
+              {
+                "date": "2026-12-18",
+                "price": 2780,
+                "unit": 347.5
+              },
+              {
+                "date": "2026-12-19",
+                "price": 2780,
+                "unit": 347.5
+              },
+              {
+                "date": "2026-12-21",
+                "price": 2780,
+                "unit": 347.5
+              }
+            ]
+          }
+        },
+        {
           "id": "jyuumonjiya:10000525",
           "raw_name": "のりうどん 海苔うどん 東松島市 名産 200g×3袋セット 乾麺 メール便送料無料 満天☆青空レストラン 10万円でできるかな サンドウィッチマン hsk 宮城県WEB物産展",
           "name": "のりうどん 海苔うどん 東松島市 名産 200g×3袋セット 乾麺 メール便送料無料 満天☆青空レストラン 10万円でできるかな サンドウィッチマン hsk 宮城県WEB物産展",
@@ -68321,24 +68613,183 @@
               }
             ]
           }
+        },
+        {
+          "id": "jyuumonjiya:10000565",
+          "raw_name": "のりうどん 海苔うどん 東松島市 名産 200g×2袋セット 乾麺 メール便送料無料 満天☆青空レストラン 10万円でできるかな サンドウィッチマン hsk",
+          "name": "のりうどん 海苔うどん 東松島市 名産 200g×2袋セット 乾麺 メール便送料無料 満天☆青空レストラン 10万円でできるかな サンドウィッチマン hsk",
+          "price": 1580,
+          "shop": "味の匠 十文字屋商店",
+          "url": "https://hb.afl.rakuten.co.jp/hgc/g00s4awo.7cx6m550.g00s4awo.7cx6nd8d/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fjyuumonjiya%2Fnori-udon_2%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fjyuumonjiya%2Fi%2F10000565%2F&rafcid=wsc_i_is_006e7687-8b08-432e-85b9-5fee1b6bb6f5",
+          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/jyuumonjiya/cabinet/noriudon/thumb-2-a.jpg?_ex=128x128",
+          "postage_included": false,
+          "shipping_status": "extra_or_unknown",
+          "quantity": {
+            "unit_weight_g": 200.0,
+            "total_weight_g": 400.0,
+            "count": 2,
+            "component_counts": [
+              2
+            ],
+            "confidence": 0.99,
+            "evidence": "200gx2袋"
+          },
+          "unit_prices": {
+            "per_100g": 395.0,
+            "per_kg": 3950.0
+          },
+          "comparison_metric": "per_100g",
+          "unit_label": "100gあたり",
+          "quantity_label": "合計400g / 2袋・個",
+          "promotion_mentioned": false,
+          "price_history": {
+            "observed_days": 15,
+            "previous_date": "2026-12-20",
+            "previous_price": 1580,
+            "previous_unit": 395.0,
+            "previous_label": "昨日比",
+            "price_delta": 0,
+            "unit_delta": 0.0,
+            "percent_delta": 0.0,
+            "lowest_30d_unit": 395.0,
+            "highest_30d_unit": 395.0,
+            "lowest_7d_unit": 395.0,
+            "highest_7d_unit": 395.0,
+            "trend_7d": "stable",
+            "is_30d_low": true,
+            "series_7d": [
+              {
+                "date": "2026-12-14",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-16",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-17",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-18",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-19",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-20",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-21",
+                "price": 1580,
+                "unit": 395.0
+              }
+            ],
+            "series_30d": [
+              {
+                "date": "2026-12-04",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-06",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-07",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-08",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-09",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-10",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-12",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-13",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-14",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-16",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-17",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-18",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-19",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-20",
+                "price": 1580,
+                "unit": 395.0
+              },
+              {
+                "date": "2026-12-21",
+                "price": 1580,
+                "unit": 395.0
+              }
+            ]
+          }
         }
       ],
       "quality_audit": {
         "fetch_errors": 0,
         "queries": 6,
         "fetched": 151,
-        "normalized": 25,
-        "exact_duplicates": 3,
+        "normalized": 30,
+        "exact_duplicates": 4,
         "practical_duplicates": 0,
-        "accepted_unique": 22,
+        "accepted_unique": 26,
         "included_available": 6,
-        "shipping_unknown_available": 16,
+        "shipping_unknown_available": 20,
         "displayed_included": 6,
-        "displayed_shipping_unknown": 16,
+        "displayed_shipping_unknown": 20,
         "reasons": {
           "restricted_or_selectable_product": 72,
-          "missing_category_evidence": 12,
-          "ambiguous_quantity": 37,
+          "missing_category_evidence": 11,
+          "ambiguous_quantity": 33,
           "wrong_product_type": 3,
           "limited_purchase": 2
         }
@@ -72068,8 +72519,8 @@
         "reasons": {
           "wrong_product_type": 14,
           "ambiguous_quantity": 19,
-          "missing_category_evidence": 26,
-          "restricted_or_selectable_product": 8
+          "missing_category_evidence": 25,
+          "restricted_or_selectable_product": 9
         }
       }
     },
@@ -73319,151 +73770,6 @@
               },
               {
                 "date": "2026-12-19",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-20",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-21",
-                "price": 5400,
-                "unit": 66.66666666666667
-              }
-            ]
-          }
-        },
-        {
-          "id": "nozomi-market:10079123",
-          "raw_name": "麺有楽 そうめん 270g×30袋入｜ 送料無料 そうめん 乾麺 袋麺",
-          "name": "麺有楽 そうめん 270g×30袋入｜ そうめん 乾麺 袋麺",
-          "price": 5400,
-          "shop": "のぞみマーケット楽天市場店",
-          "url": "https://hb.afl.rakuten.co.jp/hgc/g00r1iqo.7cx6m46c.g00r1iqo.7cx6n261/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fnozomi-market%2Fa523-1%2F&m=http%3A%2F%2Fm.rakuten.co.jp%2Fnozomi-market%2Fi%2F10079123%2F&rafcid=wsc_i_is_006e7687-8b08-432e-85b9-5fee1b6bb6f5",
-          "image": "https://thumbnail.image.rakuten.co.jp/@0_mall/nozomi-market/cabinet/202308_06/r3_a523-1-1.jpg?_ex=128x128",
-          "postage_included": false,
-          "shipping_caption_evidence": "離島・一部地域は追加送料",
-          "shipping_status": "extra_or_unknown",
-          "quantity": {
-            "unit_weight_g": 270.0,
-            "total_weight_g": 8100.0,
-            "count": 30,
-            "component_counts": [
-              30
-            ],
-            "confidence": 0.99,
-            "evidence": "270gx30袋入"
-          },
-          "unit_prices": {
-            "per_100g": 66.66666666666667,
-            "per_kg": 666.6666666666667
-          },
-          "comparison_metric": "per_100g",
-          "unit_label": "100gあたり",
-          "quantity_label": "合計8.1kg / 30袋・個",
-          "promotion_mentioned": false,
-          "price_history": {
-            "observed_days": 13,
-            "previous_date": "2026-12-20",
-            "previous_price": 5400,
-            "previous_unit": 66.66666666666667,
-            "previous_label": "昨日比",
-            "price_delta": 0,
-            "unit_delta": 0.0,
-            "percent_delta": 0.0,
-            "lowest_30d_unit": 66.66666666666667,
-            "highest_30d_unit": 66.66666666666667,
-            "lowest_7d_unit": 66.66666666666667,
-            "highest_7d_unit": 66.66666666666667,
-            "trend_7d": "stable",
-            "is_30d_low": true,
-            "series_7d": [
-              {
-                "date": "2026-12-14",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-16",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-17",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-18",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-20",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-21",
-                "price": 5400,
-                "unit": 66.66666666666667
-              }
-            ],
-            "series_30d": [
-              {
-                "date": "2026-12-07",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-08",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-09",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-10",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-11",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-12",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-13",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-14",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-16",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-17",
-                "price": 5400,
-                "unit": 66.66666666666667
-              },
-              {
-                "date": "2026-12-18",
                 "price": 5400,
                 "unit": 66.66666666666667
               },
@@ -75713,13 +76019,13 @@
         "queries": 7,
         "fetched": 210,
         "normalized": 24,
-        "exact_duplicates": 1,
+        "exact_duplicates": 2,
         "practical_duplicates": 0,
-        "accepted_unique": 23,
+        "accepted_unique": 22,
         "included_available": 7,
-        "shipping_unknown_available": 16,
+        "shipping_unknown_available": 15,
         "displayed_included": 7,
-        "displayed_shipping_unknown": 16,
+        "displayed_shipping_unknown": 15,
         "reasons": {
           "restricted_or_selectable_product": 128,
           "wrong_product_type": 12,
