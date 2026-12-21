@@ -86,6 +86,7 @@ jobs:
           fi
           rm -rf cf-dist && mkdir -p cf-dist
           cp -R site cf-dist/food-cost-jp
+          cp cloudflare/root/robots.txt cloudflare/root/index.html cf-dist/
           npx --yes wrangler@4 deploy --config cloudflare/wrangler.jsonc
 
       - name: Publish moved pages to the former address (Pages branch)

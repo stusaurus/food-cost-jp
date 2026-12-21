@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://choice-kurashi.com/food-cost-jp/sitemap.xml
