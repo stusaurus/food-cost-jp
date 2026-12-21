@@ -11,7 +11,11 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
   },
+  // Until the other sites move, the food Worker also answers the domain root
+  // (/robots.txt and /) so crawlers do not get a 522 for robots.txt.
   "routes": [
+    { "pattern": "choice-kurashi.com/robots.txt", "zone_name": "choice-kurashi.com" },
+    { "pattern": "choice-kurashi.com/", "zone_name": "choice-kurashi.com" },
     { "pattern": "choice-kurashi.com/food-cost-jp", "zone_name": "choice-kurashi.com" },
     { "pattern": "choice-kurashi.com/food-cost-jp/*", "zone_name": "choice-kurashi.com" }
   ]
