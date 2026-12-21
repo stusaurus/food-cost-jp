@@ -99,7 +99,7 @@ async function checkBoxSizes(page, categoryUrl, catalog, width) {
    await checkBoxSizes(page,new URL('../../categories/pack-rice/',url).href+'?test=1',snapshot.categories['pack-rice'],width);
    await page.locator('[data-rice-stock-input]').fill('0');
    const cards=page.locator('.podium-card');assert.equal(await cards.count(),3);
-   const canonical=await page.locator('link[rel=canonical]').getAttribute('href');assert.equal(canonical,'https://stusaurus.github.io/food-cost-jp/guides/pack-rice-24-servings-cost/');
+   const canonical=await page.locator('link[rel=canonical]').getAttribute('href');assert.equal(canonical,'https://choice-kurashi.com/food-cost-jp/guides/pack-rice-24-servings-cost/');
    for(let i=0;i<3;i++){
     const text=await cards.nth(i).locator('.podium-size-comparison').innerText();
     assert(text.includes('1食 '+expected[i].quantity.unit_weight_g+'g'));

@@ -11,7 +11,7 @@ const pixel = 'https://www19.a8.net/0.gif?a8mat=4BGCF1+8J7R8Q+57YO+5YJRM';
 function boot(query = '?test=1') {
   const events = [];
   const dom = new JSDOM(fs.readFileSync(file,'utf8'), {
-    url: 'https://stusaurus.github.io/food-cost-jp/guides/family-meal-delivery-budget/' + query,
+    url: 'https://choice-kurashi.com/food-cost-jp/guides/family-meal-delivery-budget/' + query,
     runScripts: 'dangerously',
     beforeParse(window) { window.gtag = (...args) => events.push(args); }
   });

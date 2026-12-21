@@ -8,7 +8,7 @@ import html
 import math
 
 SLUG = "water-server-vs-bottled-water"
-BASE = "https://stusaurus.github.io/food-cost-jp/"
+BASE = "https://choice-kurashi.com/food-cost-jp/"
 URL = BASE + "guides/" + SLUG + "/"
 MARKER = '<!-- water-cost-decision-pilot-v1 -->'
 
@@ -119,7 +119,7 @@ def page(analytics_markup="", water_offers=None, checked_at=None):
 <title>ウォーターサーバーとペットボトルはどっちが安い？年間費用を比較｜食品コスパ比較</title>
 <meta name="description" content="ペットボトル水のケース価格・送料と、ウォーターサーバーの月額・水代・電気代・初期費用を入力。家族の水使用量から1年間の実支出と余剰水を比較できる無料計算機です。">
 <meta name="robots" content="index,follow">
-<link rel="canonical" href="https://stusaurus.github.io/food-cost-jp/guides/water-server-vs-bottled-water/">
+<link rel="canonical" href="https://choice-kurashi.com/food-cost-jp/guides/water-server-vs-bottled-water/">
 <style>
 :root{--bg:#f7f3e9;--paper:#fffdf8;--green:#285242;--ink:#263b31;--line:#dedbca;--muted:#58675d}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif;line-height:1.75}
@@ -162,7 +162,7 @@ ul{padding-left:24px}li{margin:9px 0}
 #bottle-source-note{margin-top:12px}
 @media(max-width:640px){.cols,.metrics{grid-template-columns:1fr}.brand .tag{display:none}.wrap{padding:15px 14px 50px}}
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"ウォーターサーバーとペットボトルの年間費用比較","url":"https://stusaurus.github.io/food-cost-jp/guides/water-server-vs-bottled-water/","description":"入力値だけで両方式の費用を計算する無料比較ツール"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"ウォーターサーバーとペットボトルの年間費用比較","url":"https://choice-kurashi.com/food-cost-jp/guides/water-server-vs-bottled-water/","description":"入力値だけで両方式の費用を計算する無料比較ツール"}</script>
 </head>
 <body>
 <div class="wrap">

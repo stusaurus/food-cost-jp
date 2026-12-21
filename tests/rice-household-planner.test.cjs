@@ -12,7 +12,7 @@ function boot() {
   const html = fs.readFileSync(page, 'utf8');
   const events = [];
   const dom = new JSDOM(html, {
-    url: 'https://stusaurus.github.io/food-cost-jp/guides/rice-5kg-10kg-household-plan/?test=1',
+    url: 'https://choice-kurashi.com/food-cost-jp/guides/rice-5kg-10kg-household-plan/?test=1',
     runScripts: 'dangerously',
     beforeParse(window) {
       window.gtag = (...args) => events.push(args);
@@ -142,7 +142,7 @@ test('a missing verified seller pair keeps calculating kg and set counts, never 
   }
   const events = [];
   const dom = new JSDOM(html, {
-    url: 'https://stusaurus.github.io/food-cost-jp/guides/rice-5kg-10kg-household-plan/?test=1',
+    url: 'https://choice-kurashi.com/food-cost-jp/guides/rice-5kg-10kg-household-plan/?test=1',
     runScripts: 'dangerously',
     beforeParse(window) { window.gtag = (...args) => events.push(args); }
   });
@@ -172,7 +172,7 @@ test('a missing verified seller pair keeps calculating kg and set counts, never 
 test('client-side expiry removes stale offers, totals and outgoing links without breaking quantity calculation', {skip: !sellerBacked}, () => {
   const html = generated.replace(/data-checked-at="[^"]*"/, 'data-checked-at="2026-11-19T08:00:00+09:00"');
   const dom = new JSDOM(html, {
-    url:'https://stusaurus.github.io/food-cost-jp/guides/rice-5kg-10kg-household-plan/?test=1',
+    url:'https://choice-kurashi.com/food-cost-jp/guides/rice-5kg-10kg-household-plan/?test=1',
     runScripts:'dangerously',
     beforeParse(window) { window.Date.now = () => Date.parse('2026-11-22T12:00:00+09:00'); }
   });

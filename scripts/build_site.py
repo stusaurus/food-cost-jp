@@ -33,7 +33,12 @@ from marketplace_comparison import (collect_pair, collect_expansion_pair, render
                                     ADDITIONAL_QUERY_LIMIT, collect_additional_pair)
 
 SITE_ID = "food_cost_jp"
-SITE_URL = "https://stusaurus.github.io/food-cost-jp/"
+SITE_URL = "https://choice-kurashi.com/food-cost-jp/"
+# The Rakuten Web Service app is registered with the former public address.
+# Keep sending that registered origin/referrer to the API until the app
+# registration itself is updated; the public pages use SITE_URL above.
+RAKUTEN_API_ORIGIN = "https://stusaurus.github.io"
+RAKUTEN_API_REFERER = "https://stusaurus.github.io/food-cost-jp/"
 API_URL = "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701"
 OUT = Path("site")
 HISTORY_SOURCE = Path("data/price-history.json")
@@ -468,8 +473,8 @@ def fetch(query: str) -> list[dict]:
         API_URL + "?" + urllib.parse.urlencode(params),
         headers={
             "accessKey": ACCESS_KEY,
-            "Origin": "https://stusaurus.github.io",
-            "Referer": SITE_URL,
+            "Origin": RAKUTEN_API_ORIGIN,
+            "Referer": RAKUTEN_API_REFERER,
             "User-Agent": "food-cost-jp/0.1",
         },
     )

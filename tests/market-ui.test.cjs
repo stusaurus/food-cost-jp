@@ -7,7 +7,7 @@ const source=fs.readFileSync('site/index.html','utf8').replace(/<script\b[^>]*sr
 // can be collected before the next full catalog is parsed.
 test.afterEach(() => new Promise(resolve => setImmediate(resolve)));
 
-function boot(html=source,url='https://stusaurus.github.io/food-cost-jp/?test=1'){
+function boot(html=source,url='https://choice-kurashi.com/food-cost-jp/?test=1'){
  const events=[];
  const instrumented=html.replace('</head>', '<script>window.gtag=(...args)=>window.__testEvents.push(args);</script></head>');
  const dom=new JSDOM(instrumented,{url,runScripts:'dangerously',beforeParse(w){w.__testEvents=events;w.scrollTo=()=>{};w.gtag=(...args)=>events.push(args);}});
@@ -55,7 +55,7 @@ test('price history 7 / 30 days remains interactive',()=>{
 
 test('carbonated stock landing and later filtering consistently use total volume',()=>{
  const html=fs.readFileSync('site/categories/carbonated-water/index.html','utf8').replace(/<script\b[^>]*src=[^>]*>[\s\S]*?<\/script>/gi,'');
- const b=boot(html,'https://stusaurus.github.io/food-cost-jp/categories/carbonated-water/?pick=large');
+ const b=boot(html,'https://choice-kurashi.com/food-cost-jp/categories/carbonated-water/?pick=large');
  const root=b.d.querySelector('[data-comparison]'),filter=root.querySelector('[data-filter]');
  assert.equal(filter.querySelector('[value=large]').textContent,'合計12L超');
  for(const row of root.querySelectorAll('tbody tr'))assert.equal(row.hidden,row.dataset.shoppingBucket!=='large');
@@ -142,12 +142,12 @@ test('saved and comparison modal affiliate clicks retain complete attribution',(
 
 test('operator flag is set before GA config, reset works and storage errors are safe',()=>{
  for(const flag of ['1','0']){
-  const b=boot(source,'https://stusaurus.github.io/food-cost-jp/?test='+flag);
+  const b=boot(source,'https://choice-kurashi.com/food-cost-jp/?test='+flag);
   const config=b.events.find(e=>e[0]==='config');assert.ok(config,'snapshot must render with GA measurement ID');assert.equal(config[2].operator_test,flag);
   assert.ok(!b.dom.window.location.search.includes('test='));b.dom.window.close();
  }
  const events=[];
- const dom=new JSDOM(source,{url:'https://stusaurus.github.io/food-cost-jp/?test=1',runScripts:'dangerously',beforeParse(w){w.gtag=(...args)=>events.push(args);Object.defineProperty(w,'localStorage',{get(){throw Error('denied')}})}});
+ const dom=new JSDOM(source,{url:'https://choice-kurashi.com/food-cost-jp/?test=1',runScripts:'dangerously',beforeParse(w){w.gtag=(...args)=>events.push(args);Object.defineProperty(w,'localStorage',{get(){throw Error('denied')}})}});
  assert.equal(events.find(e=>e[0]==='config')[2].operator_test,'1');dom.window.close();
 });
 
@@ -155,7 +155,7 @@ test('saved watch uses latest prices, tracks affiliate clicks, and hides unavail
  const data=JSON.parse(fs.readFileSync('site/data/products.json','utf8')),live=data.categories.rice.included[0],events=[];
  const stored=[{id:live.id,name:'Old price',category:'rice',price:1,unit:1},{id:'missing:item',name:'Missing',category:'rice',price:1}];
  const html=fs.readFileSync('site/saved/index.html','utf8').replace(/<script\b[^>]*src=[^>]*>[\s\S]*?<\/script>/gi,'');
- const dom=new JSDOM(html,{url:'https://stusaurus.github.io/food-cost-jp/saved/?test=1',runScripts:'dangerously',beforeParse(w){w.localStorage.setItem('food_cost_saved_v1',JSON.stringify(stored));w.gtag=(...args)=>events.push(args);w.fetch=async()=>({ok:true,json:async()=>data})}});
+ const dom=new JSDOM(html,{url:'https://choice-kurashi.com/food-cost-jp/saved/?test=1',runScripts:'dangerously',beforeParse(w){w.localStorage.setItem('food_cost_saved_v1',JSON.stringify(stored));w.gtag=(...args)=>events.push(args);w.fetch=async()=>({ok:true,json:async()=>data})}});
  await new Promise(resolve=>setImmediate(resolve));const d=dom.window.document;
  const links=d.querySelectorAll('[data-watch-list] [data-affiliate]');assert.equal(links.length,1);assert.equal(links[0].dataset.productId,live.id);
  assert.ok(d.querySelector('[data-watch-list]').textContent.includes(live.price.toLocaleString('ja-JP')));
@@ -167,7 +167,7 @@ test('saved watch uses latest prices, tracks affiliate clicks, and hides unavail
 test('old comparison entries refresh quantity, unit, shipping and price from current data',async()=>{
  const data=JSON.parse(fs.readFileSync('site/data/products.json','utf8')),x=data.categories.rice.included[0];
  const original=JSON.parse(JSON.stringify(data));original.categories.rice.included[0]={...x,price:x.price+100,quantity_label:'更新後の容量',shipping_status:'extra_or_unknown'};
- const dom=new JSDOM(source,{url:'https://stusaurus.github.io/food-cost-jp/?test=1',runScripts:'dangerously',beforeParse(w){w.localStorage.setItem('food_cost_compare_v1',JSON.stringify([{id:x.id,category:'rice',price:1,unit:1,quantity:'old'}]));w.fetch=async()=>({ok:true,json:async()=>original})}});
+ const dom=new JSDOM(source,{url:'https://choice-kurashi.com/food-cost-jp/?test=1',runScripts:'dangerously',beforeParse(w){w.localStorage.setItem('food_cost_compare_v1',JSON.stringify([{id:x.id,category:'rice',price:1,unit:1,quantity:'old'}]));w.fetch=async()=>({ok:true,json:async()=>original})}});
  await new Promise(resolve=>setImmediate(resolve));const stored=JSON.parse(dom.window.localStorage.getItem('food_cost_compare_v1'))[0];
  assert.equal(stored.price,x.price+100);assert.equal(stored.quantity,'更新後の容量');assert.equal(stored.shipping,'extra_or_unknown');assert.equal(stored.verified,true);dom.window.close();
 });
@@ -227,7 +227,7 @@ test('invalid or obsolete remembered category cannot hijack food recommendation 
 
 test('filtering still works without sending typed search text to GA4',()=>{
  const html=fs.readFileSync('site/categories/pack-rice/index.html','utf8').replace(/<script\b[^>]*src=[^>]*>[\s\S]*?<\/script>/gi,'');
- const b=boot(html,'https://stusaurus.github.io/food-cost-jp/categories/pack-rice/');
+ const b=boot(html,'https://choice-kurashi.com/food-cost-jp/categories/pack-rice/');
  const root=b.d.querySelector('[data-comparison]'),input=root?.querySelector('[data-search]');
  assert.ok(input,'published category should expose searchable comparison');
  const raw='private.person@example.com';

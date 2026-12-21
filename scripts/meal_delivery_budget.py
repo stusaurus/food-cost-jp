@@ -8,7 +8,7 @@ from pathlib import Path
 import html
 
 SLUG = "family-meal-delivery-budget"
-BASE = "https://stusaurus.github.io/food-cost-jp/"
+BASE = "https://choice-kurashi.com/food-cost-jp/"
 URL = BASE + "guides/" + SLUG + "/"
 MARKER = "<!-- chef-muten-family-budget-entry-v1 -->"
 
@@ -35,8 +35,8 @@ def page(analytics_markup=""):
 <title>冷蔵つくりおき宅配の料金はいくら？初回・送料・4週間の支払総額を計算｜食品コスパ比較</title>
 <meta name="description" content="シェフの無添つくりおきなど冷蔵宅配おかずを検討する家庭向け。初回価格・通常価格・送料・配送回数を入力して4週間の実際の支払総額と家族の夕食1回あたりの目安を計算。">
 <meta name="robots" content="index,follow">
-<link rel="canonical" href="https://stusaurus.github.io/food-cost-jp/guides/family-meal-delivery-budget/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"食品コスパ比較","item":"https://stusaurus.github.io/food-cost-jp/"},{"@type":"ListItem","position":2,"name":"つくりおき宅配の料金計算","item":"https://stusaurus.github.io/food-cost-jp/guides/family-meal-delivery-budget/"}]}</script>
+<link rel="canonical" href="https://choice-kurashi.com/food-cost-jp/guides/family-meal-delivery-budget/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"食品コスパ比較","item":"https://choice-kurashi.com/food-cost-jp/"},{"@type":"ListItem","position":2,"name":"つくりおき宅配の料金計算","item":"https://choice-kurashi.com/food-cost-jp/guides/family-meal-delivery-budget/"}]}</script>
 <style>
 :root{--ink:#283b30;--muted:#52665b;--bg:#f7f4ed;--paper:#fffefa;--line:#dedfd4;--green:#286047}
 *{box-sizing:border-box}
@@ -90,7 +90,7 @@ ul{padding-left:22px}li{margin:11px 0}
 __ANALYTICS__
 </head>
 <body>
-<header class="masthead"><div class="wrap"><a href="https://stusaurus.github.io/food-cost-jp/">食品コスパ比較</a><span class="tag">家族の食費・購入判断</span></div></header>
+<header class="masthead"><div class="wrap"><a href="https://choice-kurashi.com/food-cost-jp/">食品コスパ比較</a><span class="tag">家族の食費・購入判断</span></div></header>
 <main class="wrap">
 <p class="kicker">FAMILY MEAL COST PLANNER</p>
 <h1>つくりおき宅配の4週間の料金はいくら？</h1>
@@ -177,7 +177,7 @@ __ANALYTICS__
 <p class="muted">リンク内の宣伝文句は広告主提供の表現です。当サイトでは「必ず安心」「誰にでも適合」などの保証はしません。
 広告リンクから購入すると当サイトに成果報酬が発生する場合があります。広告の有無は計算結果に影響しません。</p>
 </section>
-<a class="home-link" href="https://stusaurus.github.io/food-cost-jp/">← 食品コスパ比較トップへ戻る</a>
+<a class="home-link" href="https://choice-kurashi.com/food-cost-jp/">← 食品コスパ比較トップへ戻る</a>
 </main>
 <script>
 (() => {
