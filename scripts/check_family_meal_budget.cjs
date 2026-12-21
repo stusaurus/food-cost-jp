@@ -36,7 +36,7 @@ const PIXEL='https://www19.a8.net/0.gif?a8mat=4BGCF1+8J7R8Q+57YO+5YJRM';
    const response=await page.goto(url,{waitUntil:'networkidle'});
    assert.equal(response.status(),200);
    assert.equal(await page.locator('h1').count(),1);
-   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://stusaurus.github.io/food-cost-jp/guides/family-meal-delivery-budget/');
+   assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),'https://choice-kurashi.com/food-cost-jp/guides/family-meal-delivery-budget/');
    const ad=page.locator('#chef-muten-ad');
    const textCreative=ad.locator('[data-a8-creative="text"]');
    const bannerCreative=ad.locator('[data-a8-creative="banner"]');

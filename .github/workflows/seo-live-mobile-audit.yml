@@ -25,7 +25,7 @@ jobs:
           /tmp/seo-audit/node_modules/.bin/playwright install --with-deps chromium
       - name: Audit public desktop and mobile pages
         env:
-          SEO_BASE: https://stusaurus.github.io/food-cost-jp/
+          SEO_BASE: https://choice-kurashi.com/food-cost-jp/
           SEO_PATHS: "categories/rice/,categories/pack-rice/,categories/pasta/,categories/mineral-water/,categories/granola/,categories/carbonated-water/,categories/oatmeal/,categories/retort-curry/,categories/bag-noodles/,categories/cup-noodles/,guides/pack-rice-24-servings-cost/"
         run: |
           node <<'AUDIT_NODE'

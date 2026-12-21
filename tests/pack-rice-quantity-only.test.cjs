@@ -31,7 +31,7 @@ function page(){
  <span data-rice-quantity-needed></span><span data-rice-quantity-shortage></span>
  <span data-rice-quantity-boxes></span><span data-rice-quantity-leftover></span>
  </div></section></body></html>`,{
-   url:'https://stusaurus.github.io/food-cost-jp/guides/pack-rice-24-servings-cost/',
+   url:'https://choice-kurashi.com/food-cost-jp/guides/pack-rice-24-servings-cost/',
    runScripts:'outside-only'
  });
  dom.window.eval(source);

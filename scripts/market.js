@@ -376,7 +376,7 @@ document.addEventListener('keydown',e=>{
 persistUtilities();
 // Refresh old entries against the current validated snapshot; never show a
 // missing listing's stored price as a current offer.
-if((saved.length||compared.length)&&typeof fetch==='function')fetch('https://stusaurus.github.io/food-cost-jp/data/products.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('snapshot');return r.json()}).then(data=>{
+if((saved.length||compared.length)&&typeof fetch==='function')fetch('https://choice-kurashi.com/food-cost-jp/data/products.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('snapshot');return r.json()}).then(data=>{
  const live=new Map();Object.entries(data.categories||{}).forEach(([cat,payload])=>[...(payload.included||[]),...(payload.shipping_unknown||[])].forEach(item=>live.set(cat+'|'+item.id,item)));
  const refresh=x=>{const item=live.get(itemKey(x));if(!item)return {...x,verified:false};const metric=item.comparison_metric||x.metric||Object.keys(item.unit_prices)[0];return {...x,name:item.name,price:item.price,unit:item.unit_prices[metric],metric,unitLabel:item.unit_label||x.unitLabel,quantity:item.quantity_label||x.quantity,shipping:item.shipping_status,url:item.url,image:item.image,verified:true}};
  saved=saved.map(refresh);compared=compared.map(refresh);persistUtilities();

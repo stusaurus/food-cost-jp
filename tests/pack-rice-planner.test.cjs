@@ -51,7 +51,7 @@ function page() {
     '</div></section></body></html>'
   ].join('');
   const dom = new JSDOM(markup, {
-    url: 'https://stusaurus.github.io/food-cost-jp/guides/pack-rice-24-servings-cost/',
+    url: 'https://choice-kurashi.com/food-cost-jp/guides/pack-rice-24-servings-cost/',
     runScripts: 'outside-only'
   });
   const events = [];

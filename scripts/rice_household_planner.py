@@ -13,7 +13,7 @@ import math
 from zoneinfo import ZoneInfo
 
 SLUG = "rice-5kg-10kg-household-plan"
-BASE = "https://stusaurus.github.io/food-cost-jp/"
+BASE = "https://choice-kurashi.com/food-cost-jp/"
 URL = BASE + "guides/" + SLUG + "/"
 MARKER = "<!-- household-rice-amount-planner-v1 -->"
 MAFF = "https://www.maff.go.jp/j/heya/kodomo_sodan/0103/01.html"
@@ -108,8 +108,8 @@ def page(items, checked_at: datetime | None = None, analytics_markup="", now: da
 <title>米5kg・10kgは何日もつ？家族の必要量と購入総額を計算｜食品コスパ比較</title>
 <meta name="description" content="1日何合、何日分、手持ちのお米の在庫から必要な精米kgを算出。米5kg・10kg・組み合わせ購入で何セット必要か、送料込み掲載価格で実際の購入総額と余りを比較します。">
 <meta name="robots" content="index,follow">
-<link rel="canonical" href="https://stusaurus.github.io/food-cost-jp/guides/rice-5kg-10kg-household-plan/">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"米5kg・10kgは何日もつ？家庭の必要量・購入総額計算","url":"https://stusaurus.github.io/food-cost-jp/guides/rice-5kg-10kg-household-plan/","inLanguage":"ja-JP","description":"検証済み精米5kg・10kg商品の送料込み掲載価格と家庭の消費量・在庫を使った購入計画計算機"}</script>
+<link rel="canonical" href="https://choice-kurashi.com/food-cost-jp/guides/rice-5kg-10kg-household-plan/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"米5kg・10kgは何日もつ？家庭の必要量・購入総額計算","url":"https://choice-kurashi.com/food-cost-jp/guides/rice-5kg-10kg-household-plan/","inLanguage":"ja-JP","description":"検証済み精米5kg・10kg商品の送料込み掲載価格と家庭の消費量・在庫を使った購入計画計算機"}</script>
 <style>
 :root{--ink:#263d31;--green:#285644;--bg:#f7f3e9;--paper:#fffefa;--line:#d7dfd4;--muted:#56665c}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP",sans-serif}

@@ -12,7 +12,7 @@ function boot(query = '?test=1') {
   const html = fs.readFileSync(file, 'utf8');
   const events = [];
   const dom = new JSDOM(html, {
-    url: 'https://stusaurus.github.io/food-cost-jp/guides/water-server-vs-bottled-water/' + query,
+    url: 'https://choice-kurashi.com/food-cost-jp/guides/water-server-vs-bottled-water/' + query,
     runScripts: 'dangerously',
     beforeParse(window) {
       window.gtag = (...args) => events.push(args);

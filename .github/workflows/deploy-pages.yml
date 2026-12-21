@@ -65,22 +65,45 @@ jobs:
         id: release_preflight
         run: python scripts/check_publish_freshness.py
 
-      - name: Publish verified generated site to the configured Pages branch
+      - name: Build the moved-page copy for the former address
+        if: steps.release_preflight.outputs.publish == 'true'
+        run: python scripts/build_moved_stubs.py --site site --out moved
+
+      # The real site now lives at https://choice-kurashi.com/food-cost-jp/.
+      # Deploy it first; the former address is switched to moved pages only
+      # after this succeeds, so it never points at a missing new page.
+      - name: Deploy verified site to the new address (Cloudflare)
+        id: deploy_cloudflare
+        if: steps.release_preflight.outputs.publish == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is not set; refusing to publish."
+            exit 1
+          fi
+          rm -rf cf-dist && mkdir -p cf-dist
+          cp -R site cf-dist/food-cost-jp
+          npx --yes wrangler@4 deploy --config cloudflare/wrangler.jsonc
+
+      - name: Publish moved pages to the former address (Pages branch)
         id: publish_site
         if: steps.release_preflight.outputs.publish == 'true'
         run: |
           set -euo pipefail
           rm -rf categories guides deals saved data
           rm -f index.html 404.html robots.txt sitemap.xml .nojekyll
-          cp site/index.html ./index.html
-          cp site/404.html ./404.html
-          cp -R site/categories ./categories
-          if [ -d site/guides ]; then cp -R site/guides ./guides; fi
-          if [ -d site/deals ]; then cp -R site/deals ./deals; fi
-          if [ -d site/saved ]; then cp -R site/saved ./saved; fi
+          cp moved/index.html ./index.html
+          cp moved/404.html ./404.html
+          cp -R moved/categories ./categories
+          if [ -d moved/guides ]; then cp -R moved/guides ./guides; fi
+          if [ -d moved/deals ]; then cp -R moved/deals ./deals; fi
+          if [ -d moved/saved ]; then cp -R moved/saved ./saved; fi
           if [ -d site/data ]; then cp -R site/data ./data; fi
           cp site/robots.txt ./robots.txt
-          cp site/sitemap.xml ./sitemap.xml
+          cp moved/sitemap.xml ./sitemap.xml
           cp site/7d4f93c2a6814eb5b0d87f216ca9e403.txt ./7d4f93c2a6814eb5b0d87f216ca9e403.txt
           touch .nojekyll
           git config user.name "github-actions[bot]"
@@ -113,7 +136,7 @@ jobs:
       - name: Submit sitemap URLs to IndexNow
         if: steps.publish_site.outputs.published == 'true'
         env:
-          SITE_URL: https://stusaurus.github.io/food-cost-jp/
+          SITE_URL: https://choice-kurashi.com/food-cost-jp/
           INDEXNOW_KEY: 7d4f93c2a6814eb5b0d87f216ca9e403
         run: |
           python - <<'PY'
@@ -127,6 +150,6 @@ jobs:
           else: raise SystemExit("IndexNow key is not live yet")
           xml=urllib.request.urlopen(base+"sitemap.xml", timeout=20).read()
           root=ET.fromstring(xml); urls=[e.text.strip() for e in root.iter() if e.tag.endswith("loc") and e.text]
-          req=urllib.request.Request("https://api.indexnow.org/IndexNow", data=json.dumps({"host":"stusaurus.github.io","key":key,"keyLocation":key_url,"urlList":urls}).encode(), headers={"Content-Type":"application/json; charset=utf-8"}, method="POST")
+          req=urllib.request.Request("https://api.indexnow.org/IndexNow", data=json.dumps({"host":"choice-kurashi.com","key":key,"keyLocation":key_url,"urlList":urls}).encode(), headers={"Content-Type":"application/json; charset=utf-8"}, method="POST")
           with urllib.request.urlopen(req, timeout=30) as r: print("IndexNow", r.status, "URLs", len(urls))
           PY

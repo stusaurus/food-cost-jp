@@ -36,7 +36,7 @@ const guide = path.join(root, 'guides/rice-5kg-10kg-household-plan');
           {waitUntil:'networkidle'});
         assert.equal(response.status(),200);
         assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),
-          'https://stusaurus.github.io/food-cost-jp/guides/rice-5kg-10kg-household-plan/');
+          'https://choice-kurashi.com/food-cost-jp/guides/rice-5kg-10kg-household-plan/');
         assert.equal(await page.locator('#required-kg').innerText(),'9kg');
         assert.equal(await page.locator('#to-buy-kg').innerText(),'9kg');
         assert.equal(await page.locator('#five-sets').innerText(),'5kgセット × 2');
