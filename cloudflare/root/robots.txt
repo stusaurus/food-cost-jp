@@ -1,4 +1,11 @@
 User-agent: *
 Allow: /
+Disallow: /sotojitaku/qa.html
 
 Sitemap: https://choice-kurashi.com/food-cost-jp/sitemap.xml
+Sitemap: https://choice-kurashi.com/daily-cost-jp/sitemap.xml
+Sitemap: https://choice-kurashi.com/baby-cost-jp/sitemap.xml
+Sitemap: https://choice-kurashi.com/pet-cost-jp/sitemap.xml
+Sitemap: https://choice-kurashi.com/kyo-bodo-jp/sitemap.xml
+Sitemap: https://choice-kurashi.com/sotojitaku/sitemap.xml
+Sitemap: https://choice-kurashi.com/sotojitaku/car-stay/sitemap.xml
