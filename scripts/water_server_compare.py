@@ -1,9 +1,11 @@
 """Generate one source-owned, independent drinking-water cost comparison.
 
 No fabricated service price, merchant claims, or unapproved ASP tracking links.
+The one server price on the page is a published list price with its check date.
 All calculations stay in the browser. Existing Rakuten product links are unchanged.
 """
 from pathlib import Path
+from fractions import Fraction
 import html
 import math
 
@@ -16,6 +18,94 @@ MARKER = '<!-- water-cost-decision-pilot-v1 -->'
 A8_EVERY_FRECIOUS_AD = '''<a href="https://px.a8.net/svt/ejp?a8mat=4BGCF1+53DLEY+2B8Y+15OK2A" rel="nofollow">【every frecious（エブリィフレシャス）】</a>
 <img border="0" width="1" height="1" src="https://www17.a8.net/0.gif?a8mat=4BGCF1+53DLEY+2B8Y+15OK2A" alt="">'''
 
+# Published list price of one tap-water server, used as the worked example.
+# Re-read these official pages before changing a number or the date:
+#   rental and cancellation fee  https://every.frecious.jp/price/
+#   electricity, all ECO modes   https://every.frecious.jp/faq/every/a6.php
+SERVER_EXAMPLE = {
+    "name": "every frecious tall",
+    "rental": 3300,
+    "electricity": 401,
+    "cancel_fee": 40000,
+    "cancel_years": 3,
+    "checked": "2026年12月25日",
+}
+SERVER_MONTHLY = SERVER_EXAMPLE["rental"] + SERVER_EXAMPLE["electricity"]
+# The published 401 yen is the maker's best case. It gives no figure without the
+# ECO modes, only "up to about 60% less": 401 / 0.4 is about 1,000 yen.
+ELECTRICITY_WITHOUT_ECO = 1000
+SERVER_MONTHLY_WITHOUT_ECO = SERVER_EXAMPLE["rental"] + ELECTRICITY_WITHOUT_ECO
+# Reader-side examples of what one 2L bottle costs; not quoted store prices.
+BOTTLE_PRICES = (80, 100, 120, 150, 200)
+TYPICAL_BOTTLE_PRICE = 100
+
+
+def break_even_bottles(bottle_price, server_monthly=SERVER_MONTHLY):
+    """Fewest 2L bottles a month that cost more than the example server."""
+    return int(server_monthly // bottle_price) + 1
+
+
+def liters_per_day(bottles):
+    """Daily litres for a monthly count of 2L bottles, rounded up to 0.1L."""
+    return math.ceil(Fraction(bottles * 2 * 12 * 10, 365)) / 10
+
+
+def answer_markup(two_liter=None):
+    """Answer the page's question first, from list prices and plain division."""
+    server = SERVER_EXAMPLE
+    typical = break_even_bottles(TYPICAL_BOTTLE_PRICE)
+    prices = [(Fraction(price), False) for price in BOTTLE_PRICES]
+    if two_liter:
+        listed = Fraction(two_liter["price"], two_liter["count"])
+        prices.append((listed, True))
+        low, high = sorted((typical, break_even_bottles(listed)))
+        count = f"{low}〜{high}" if low != high else str(low)
+        title = f'結論：2Lのペットボトルで、<span class="keep">月{count}本</span>が分かれ目です'
+    else:
+        title = (f'結論：2Lのペットボトルが1本{TYPICAL_BOTTLE_PRICE}円なら、'
+                 f'<span class="keep">月{typical}本</span>が分かれ目です')
+    rows = []
+    for price, is_listed in sorted(prices):
+        bottles = break_even_bottles(price)
+        attributes, label = "", f"{int(price)}円"
+        if is_listed:
+            attributes = f' class="listed-price" data-bottles="{bottles}"'
+            label = f"約{int(price)}円<small>このサイトの掲載商品（送料込み）</small>"
+        rows.append(
+            f'<tr{attributes}><th scope="row">{label}</th>'
+            f'<td><strong>月{bottles}本以上</strong></td>'
+            f'<td>約{liters_per_day(bottles)}L</td></tr>'
+        )
+    cancelled_first_year = SERVER_MONTHLY * 12 + server["cancel_fee"]
+    return (
+        '<section class="box answer-box" aria-labelledby="answer-title">'
+        f'<h2 id="answer-title">{title}</h2>'
+        '<p>これより多く使う家は<strong>ウォーターサーバー</strong>、'
+        '少ない家は<strong>ペットボトル</strong>のほうが安い計算です。'
+        '水道水を入れて使うタイプのサーバーと比べた答えです。'
+        '分かれ目は、ペットボトルを1本いくらで買っているかで変わります。</p>'
+        '<table class="answer-table"><thead><tr><th scope="col">2L 1本の値段</th>'
+        '<th scope="col">サーバーが安くなる量</th><th scope="col">家族全員で1日</th>'
+        '</tr></thead><tbody>' + "".join(rows) + '</tbody></table>'
+        f'<p class="notice"><strong>途中でやめると高くつきます。</strong>'
+        f'例に使ったサーバーは、{server["cancel_years"]}年未満で解約すると{server["cancel_fee"]:,}円かかります。'
+        f'1年でやめた場合、レンタル料と電気代に足すと{cancelled_first_year:,}円です。'
+        '長く使うか分からないうちは、ペットボトルのほうが損をしにくいです。</p>'
+        f'<p class="notice"><strong>電気代は少なめの数字です。</strong>'
+        f'{server["electricity"]:,}円は、省エネ機能をすべて使った場合のメーカーの試算です。'
+        f'使わずに月{ELECTRICITY_WITHOUT_ECO:,}円かかるなら、1本{TYPICAL_BOTTLE_PRICE}円の家の分かれ目は'
+        f'月{typical}本から月{break_even_bottles(TYPICAL_BOTTLE_PRICE, SERVER_MONTHLY_WITHOUT_ECO)}本に上がります。</p>'
+        '<p class="muted"><strong>計算のしかた：</strong>サーバーの月額 ÷ ペットボトル1本の値段。'
+        f'サーバーは「{server["name"]}」を例に、'
+        f'レンタル料{server["rental"]:,}円＋電気代 約{server["electricity"]:,}円＝月{SERVER_MONTHLY:,}円としました'
+        f'（公式サイトの表記、{server["checked"]}確認）。送料とフィルター代はレンタル料に含まれます。'
+        '水道代とキャンペーンの割引は入れていません。'
+        f'電気代{ELECTRICITY_WITHOUT_ECO:,}円は、公式サイトの「最大約60%カット」という説明から逆算した目安です。</p>'
+        '<p class="muted">このサイトは every frecious の広告を載せています。'
+        '天然水が届くタイプは水代が別にかかるので、分かれ目は変わります。'
+        'ほかのサーバーは、下の計算機に料金を入れると比べられます。</p>'
+        '</section>'
+    )
 
 
 def water_budget_markup(choices, checked):
@@ -46,7 +136,16 @@ def water_budget_markup(choices, checked):
     )
 
 
-def verified_water_offer_markup(offers=None, checked_at=None):
+SPONSOR_MARKUP = '''<section class="box sponsor-box" id="a8-every-frecious-ad" aria-label="広告・ウォーターサーバー">
+<p class="ad-label">広告｜A8.netアフィリエイト</p>
+<h2>例に使ったサーバーの契約条件を確認する</h2>
+<p>月額料金・解約金・キャンペーンの条件は変わることがあります。契約の前に、公式サイトで最新の内容を確かめてください。</p>
+<p class="sponsor-link">''' + A8_EVERY_FRECIOUS_AD + '''</p>
+<p class="muted">広告を経由して契約すると、サイトに報酬が発生する場合があります。広告の有無は年間費用の計算結果や判定に影響しません。</p>
+</section>'''
+
+
+def cheapest_verified_by_size(offers=None):
     """Use only validated, postage-included current water offers from the catalog."""
     sizes = {}
     for offer in offers or []:
@@ -69,7 +168,12 @@ def verified_water_offer_markup(offers=None, checked_at=None):
         if volume not in sizes or price / total < sizes[volume]["price"] / sizes[volume]["total"]:
             sizes[volume] = dict(offer=offer, count=int(count), volume=volume,
                                  total=total, price=int(price))
-    choices = sorted(sizes.values(), key=lambda x: (x["price"] / x["total"], x["price"]))[:3]
+    return sizes
+
+
+def verified_water_offer_markup(offers=None, checked_at=None):
+    choices = sorted(cheapest_verified_by_size(offers).values(),
+                     key=lambda x: (x["price"] / x["total"], x["price"]))[:3]
     if not choices:
         return ""
     checked = f"{checked_at:%Y-%m-%d %H:%M} JST" if checked_at is not None else "掲載データ取得時点"
@@ -111,13 +215,13 @@ def verified_water_offer_markup(offers=None, checked_at=None):
 
 
 def page(analytics_markup="", water_offers=None, checked_at=None):
-    return r'''<!doctype html>
+    template = r'''<!doctype html>
 <html lang="ja">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ウォーターサーバーとペットボトルはどっちが安い？年間費用を比較｜食品コスパ比較</title>
-<meta name="description" content="ペットボトル水のケース価格・送料と、ウォーターサーバーの月額・水代・電気代・初期費用を入力。家族の水使用量から1年間の実支出と余剰水を比較できる無料計算機です。">
+<meta name="description" content="__DESCRIPTION__">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://choice-kurashi.com/food-cost-jp/guides/water-server-vs-bottled-water/">
 <style>
@@ -153,6 +257,11 @@ button{border:0;border-radius:12px;background:var(--green);color:white;font-size
 .sponsor-box .sponsor-link a:focus-visible{outline:3px solid #88a992;outline-offset:3px}
 .sponsor-box .sponsor-link{margin:15px 0 10px}
 ul{padding-left:24px}li{margin:9px 0}
+.answer-box{border:2px solid var(--green)}.keep{white-space:nowrap}
+.answer-table{margin:4px 0 14px}.answer-table td{text-align:left}.answer-table td:last-child{font-weight:400;white-space:nowrap}
+.answer-table strong{white-space:nowrap}.answer-table th small{display:block;font-weight:400}
+.listed-price th,.listed-price td{background:#eef4ee}
+#server-example{background:white;color:var(--green);border:1px solid var(--green);width:100%;margin-bottom:14px}
 .water-offer-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .water-offer-card{min-width:0;border:1px solid var(--line);border-radius:12px;padding:14px;background:#fff}
 .water-offer-name{font-size:13px;font-weight:700;line-height:1.6;overflow-wrap:anywhere}
@@ -170,7 +279,9 @@ ul{padding-left:24px}li{margin:9px 0}
 <main>
 <p class="tag">家庭の水代を比べるツール</p>
 <h1>ウォーターサーバーとペットボトル、どっちが安い？</h1>
-<p class="lead">世帯人数だけで「お得」は決まりません。毎月飲む量、買う水の容量・送料、ウォーターサーバーの固定費や水代まで入れて、<strong>1年間に実際に払う費用</strong>を比べます。金額は各社の最新条件を確認して入力してください。</p>
+<p class="lead">毎月使う量と、ペットボトルを買う値段で決まります。先に答えを出し、その下に、送料や電気代まで入れて<strong>1年間に実際に払う費用</strong>を比べる計算機を置きました。</p>
+__ANSWER__
+__SPONSOR__
 __VERIFIED_WATER_OFFERS__
 <section class="box" aria-labelledby="bottle-title">
 <h2 id="bottle-title">1. ペットボトルの買い方</h2>
@@ -186,12 +297,14 @@ __VERIFIED_WATER_OFFERS__
 </section>
 <section class="box" aria-labelledby="server-title">
 <h2 id="server-title">2. ウォーターサーバーの契約条件</h2>
+<button id="server-example" type="button" data-rental="__SERVER_RENTAL__" data-electricity="__SERVER_ELECTRICITY__">__SERVER_NAME__ の料金を入れる</button>
 <div class="cols">
 <label>月額固定費・レンタル料（円）<input id="monthly-fee" type="number" inputmode="numeric" min="0" max="10000000" step="1" placeholder="例：3000" required></label>
 <label>水代・従量料金（1Lあたり円）<input id="server-per-liter" type="number" inputmode="decimal" min="0" max="100000" step="0.01" placeholder="例：0（定額制の場合）" required></label>
 <label>電気代など月間追加費用（円）<input id="electric" type="number" inputmode="numeric" min="0" max="1000000" step="1" placeholder="例：500" required></label>
 <label>設置・契約時の一時費用（円）<input id="upfront" type="number" inputmode="numeric" min="0" max="10000000" step="1" placeholder="例：0" required></label>
 </div>
+<p id="server-source-note" class="notice" hidden>公式サイトの料金（__SERVER_CHECKED__確認）を入れました。電気代__SERVER_ELECTRICITY__円は省エネ機能をすべて使った場合です。契約の前に、公式サイトで確かめてください。</p>
 <p class="muted">解約違約金・最低注文量・配送料・メンテナンス料などは、該当する場合に入力費用へ含めてください。水道直結型や浄水型は水源・水道料金・フィルター条件が異なるため、契約条件を確認してください。</p>
 </section>
 <section class="box">
@@ -217,13 +330,6 @@ __VERIFIED_WATER_OFFERS__
 </tbody></table></div>
 <p class="muted">月平均は年間支払額を12で割った参考値です。購入セットは必要数を年間で切り上げるため、実際の月ごとの支払額は均等ではありません。1Lあたりの額は年間購入量ではなく年間使用予定量を基準に算出します。温水の利便性、電源・設置面積、水の種類や味は比較に含めていません。</p>
 </div>
-</section>
-<section class="box sponsor-box" id="a8-every-frecious-ad" aria-label="広告・ウォーターサーバー">
-<p class="ad-label">広告｜A8.netアフィリエイト</p>
-<h2>ウォーターサーバーの契約条件を確認する</h2>
-<p>浄水型ウォーターサーバーの選択肢として、エブリィフレシャスの案内ページを確認できます。月額料金・電気代・初期費用・契約期間・解約条件を確認し、上の計算機に入力してください。</p>
-<p class="sponsor-link">__A8_EVERY_FRECIOUS_CREATIVE__</p>
-<p class="muted">広告を経由して契約すると、サイトに報酬が発生する場合があります。広告の有無は年間費用の計算結果や判定に影響しません。</p>
 </section>
 <section class="box">
 <h2>比較する前に見るべきポイント</h2>
@@ -269,6 +375,8 @@ fields.forEach(id => {
   const clearSource = () => {
     if (["bottle-liters", "case-count", "case-price", "case-shipping"].includes(id))
       $("bottle-source-note").hidden = true;
+    if (["monthly-fee", "server-per-liter", "electric", "upfront"].includes(id))
+      $("server-source-note").hidden = true;
   };
   $(id).addEventListener("input", () => { invalidate(); clearSource(); });
   $(id).addEventListener("change", () => { invalidate(); clearSource(); });
@@ -283,7 +391,19 @@ $("example").addEventListener("click", () => {
   Object.entries(sample).forEach(([id, value]) => { $(id).value = String(value); });
   $("example-warning").hidden = false;
   $("bottle-source-note").hidden = true;
+  $("server-source-note").hidden = true;
   $("calculate").click();
+});
+// The server's published monthly cost; litres and bottles stay the reader's own.
+$("server-example").addEventListener("click", event => {
+  const plan = event.currentTarget.dataset;
+  Object.entries({
+    "monthly-fee": plan.rental, "server-per-liter": 0,
+    "electric": plan.electricity, "upfront": 0
+  }).forEach(([id, value]) => { $(id).value = String(value); });
+  results.classList.remove("visible");
+  $("server-source-note").hidden = false;
+  error.textContent = "サーバーの料金を入れました。使う量とペットボトルの条件も入れて、比べてください。";
 });
 // Source prices are from this site's validated catalog; do not trust query-string prices.
 document.querySelectorAll("[data-water-offer]").forEach(button => {
@@ -359,7 +479,26 @@ $("calculate").addEventListener("click", () => {
 })();
 </script>
 </body>
-</html>'''.replace("__A8_EVERY_FRECIOUS_CREATIVE__", A8_EVERY_FRECIOUS_AD, 1).replace("__VERIFIED_WATER_OFFERS__", verified_water_offer_markup(water_offers, checked_at), 1).replace("</head>", analytics_markup + "\n</head>", 1)
+</html>'''
+    server = SERVER_EXAMPLE
+    description = (
+        f"2Lのペットボトルが1本{TYPICAL_BOTTLE_PRICE}円なら、"
+        f"月{break_even_bottles(TYPICAL_BOTTLE_PRICE)}本以上で水道水を使うタイプのウォーターサーバーが安い計算です。"
+        "1本の値段別の早見表と、送料・電気代まで入れて1年間の費用を比べる無料の計算機があります。"
+    )
+    for marker, value in (
+        ("__DESCRIPTION__", description),
+        ("__ANSWER__", answer_markup(cheapest_verified_by_size(water_offers).get(2000))),
+        ("__SPONSOR__", SPONSOR_MARKUP),
+        ("__VERIFIED_WATER_OFFERS__", verified_water_offer_markup(water_offers, checked_at)),
+        ("__SERVER_RENTAL__", str(server["rental"])),
+        ("__SERVER_ELECTRICITY__", str(server["electricity"])),
+        ("__SERVER_NAME__", server["name"]),
+        ("__SERVER_CHECKED__", server["checked"]),
+        ("</head>", analytics_markup + "\n</head>"),
+    ):
+        template = template.replace(marker, value)
+    return template
 
 
 def inject_link(page):

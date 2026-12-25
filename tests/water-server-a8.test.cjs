@@ -209,6 +209,43 @@ test('verified water seller offers prefill exact unit price without fabricated d
   } finally { b.dom.window.close(); }
 });
 
+test('published server fee fills the server side in one tap and agrees with the break-even table', () => {
+  const b = boot('?test=1');
+  try {
+    const note = b.document.getElementById('server-source-note');
+    const value = id => b.document.getElementById(id).value;
+    assert.equal(note.hidden, true);
+    b.click('server-example');
+    assert.equal(value('monthly-fee'), '3300');
+    assert.equal(value('server-per-liter'), '0');
+    assert.equal(value('electric'), '401');
+    assert.equal(value('upfront'), '0');
+    assert.equal(note.hidden, false);
+    assert.match(note.textContent, /公式サイトの料金/);
+    assert.match(note.textContent, /401円は省エネ機能をすべて使った場合/);
+
+    const row = b.document.querySelector('tr[data-bottles]');
+    assert.ok(row, 'The saved snapshot lists a verified 2L bottle, so its row must be shown');
+    [...b.document.querySelectorAll('[data-water-offer]')]
+      .find(el => el.dataset.bottleLiters === '2').click();
+    b.set('liters', Number(row.dataset.bottles) * 2);
+    b.click('calculate');
+    assert.equal(b.document.getElementById('server-year').textContent, '44,412円');
+    assert.match(b.document.getElementById('verdict').textContent, /サーバーが年間.*安い/);
+
+    const fee = b.document.getElementById('monthly-fee');
+    fee.value = '5000';
+    fee.dispatchEvent(new b.dom.window.Event('input', { bubbles: true }));
+    assert.equal(note.hidden, true, 'Do not attribute a manually edited fee to the official site');
+    assert.ok(!b.document.getElementById('results').classList.contains('visible'));
+
+    b.click('server-example');
+    b.click('example');
+    assert.equal(note.hidden, true, 'Trial rates are hypothetical, not the official fee');
+    assert.equal(b.events.filter(ev => ev[1] === 'affiliate_click').length, 0);
+  } finally { b.dom.window.close(); }
+});
+
 test('official A8 creative and attribution pixel are exact and ad is clearly disclosed', () => {
   const b = boot();
   const ad = b.document.getElementById('a8-every-frecious-ad');
