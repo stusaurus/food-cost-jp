@@ -167,13 +167,27 @@ class WaterServerCompareTests(unittest.TestCase):
         self.assertIn('84,412円', answer)
         self.assertIn('水道代とキャンペーンの割引は入れていません', answer)
         self.assertIn('このサイトは every frecious の広告を載せています', answer)
+        self.assertIn('送料とフィルター代はレンタル料に含まれます', answer)
+
+    def test_answer_does_not_hide_that_the_electricity_figure_is_the_best_case(self):
+        # 3,300 + 1,000 yen a month, at 100 yen a bottle: 43 bottles only tie.
+        self.assertEqual(w.break_even_bottles(100, w.SERVER_MONTHLY_WITHOUT_ECO), 44)
+        answer = w.page().split('id="a8-every-frecious-ad"')[0]
+        self.assertIn('401円は、省エネ機能をすべて使った場合のメーカーの試算です', answer)
+        self.assertIn('使わずに月1,000円かかるなら、1本100円の家の分かれ目は月38本から月44本に上がります', answer)
+        self.assertIn('「最大約60%カット」という説明から逆算した目安', answer)
+
+    def test_answer_is_limited_to_servers_that_use_tap_water(self):
+        answer = w.page().split('id="a8-every-frecious-ad"')[0]
+        self.assertIn('水道水を入れて使うタイプのサーバーと比べた答えです', answer.split('<table')[0])
+        self.assertIn('天然水が届くタイプは水代が別にかかるので、分かれ目は変わります', answer)
 
     def test_search_description_states_the_answer_without_a_daily_price(self):
         import re
         texts = {re.search(r'<meta name="description" content="([^"]*)">', w.page(water_offers=o)).group(1)
                  for o in (None, [self.two_liter_offer()])}
         self.assertEqual(len(texts), 1)
-        self.assertIn('1本100円なら、月38本以上でウォーターサーバーが安い計算', texts.pop())
+        self.assertIn('1本100円なら、月38本以上で水道水を使うタイプのウォーターサーバーが安い計算', texts.pop())
 
     def test_no_valid_water_offers_keep_manual_planner_without_fabricated_prices(self):
         page = w.page(water_offers=[{

@@ -222,6 +222,7 @@ test('published server fee fills the server side in one tap and agrees with the 
     assert.equal(value('upfront'), '0');
     assert.equal(note.hidden, false);
     assert.match(note.textContent, /公式サイトの料金/);
+    assert.match(note.textContent, /401円は省エネ機能をすべて使った場合/);
 
     const row = b.document.querySelector('tr[data-bottles]');
     assert.ok(row, 'The saved snapshot lists a verified 2L bottle, so its row must be shown');

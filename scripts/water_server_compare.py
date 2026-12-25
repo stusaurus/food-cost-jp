@@ -31,14 +31,18 @@ SERVER_EXAMPLE = {
     "checked": "2026年12月25日",
 }
 SERVER_MONTHLY = SERVER_EXAMPLE["rental"] + SERVER_EXAMPLE["electricity"]
+# The published 401 yen is the maker's best case. It gives no figure without the
+# ECO modes, only "up to about 60% less": 401 / 0.4 is about 1,000 yen.
+ELECTRICITY_WITHOUT_ECO = 1000
+SERVER_MONTHLY_WITHOUT_ECO = SERVER_EXAMPLE["rental"] + ELECTRICITY_WITHOUT_ECO
 # Reader-side examples of what one 2L bottle costs; not quoted store prices.
 BOTTLE_PRICES = (80, 100, 120, 150, 200)
 TYPICAL_BOTTLE_PRICE = 100
 
 
-def break_even_bottles(bottle_price):
+def break_even_bottles(bottle_price, server_monthly=SERVER_MONTHLY):
     """Fewest 2L bottles a month that cost more than the example server."""
-    return int(SERVER_MONTHLY // bottle_price) + 1
+    return int(server_monthly // bottle_price) + 1
 
 
 def liters_per_day(bottles):
@@ -78,6 +82,7 @@ def answer_markup(two_liter=None):
         f'<h2 id="answer-title">{title}</h2>'
         '<p>これより多く使う家は<strong>ウォーターサーバー</strong>、'
         '少ない家は<strong>ペットボトル</strong>のほうが安い計算です。'
+        '水道水を入れて使うタイプのサーバーと比べた答えです。'
         '分かれ目は、ペットボトルを1本いくらで買っているかで変わります。</p>'
         '<table class="answer-table"><thead><tr><th scope="col">2L 1本の値段</th>'
         '<th scope="col">サーバーが安くなる量</th><th scope="col">家族全員で1日</th>'
@@ -86,13 +91,19 @@ def answer_markup(two_liter=None):
         f'例に使ったサーバーは、{server["cancel_years"]}年未満で解約すると{server["cancel_fee"]:,}円かかります。'
         f'1年でやめた場合、レンタル料と電気代に足すと{cancelled_first_year:,}円です。'
         '長く使うか分からないうちは、ペットボトルのほうが損をしにくいです。</p>'
+        f'<p class="notice"><strong>電気代は少なめの数字です。</strong>'
+        f'{server["electricity"]:,}円は、省エネ機能をすべて使った場合のメーカーの試算です。'
+        f'使わずに月{ELECTRICITY_WITHOUT_ECO:,}円かかるなら、1本{TYPICAL_BOTTLE_PRICE}円の家の分かれ目は'
+        f'月{typical}本から月{break_even_bottles(TYPICAL_BOTTLE_PRICE, SERVER_MONTHLY_WITHOUT_ECO)}本に上がります。</p>'
         '<p class="muted"><strong>計算のしかた：</strong>サーバーの月額 ÷ ペットボトル1本の値段。'
-        f'サーバーは、水道水を入れて使う「{server["name"]}」を例に、'
+        f'サーバーは「{server["name"]}」を例に、'
         f'レンタル料{server["rental"]:,}円＋電気代 約{server["electricity"]:,}円＝月{SERVER_MONTHLY:,}円としました'
-        f'（公式サイトの表記、{server["checked"]}確認。電気代は省エネ機能をすべて使った場合）。'
-        '水道代とキャンペーンの割引は入れていません。</p>'
+        f'（公式サイトの表記、{server["checked"]}確認）。送料とフィルター代はレンタル料に含まれます。'
+        '水道代とキャンペーンの割引は入れていません。'
+        f'電気代{ELECTRICITY_WITHOUT_ECO:,}円は、公式サイトの「最大約60%カット」という説明から逆算した目安です。</p>'
         '<p class="muted">このサイトは every frecious の広告を載せています。'
-        'ほかの会社のサーバーや、天然水が届くタイプは、下の計算機に料金を入れると比べられます。</p>'
+        '天然水が届くタイプは水代が別にかかるので、分かれ目は変わります。'
+        'ほかのサーバーは、下の計算機に料金を入れると比べられます。</p>'
         '</section>'
     )
 
@@ -293,7 +304,7 @@ __VERIFIED_WATER_OFFERS__
 <label>電気代など月間追加費用（円）<input id="electric" type="number" inputmode="numeric" min="0" max="1000000" step="1" placeholder="例：500" required></label>
 <label>設置・契約時の一時費用（円）<input id="upfront" type="number" inputmode="numeric" min="0" max="10000000" step="1" placeholder="例：0" required></label>
 </div>
-<p id="server-source-note" class="notice" hidden>公式サイトの料金（__SERVER_CHECKED__確認）を入れました。契約の前に、公式サイトで確かめてください。</p>
+<p id="server-source-note" class="notice" hidden>公式サイトの料金（__SERVER_CHECKED__確認）を入れました。電気代__SERVER_ELECTRICITY__円は省エネ機能をすべて使った場合です。契約の前に、公式サイトで確かめてください。</p>
 <p class="muted">解約違約金・最低注文量・配送料・メンテナンス料などは、該当する場合に入力費用へ含めてください。水道直結型や浄水型は水源・水道料金・フィルター条件が異なるため、契約条件を確認してください。</p>
 </section>
 <section class="box">
@@ -472,7 +483,7 @@ $("calculate").addEventListener("click", () => {
     server = SERVER_EXAMPLE
     description = (
         f"2Lのペットボトルが1本{TYPICAL_BOTTLE_PRICE}円なら、"
-        f"月{break_even_bottles(TYPICAL_BOTTLE_PRICE)}本以上でウォーターサーバーが安い計算です。"
+        f"月{break_even_bottles(TYPICAL_BOTTLE_PRICE)}本以上で水道水を使うタイプのウォーターサーバーが安い計算です。"
         "1本の値段別の早見表と、送料・電気代まで入れて1年間の費用を比べる無料の計算機があります。"
     )
     for marker, value in (
@@ -486,7 +497,7 @@ $("calculate").addEventListener("click", () => {
         ("__SERVER_CHECKED__", server["checked"]),
         ("</head>", analytics_markup + "\n</head>"),
     ):
-        template = template.replace(marker, value, 1)
+        template = template.replace(marker, value)
     return template
 
 
