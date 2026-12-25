@@ -113,6 +113,68 @@ class WaterServerCompareTests(unittest.TestCase):
         self.assertIn("年¥21,021・21セット", page)
         self.assertIn("円未満切り捨て", page)
 
+    def test_break_even_is_the_first_bottle_count_that_costs_more_than_the_server(self):
+        from fractions import Fraction
+        self.assertEqual(w.SERVER_MONTHLY, 3701)
+        for price, bottles in ((80, 47), (100, 38), (120, 31), (150, 25),
+                               (200, 19), (Fraction(1100, 6), 21)):
+            self.assertEqual(w.break_even_bottles(price), bottles)
+            self.assertGreater(bottles * price, w.SERVER_MONTHLY)
+            self.assertLessEqual((bottles - 1) * price, w.SERVER_MONTHLY)
+        # An exact tie is not "cheaper": 3,701 yen / 1 yen needs one more bottle.
+        self.assertEqual(w.break_even_bottles(1), 3702)
+        self.assertEqual(w.liters_per_day(38), 2.5)
+        self.assertEqual(w.liters_per_day(21), 1.4)
+
+    def two_liter_offer(self):
+        return {
+            "name": "天然水 2L×6本", "id": "shop:water", "price": 1100,
+            "url": "https://hb.afl.rakuten.co.jp/hgc/valid/?pc=safe",
+            "postage_included": True, "shipping_status": "included",
+            "quantity": {"count": 6, "unit_volume_ml": 2000,
+                         "total_volume_ml": 12000, "confidence": 0.99},
+        }
+
+    def test_answer_comes_first_and_uses_the_listed_two_liter_price(self):
+        page = w.page(water_offers=[self.two_liter_offer()])
+        self.assertIn('結論：2Lのペットボトルで、<span class="keep">月21〜38本</span>が分かれ目です', page)
+        self.assertIn('data-bottles="21"', page)
+        self.assertIn('約183円', page)
+        self.assertIn('月38本以上', page)
+        self.assertLess(page.index('id="answer-title"'), page.index('id="a8-every-frecious-ad"'))
+        self.assertLess(page.index('id="a8-every-frecious-ad"'), page.index('id="water-budget-threshold"'))
+        self.assertLess(page.index('id="a8-every-frecious-ad"'), page.index('id="bottle-title"'))
+        self.assertEqual(page.count(w.A8_EVERY_FRECIOUS_AD), 1)
+
+    def test_answer_without_a_listed_two_liter_price_uses_no_store_price(self):
+        half_liter = self.two_liter_offer()
+        half_liter["quantity"] = {"count": 24, "unit_volume_ml": 500,
+                                  "total_volume_ml": 12000, "confidence": 0.99}
+        for offers in (None, [], [half_liter]):
+            page = w.page(water_offers=offers)
+            self.assertIn('結論：2Lのペットボトルが1本100円なら、<span class="keep">月38本</span>が分かれ目です', page)
+            self.assertNotIn('data-bottles="21"', page)
+            self.assertNotIn('このサイトの掲載商品', page.split('id="a8-every-frecious-ad"')[0])
+
+    def test_answer_states_its_source_date_cancellation_fee_and_ad_relationship(self):
+        answer = w.page(water_offers=[self.two_liter_offer()]).split('id="a8-every-frecious-ad"')[0]
+        self.assertIn('レンタル料3,300円', answer)
+        self.assertIn('電気代 約401円', answer)
+        self.assertIn('月3,701円', answer)
+        self.assertIn('公式サイトの表記', answer)
+        self.assertIn(w.SERVER_EXAMPLE["checked"] + "確認", answer)
+        self.assertIn('3年未満で解約すると40,000円', answer)
+        self.assertIn('84,412円', answer)
+        self.assertIn('水道代とキャンペーンの割引は入れていません', answer)
+        self.assertIn('このサイトは every frecious の広告を載せています', answer)
+
+    def test_search_description_states_the_answer_without_a_daily_price(self):
+        import re
+        texts = {re.search(r'<meta name="description" content="([^"]*)">', w.page(water_offers=o)).group(1)
+                 for o in (None, [self.two_liter_offer()])}
+        self.assertEqual(len(texts), 1)
+        self.assertIn('1本100円なら、月38本以上でウォーターサーバーが安い計算', texts.pop())
+
     def test_no_valid_water_offers_keep_manual_planner_without_fabricated_prices(self):
         page = w.page(water_offers=[{
             "name": "送料別の格安水", "price": 100,
