@@ -17,12 +17,16 @@ def render_reserve(items, updated):
             cheapest[key] = item
 
     rows = []
-    for (ml, count), item in sorted(cheapest.items(), reverse=True):
+    for rank, ((ml, count), item) in enumerate(sorted(cheapest.items(), reverse=True), 1):
         size = "2L" if ml == 2000 else "500mL"
         rows.append(f"""<div data-volume="{ml * count}" data-yen="{item['price']}">
-<strong>{size} × {count}本</strong>　1セット {item['price']:,}円
+<strong>{size} × {count}本</strong><span>1セット {item['price']:,}円</span>
 <div class="wr-total"></div>
 <details><summary>商品と販売店</summary>{escape(item['name'])}（{escape(item['shop'])}）</details>
+<a class="cta" href="{escape(item['url'], quote=True)}" target="_blank" rel="nofollow sponsored noopener"
+ data-affiliate="rakuten" data-position="water_reserve" data-category="mineral-water" data-product-id="{escape(item['id'], quote=True)}"
+ data-product-name="{escape(item['name'], quote=True)}" data-rank="{rank}" data-metric="per_liter"
+ data-unit-price="{item['price'] * 1000 / (ml * count):.6f}" data-shipping="included">楽天で確認</a>
 </div>""")
     return f"""
 <section id="water-reserve" aria-labelledby="wr-title">
@@ -31,7 +35,9 @@ def render_reserve(items, updated):
 #water-reserve h2{{font-size:clamp(20px,3vw,26px);margin:0 0 10px}}
 #water-reserve .wr-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:12px}}
 #water-reserve :is(input,select){{display:block;box-sizing:border-box;width:100%;padding:10px;background:white;color:inherit;border:1px solid #648882;border-radius:9px;font-family:inherit;font-size:16px;min-height:46px}}
-#water-reserve [data-volume]{{background:white;padding:14px;border-radius:12px}}
+#water-reserve [data-volume]{{background:white;padding:14px;border-radius:12px;display:flex;flex-direction:column}}
+#water-reserve #wr-list .wr-grid{{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}}
+#water-reserve .cta{{margin-top:auto;text-align:center;font-size:14px}}
 #water-reserve summary{{cursor:pointer;padding:8px 0;text-decoration:underline}}
 #water-reserve .wr-total,#wr-answer{{font-size:18px;font-weight:700;color:#125852}}
 #water-reserve p,#water-reserve details{{line-height:1.65}}
@@ -44,9 +50,9 @@ def render_reserve(items, updated):
 <label>手持ちの水（L）<input type="number" min="0" max="9999" step="0.001" required value="0"></label>
 </div>
 <p id="wr-answer" role="status"></p>
-<div id="wr-list" hidden><div class="wr-grid">{''.join(rows)}</div>
+<div id="wr-list" hidden><p>PR・計算に使った商品</p><div class="wr-grid">{''.join(rows)}</div>
 <p>規格ごとに送料込みの掲載価格が低い1件を使い、必要セット数を切り上げた概算です。異なる商品は組み合わせていません。価格確認 {updated:%Y-%m-%d %H:%M} JST。</p>
-<p>普段飲む水を使いながら補充する場合の例です。長期保存用の保証はありません。賞味期限・配送地域・購入上限・最終金額は販売店で確認してください。</p>
+<p>普段飲む水を使いながら補充する場合の例です。長期保存用の保証はありません。賞味期限・配送地域・購入上限・最終金額は販売店で確認してください。楽天アフィリエイト広告を利用しています。</p>
 <a href="#included">送料込みの商品一覧を見る</a></div>
 <noscript>手持ちの水を必要量から引き、残りを1セットの容量で割って端数を切り上げます。自動計算にはJavaScriptが必要です。</noscript>
 </section>

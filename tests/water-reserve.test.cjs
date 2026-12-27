@@ -8,7 +8,7 @@ function render(empty = false) {
 from scripts.water_reserve import render_reserve
 from datetime import datetime
 def offer(price, count):
-    return dict(price=price, name="<test>", shop="test", shipping_status="included",
+    return dict(id=f"shop:{price}", url=f"https://hb.afl.rakuten.co.jp/{price}?a=1&b=2", price=price, name="<test>", shop="test", shipping_status="included",
                 postage_included=True, quantity=dict(unit_volume_ml=500, count=count, total_volume_ml=count*500))
 items=[offer(1500,24), offer(1310,24), offer(2480,48), dict(offer(1,24), shipping_status="unknown")]
 print(render_reserve([] if ${empty ? 'True' : 'False'} else items, datetime(2026,12,27)))
@@ -28,6 +28,15 @@ test('reserve: cheapest eligible listing by format, rounding and inventory', () 
   assert.equal(list.hidden,false);
   assert.equal(list.querySelectorAll('[data-volume]').length,2);
   assert.equal(list.querySelector('test'),null);
+  // Each total leads to the exact listing it was calculated from.
+  const links=[...list.querySelectorAll('[data-volume]')].map(row => [row.dataset.yen, row.querySelector('a.cta')]);
+  assert.deepEqual(links.map(([yen]) => yen).sort(),['1310','2480']);
+  for (const [yen,link] of links) {
+    assert.equal(link.href,`https://hb.afl.rakuten.co.jp/${yen}?a=1&b=2`);
+    assert.equal(link.rel,'nofollow sponsored noopener');
+    assert.equal(link.dataset.productId,`shop:${yen}`);
+  }
+  assert.match(list.textContent,/PR/);
   assert.match(list.textContent,/3,930円/);
   assert.match(list.textContent,/4,960円（余り12L）/);
   change(days,'7');
