@@ -2429,6 +2429,9 @@ def category_page(category: dict, included: list[dict], other: list[dict], updat
         parts[0] = parts[0].replace('content="index,follow"', 'content="noindex,follow"')
     parts.append(render_shelf_answer(category, included))
     parts.append(category_summary(category, included, other))
+    if category["id"] == "mineral-water":
+        from water_reserve import render_reserve
+        parts.append(render_reserve(included, updated))
     pair = marketplace_pair.get(category["id"]) if isinstance(marketplace_pair, dict) else marketplace_pair
     parts.append(render_category_pairs(category["id"], pair))
     if category['id'] == 'bag-noodles':
