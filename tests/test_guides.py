@@ -156,6 +156,29 @@ class GuideTests(unittest.TestCase):
         self.assertIn('"count": 48', page)
         self.assertIn('セット本数', page)
 
+    def test_water_pack_answer_compares_the_same_number_of_bottles(self):
+        from build_site import render_water_pack_answer
+        category = next(x for x in CATEGORIES if x['id'] == 'carbonated-water')
+        small = item('carbonated-water', ml=500, count=24, price=1080)
+        large = item('carbonated-water', ml=500, count=48, price=2370)
+        cheaper_unknown = dict(item('carbonated-water', ml=500, count=48, price=900), shipping_status='unknown')
+        answer = render_water_pack_answer([small, large, cheaper_unknown], category)
+        self.assertIn('24本を2セットのほうが¥210安い', answer)
+        self.assertIn('¥45.0', answer)
+        self.assertIn('PR', answer)
+        self.assertEqual(answer.count('rel="nofollow sponsored noopener"'), 2)
+        cheap_large = item('carbonated-water', ml=500, count=48, price=2000)
+        self.assertIn('48本セットのほうが¥160安い', render_water_pack_answer([small, cheap_large], category))
+        self.assertNotIn('訳あり', answer)
+        outlet = dict(small, name='訳あり ' + small['name'])
+        self.assertIn('訳あり品です', render_water_pack_answer([outlet, large], category))
+        self.assertEqual(render_water_pack_answer([small], category), '')
+        self.assertEqual(render_water_pack_answer([small, cheaper_unknown], category), '')
+        for rule in AUTO_GUIDE_RULES:
+            if rule['category_id'] == 'carbonated-water':
+                page = guide_page(rule, category, [small, large], NOW)
+                self.assertEqual('id="water-pack-answer"' in page, rule['slug'] != 'carbonated-water-1l-cost')
+
     def test_carbonated_water_case_planner_uses_verified_offers(self):
         category = next(x for x in CATEGORIES if x['id'] == 'carbonated-water')
         spec = next(x for x in AUTO_GUIDE_RULES if x['slug'] == 'carbonated-water-500ml-24-cost')

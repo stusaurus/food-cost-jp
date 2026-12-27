@@ -1875,6 +1875,52 @@ output.innerHTML='<table style="width:100%;min-width:600px;text-align:left"><the
     return water_purchase
 
 
+WATER_PACK_GUIDES = {"count_24", "count_48", "water_500_24", "water_500_48"}
+
+
+def render_water_pack_answer(items: list[dict], category: dict) -> str:
+    """Answer first: do 48 bottles cost less as one set or as two sets of 24?"""
+    best = {}
+    for count in (24, 48):
+        matched = [
+            x for x in guide_filter_items({"mode": f"water_500_{count}"}, items, category)
+            if x.get("shipping_status") == "included"
+            and isinstance(x.get("price"), (int, float)) and x["price"] > 0
+        ]
+        if matched:
+            best[count] = min(matched, key=lambda x: (x["price"], x["id"]))
+    if len(best) != 2:
+        return ""
+    twice, once = best[24]["price"] * 2, best[48]["price"]
+    if twice < once:
+        heading = f"48本ほしいなら、24本を2セットのほうが¥{once - twice:,}安い"
+    elif once < twice:
+        heading = f"48本ほしいなら、48本セットのほうが¥{twice - once:,}安い"
+    else:
+        heading = "48本ほしいなら、24本を2セットでも48本セットでも同じ値段"
+    cards = []
+    for rank, count in enumerate((24, 48), 1):
+        item = best[count]
+        primary = item["unit_prices"][category["primary"]]
+        outlet = "<br><strong>訳あり品です。</strong>理由を販売ページで確認してください。" if "訳あり" in item["name"] else ""
+        cards.append(f"""<li><h3>{count}本セット</h3>
+<p class="water-answer-price"><strong>{yen(item['price'] / count)}</strong> / 1本</p>
+<p>1セット¥{item['price']:,}（送料込み）<br>1日2本なら{count // 2}日分{outlet}</p>
+<p class="fine">{html.escape(item['name'][:60])}</p>
+<a class="cta" href="{html.escape(item['url'], quote=True)}" target="_blank" rel="nofollow sponsored noopener"
+ data-affiliate="rakuten" data-position="water_pack_answer" data-category="{category['id']}" data-product-id="{html.escape(item['id'], quote=True)}"
+ data-product-name="{html.escape(item['name'], quote=True)}" data-rank="{rank}" data-metric="{category['primary']}"
+ data-unit-price="{primary:.6f}" data-shipping="included">楽天で価格と在庫を見る</a></li>""")
+    return f"""<section class="section water-answer" id="water-pack-answer" aria-labelledby="water-answer-title">
+<style>.water-answer ul{{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;list-style:none;margin:16px 0;padding:0}}.water-answer li{{min-width:0;display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid #d7dfd4;border-radius:14px;background:#fff;overflow-wrap:anywhere}}.water-answer li h3,.water-answer li p{{margin:0}}.water-answer-price strong{{font-size:30px}}.water-answer li .cta{{margin-top:auto;text-align:center}}@media(max-width:640px){{.water-answer ul{{grid-template-columns:1fr}}}}</style>
+<div class="section-kicker">PR・先に答え</div>
+<h2 id="water-answer-title">{heading}</h2>
+<p>500ml前後で、送料込みと確認できた掲載商品の中から、いちばん安い24本と48本を比べました。</p>
+<ul>{''.join(cards)}</ul>
+<p class="note">24本と48本は別の商品・味の場合があります。クーポン、注文上限、配送先ごとの追加送料は入れていません。購入前に楽天で確認してください。楽天アフィリエイト広告を利用しています。</p>
+</section>"""
+
+
 def guide_page(spec: dict, category: dict, items: list[dict], updated: datetime, canonical_slug: str | None = None) -> str:
     picked = guide_filter_items(spec, items, category)
     faqs = guide_faq(spec, category)
@@ -1932,6 +1978,8 @@ output.innerHTML='<table style="width:100%;min-width:540px;text-align:left"><the
 })();
 </script>""".replace("__OFFERS__", payload).replace("__CHECKED__", json.dumps(updated.isoformat()))
     water_purchase = render_water_case_planner(picked, updated) if category['id'] == 'carbonated-water' else ''
+    water_answer = (render_water_pack_answer(items, category)
+                    if category['id'] == 'carbonated-water' and spec['mode'] in WATER_PACK_GUIDES else '')
     breakfast_purchase = ''
     oatmeal_servings = ''
     if category['id'] == 'oatmeal' and spec['slug'] == 'oatmeal-1kg-cost':
@@ -1990,6 +2038,7 @@ output.innerHTML='<table style="width:100%;min-width:540px;text-align:left"><the
 <nav aria-label="パンくず"><a href="../../">マルシェ</a> / <a href="../../categories/{category['id']}/">{html.escape(category['name'])}</a> / {html.escape(spec['title'])}</nav>
 {planner}
 {pack_size_comparison}
+{water_answer}
 {pasta_servings}
 {pasta_purchase}
 {water_purchase}
