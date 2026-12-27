@@ -1921,6 +1921,46 @@ def render_water_pack_answer(items: list[dict], category: dict) -> str:
 </section>"""
 
 
+def render_shelf_answer(category: dict, included: list[dict]) -> str:
+    """Answer first on a category page: lowest unit price, and lowest amount to pay."""
+    primary = category["primary"]
+    eligible = [
+        x for x in included
+        if x.get("shipping_status") == "included"
+        and isinstance(x.get("price"), (int, float)) and x["price"] > 0
+        and isinstance(x["unit_prices"].get(primary), (int, float)) and x["unit_prices"][primary] > 0
+    ]
+    if len(eligible) < MIN_CATEGORY_ITEMS:
+        return ""
+    by_unit = min(eligible, key=lambda x: (x["unit_prices"][primary], x["price"], x["id"]))
+    by_total = min(eligible, key=lambda x: (x["price"], x["unit_prices"][primary], x["id"]))
+    if by_unit is by_total:
+        picks = [("1回の支払いも単価も安い", by_unit)]
+        heading = f"{category['name']}は、単価も1回の支払いもこれが最安"
+    else:
+        picks = [(f"{category['primary_label']}が安い", by_unit), ("1回の支払いが少ない", by_total)]
+        heading = f"{category['name']}は{category['primary_label']}{yen(by_unit['unit_prices'][primary])}から。少なく買うなら¥{by_total['price']:,}から"
+    cards = []
+    for rank, (label, item) in enumerate(picks, 1):
+        value = item["unit_prices"][primary]
+        outlet = "<br><strong>訳あり品です。</strong>理由を販売ページで確認してください。" if "訳あり" in item["name"] else ""
+        cards.append(f"""<li><h3>{html.escape(label)}</h3>
+<p class="shelf-answer-price"><strong>{yen(value)}</strong> {html.escape(category['primary_label'])}</p>
+<p>{html.escape(quantity_text(item, category['id']))}で¥{item['price']:,}（送料込み）{outlet}</p>
+<p class="fine">{html.escape(compact_product_name(item['name']))}</p>
+<a class="cta" href="{html.escape(item['url'], quote=True)}" target="_blank" rel="nofollow sponsored noopener"
+ data-affiliate="rakuten" data-position="shelf_answer" data-category="{category['id']}" data-product-id="{html.escape(item['id'], quote=True)}"
+ data-product-name="{html.escape(item['name'], quote=True)}" data-rank="{rank}" data-metric="{primary}"
+ data-unit-price="{value:.6f}" data-shipping="included">楽天で価格と在庫を見る</a></li>""")
+    return f"""<section class="section shelf-answer" id="shelf-answer" aria-labelledby="shelf-answer-title">
+<style>.shelf-answer ul{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;list-style:none;margin:16px 0;padding:0}}.shelf-answer li{{min-width:0;display:flex;flex-direction:column;gap:8px;padding:18px;border:1px solid #d7dfd4;border-radius:14px;background:#fff;overflow-wrap:anywhere}}.shelf-answer li h3,.shelf-answer li p{{margin:0}}.shelf-answer-price strong{{font-size:30px}}.shelf-answer li .cta{{margin-top:auto;text-align:center}}</style>
+<div class="section-kicker">PR・先に答え</div>
+<h2 id="shelf-answer-title">{html.escape(heading)}</h2>
+<ul>{''.join(cards)}</ul>
+<p class="note">送料込みと確認できた掲載商品だけの価格比較で、味や品質の順位ではありません。クーポン、注文上限、配送先ごとの追加送料は入れていません。価格と在庫は購入前に楽天で確認してください。楽天アフィリエイト広告を利用しています。</p>
+</section>"""
+
+
 def guide_page(spec: dict, category: dict, items: list[dict], updated: datetime, canonical_slug: str | None = None) -> str:
     picked = guide_filter_items(spec, items, category)
     faqs = guide_faq(spec, category)
@@ -2387,6 +2427,7 @@ def category_page(category: dict, included: list[dict], other: list[dict], updat
     )
     if len(included) < MIN_CATEGORY_ITEMS:
         parts[0] = parts[0].replace('content="index,follow"', 'content="noindex,follow"')
+    parts.append(render_shelf_answer(category, included))
     parts.append(category_summary(category, included, other))
     pair = marketplace_pair.get(category["id"]) if isinstance(marketplace_pair, dict) else marketplace_pair
     parts.append(render_category_pairs(category["id"], pair))
